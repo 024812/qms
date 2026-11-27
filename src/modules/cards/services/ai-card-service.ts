@@ -591,7 +591,7 @@ export class AICardService {
     const max = Math.max(...prices);
 
     // Sort by date to get last sold
-    const sortedByDate = [...sales].sort(
+    const sortedByDate = sales.toSorted(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     );
 
@@ -686,7 +686,7 @@ export class AICardService {
     // For MVP, we'll just compare first half avg vs second half avg of the result set if enough data
     let trend = 0;
     if (cleanedSales.length >= 4) {
-      const sortedByDate = [...cleanedSales].sort(
+      const sortedByDate = cleanedSales.toSorted(
         (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
       );
       const half = Math.floor(sortedByDate.length / 2);
@@ -1166,7 +1166,7 @@ Rules:
       if (gameList.length === 0) return null;
 
       // Sort by date (descending) and take last 5 games
-      const sortedGames = [...gameList].sort((a: any, b: any) => {
+      const sortedGames = gameList.toSorted((a: any, b: any) => {
         const dateA = a.date || a.game?.date || a.game_date || '';
         const dateB = b.date || b.game?.date || b.game_date || '';
         return new Date(dateB).getTime() - new Date(dateA).getTime();

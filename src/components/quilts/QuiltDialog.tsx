@@ -221,19 +221,21 @@ export function QuiltDialog({ open, onOpenChange, quilt, onSave }: QuiltDialogPr
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {/* Show auto-generated name preview */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-lg p-3">
             <div className="grid grid-cols-2 gap-4">
               {quilt && (
                 <div>
-                  <Label className="text-xs text-blue-600">{t('quilts.table.itemNumber')}</Label>
-                  <p className="text-sm font-medium text-gray-900">#{quilt.itemNumber}</p>
+                  <Label className="text-xs text-blue-700 dark:text-blue-300">
+                    {t('quilts.table.itemNumber')}
+                  </Label>
+                  <p className="text-sm font-medium text-foreground">#{quilt.itemNumber}</p>
                 </div>
               )}
               <div className={quilt ? '' : 'col-span-2'}>
-                <Label className="text-xs text-blue-600">
+                <Label className="text-xs text-blue-700 dark:text-blue-300">
                   {quilt ? t('quilts.form.name') : t('quilts.dialogs.previewName')}
                 </Label>
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-medium text-foreground">
                   {quilt ? quilt.name : generatePreviewName()}
                 </p>
               </div>

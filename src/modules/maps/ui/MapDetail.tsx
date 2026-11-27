@@ -25,14 +25,14 @@ export function MapDetail({ item }: MapDetailProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b pb-4">
-        <div className="text-sm text-gray-500 mb-1">#{item.itemNumber}</div>
+      <div className="border-b border-border pb-4">
+        <div className="text-sm text-muted-foreground mb-1">#{item.itemNumber}</div>
         <h1 className="text-3xl font-bold mb-2">{item.name}</h1>
-        <div className="flex gap-2">
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+        <div className="flex flex-wrap gap-2">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
             {t(`enums.mapType.${item.mapType}`)}
           </span>
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-muted text-muted-foreground">
             {t(`enums.status.${item.status}`)}
           </span>
         </div>
@@ -69,39 +69,47 @@ export function MapDetail({ item }: MapDetailProps) {
         <h2 className="text-xl font-semibold mb-3">{t('sections.basicInfo')}</h2>
         <dl className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-sm font-medium text-gray-500">{t('fields.mapType.label')}</dt>
-            <dd className="mt-1 text-sm text-gray-900">{t(`enums.mapType.${item.mapType}`)}</dd>
+            <dt className="text-sm font-medium text-muted-foreground">
+              {t('fields.mapType.label')}
+            </dt>
+            <dd className="mt-1 text-sm text-foreground">{t(`enums.mapType.${item.mapType}`)}</dd>
           </div>
           {item.scale && (
             <div>
-              <dt className="text-sm font-medium text-gray-500">{t('fields.scale.label')}</dt>
-              <dd className="mt-1 text-sm text-gray-900">{item.scale}</dd>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.scale.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{item.scale}</dd>
             </div>
           )}
           {item.publishedYear && (
             <div>
-              <dt className="text-sm font-medium text-gray-500">
+              <dt className="text-sm font-medium text-muted-foreground">
                 {t('fields.publishedYear.label')}
               </dt>
-              <dd className="mt-1 text-sm text-gray-900">{item.publishedYear}</dd>
+              <dd className="mt-1 text-sm text-foreground">{item.publishedYear}</dd>
             </div>
           )}
           {item.publisher && (
             <div>
-              <dt className="text-sm font-medium text-gray-500">{t('fields.publisher.label')}</dt>
-              <dd className="mt-1 text-sm text-gray-900">{item.publisher}</dd>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.publisher.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{item.publisher}</dd>
             </div>
           )}
           <div>
-            <dt className="text-sm font-medium text-gray-500">{t('fields.material.label')}</dt>
-            <dd className="mt-1 text-sm text-gray-900">{t(`enums.material.${item.material}`)}</dd>
+            <dt className="text-sm font-medium text-muted-foreground">
+              {t('fields.material.label')}
+            </dt>
+            <dd className="mt-1 text-sm text-foreground">{t(`enums.material.${item.material}`)}</dd>
           </div>
           {(item.widthCm || item.heightCm) && (
             <div>
-              <dt className="text-sm font-medium text-gray-500">
+              <dt className="text-sm font-medium text-muted-foreground">
                 {t('fields.widthCm.label')} / {t('fields.heightCm.label')}
               </dt>
-              <dd className="mt-1 text-sm text-gray-900">
+              <dd className="mt-1 text-sm text-foreground">
                 {item.widthCm && item.heightCm
                   ? `${item.widthCm} × ${item.heightCm} cm`
                   : item.widthCm
@@ -122,20 +130,26 @@ export function MapDetail({ item }: MapDetailProps) {
           <dl className="grid grid-cols-2 gap-4">
             {item.region && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">{t('fields.region.label')}</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.region}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('fields.region.label')}
+                </dt>
+                <dd className="mt-1 text-sm text-foreground">{item.region}</dd>
               </div>
             )}
             {item.country && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">{t('fields.country.label')}</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.country}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('fields.country.label')}
+                </dt>
+                <dd className="mt-1 text-sm text-foreground">{item.country}</dd>
               </div>
             )}
             {item.language && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">{t('fields.language.label')}</dt>
-                <dd className="mt-1 text-sm text-gray-900">{item.language}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('fields.language.label')}
+                </dt>
+                <dd className="mt-1 text-sm text-foreground">{item.language}</dd>
               </div>
             )}
           </dl>
@@ -147,21 +161,27 @@ export function MapDetail({ item }: MapDetailProps) {
         <h2 className="text-xl font-semibold mb-3">{t('sections.condition')}</h2>
         <dl className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-sm font-medium text-gray-500">{t('fields.isOriginal.label')}</dt>
-            <dd className="mt-1 text-sm text-gray-900">
+            <dt className="text-sm font-medium text-muted-foreground">
+              {t('fields.isOriginal.label')}
+            </dt>
+            <dd className="mt-1 text-sm text-foreground">
               {t(`enums.isOriginal.${item.isOriginal ? 'true' : 'false'}`)}
             </dd>
           </div>
           {item.edition && (
             <div>
-              <dt className="text-sm font-medium text-gray-500">{t('fields.edition.label')}</dt>
-              <dd className="mt-1 text-sm text-gray-900">{item.edition}</dd>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.edition.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{item.edition}</dd>
             </div>
           )}
           {item.condition && (
             <div className="col-span-2">
-              <dt className="text-sm font-medium text-gray-500">{t('fields.condition.label')}</dt>
-              <dd className="mt-1 text-sm text-gray-900">{item.condition}</dd>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.condition.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{item.condition}</dd>
             </div>
           )}
         </dl>
@@ -174,28 +194,32 @@ export function MapDetail({ item }: MapDetailProps) {
           <dl className="grid grid-cols-2 gap-4">
             {item.acquiredDate && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('fields.acquiredDate.label')}
                 </dt>
-                <dd className="mt-1 text-sm text-gray-900">
+                <dd className="mt-1 text-sm text-foreground">
                   {new Date(item.acquiredDate).toLocaleDateString(dateLocale)}
                 </dd>
               </div>
             )}
             {item.purchasePrice !== null && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('fields.purchasePrice.label')}
                 </dt>
-                <dd className="mt-1 text-sm text-gray-900">{formatCurrency(item.purchasePrice)}</dd>
+                <dd className="mt-1 text-sm text-foreground">
+                  {formatCurrency(item.purchasePrice)}
+                </dd>
               </div>
             )}
             {item.currentValue !== null && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('fields.currentValue.label')}
                 </dt>
-                <dd className="mt-1 text-sm text-gray-900">{formatCurrency(item.currentValue)}</dd>
+                <dd className="mt-1 text-sm text-foreground">
+                  {formatCurrency(item.currentValue)}
+                </dd>
               </div>
             )}
             {valueChange && (

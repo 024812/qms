@@ -1,5 +1,6 @@
 'use server';
 
+import { z } from 'zod';
 import { auth } from '@/auth';
 import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
 import {
@@ -12,6 +13,7 @@ import {
 } from '@/lib/data/antiques';
 import { sanitizeApiInput } from '@/lib/sanitization';
 import {
+  antiqueFiltersSchema,
   createAntiqueSchema,
   updateAntiqueSchema,
   type AntiqueItem,
@@ -48,6 +50,17 @@ function normalizeAntiqueInputDates<
   return normalized;
 }
 
+const getAntiquesFiltersSchema = antiqueFiltersSchema.extend({
+  minValue: z.coerce.number().nonnegative().optional(),
+  maxValue: z.coerce.number().nonnegative().optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
+  sortBy: z
+    .enum(['itemNumber', 'name', 'category', 'currentValue', 'createdAt', 'updatedAt'])
+    .optional(),
+  sortOrder: z.enum(['asc', 'desc']).optional(),
+});
+
 /**
  * Get antiques with filtering, sorting, and pagination
  */
@@ -68,11 +81,21 @@ export async function getAntiquesAction(filters?: {
     const session = await auth();
     requireModuleAccess(session, 'antiques');
 
-    const antiques = await getAntiques(filters);
-    const total = await countAntiques(filters);
+    let validatedFilters = filters;
+    if (filters !== undefined) {
+      const sanitized = sanitizeApiInput(filters);
+      const parsed = getAntiquesFiltersSchema.safeParse(sanitized);
+      if (!parsed.success) {
+        return validationErrorResult('查询参数无效', zodFieldErrors(parsed.error));
+      }
+      validatedFilters = parsed.data;
+    }
+
+    const antiques = await getAntiques(validatedFilters);
+    const total = await countAntiques(validatedFilters);
     const hasMore =
-      filters?.offset !== undefined && filters?.limit !== undefined
-        ? filters.offset + filters.limit < total
+      validatedFilters?.offset !== undefined && validatedFilters?.limit !== undefined
+        ? validatedFilters.offset + validatedFilters.limit < total
         : false;
 
     return {
@@ -129,10 +152,7 @@ export async function createAntiqueAction(input: unknown): Promise<ActionResult<
     const parsed = createAntiqueSchema.safeParse(normalized);
 
     if (!parsed.success) {
-      return validationErrorResult(
-        '输入数据验证失败',
-        zodFieldErrors(parsed.error)
-      );
+      return validationErrorResult('输入数据验证失败', zodFieldErrors(parsed.error));
     }
 
     const antique = await createAntiqueData(parsed.data);
@@ -161,10 +181,7 @@ export async function updateAntiqueAction(input: unknown): Promise<ActionResult<
     const parsed = updateAntiqueSchema.safeParse(normalized);
 
     if (!parsed.success) {
-      return validationErrorResult(
-        '输入数据验证失败',
-        zodFieldErrors(parsed.error)
-      );
+      return validationErrorResult('输入数据验证失败', zodFieldErrors(parsed.error));
     }
 
     // No pre-read: `updateAntique` locks the row and throws

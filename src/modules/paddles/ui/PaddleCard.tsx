@@ -19,15 +19,15 @@ export function PaddleCard({ item, onClick }: PaddleCardProps) {
   return (
     <InteractiveCard
       onClick={onClick}
-      className="border rounded-lg p-4 hover:shadow-md transition-shadow"
+      className="border border-border bg-card text-card-foreground rounded-lg p-4 hover:shadow-md transition-shadow"
     >
-      <div className="flex justify-between items-start mb-2">
+      <div className="flex justify-between items-start gap-2 mb-2">
         <h3 className="font-semibold text-lg">{item.name}</h3>
-        <span className="text-sm text-gray-500">#{item.itemNumber}</span>
+        <span className="text-sm text-muted-foreground shrink-0">#{item.itemNumber}</span>
       </div>
 
       {item.bladeBrand && (
-        <div className="text-sm text-gray-600 mb-1">
+        <div className="text-sm text-muted-foreground mb-1">
           {item.bladeBrand}
           {item.bladeModel && ` - ${item.bladeModel}`}
         </div>
@@ -36,25 +36,25 @@ export function PaddleCard({ item, onClick }: PaddleCardProps) {
       <div className="grid grid-cols-2 gap-2 mt-3 text-sm">
         {item.bladeWeightG && (
           <div>
-            <span className="text-gray-500">{t('fields.bladeWeightG.label')}:</span>{' '}
+            <span className="text-muted-foreground">{t('fields.bladeWeightG.label')}:</span>{' '}
             {item.bladeWeightG}g
           </div>
         )}
         {item.handleType && (
           <div>
-            <span className="text-gray-500">{t('fields.handleType.label')}:</span>{' '}
+            <span className="text-muted-foreground">{t('fields.handleType.label')}:</span>{' '}
             {t(`enums.handleType.${item.handleType}`)}
           </div>
         )}
         {item.bladeSpeed && (
           <div>
-            <span className="text-gray-500">{t('fields.bladeSpeed.label')}:</span> {item.bladeSpeed}
-            /10
+            <span className="text-muted-foreground">{t('fields.bladeSpeed.label')}:</span>{' '}
+            {item.bladeSpeed}/10
           </div>
         )}
         {item.bladeControl && (
           <div>
-            <span className="text-gray-500">{t('fields.bladeControl.label')}:</span>{' '}
+            <span className="text-muted-foreground">{t('fields.bladeControl.label')}:</span>{' '}
             {item.bladeControl}/10
           </div>
         )}
@@ -64,36 +64,36 @@ export function PaddleCard({ item, onClick }: PaddleCardProps) {
         <div className="mt-3 text-sm">
           {item.forehandRubber && (
             <div>
-              <span className="text-gray-500">{t('fields.forehandRubber.label')}:</span>{' '}
+              <span className="text-muted-foreground">{t('fields.forehandRubber.label')}:</span>{' '}
               {item.forehandRubber}
             </div>
           )}
           {item.backhandRubber && (
             <div>
-              <span className="text-gray-500">{t('fields.backhandRubber.label')}:</span>{' '}
+              <span className="text-muted-foreground">{t('fields.backhandRubber.label')}:</span>{' '}
               {item.backhandRubber}
             </div>
           )}
         </div>
       )}
 
-      <div className="flex justify-between items-center mt-4 pt-3 border-t">
+      <div className="flex justify-between items-center mt-4 pt-3 border-t border-border">
         <span
           className={`text-xs px-2 py-1 rounded ${
             item.status === 'ACTIVE'
-              ? 'bg-green-100 text-green-800'
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
               : item.status === 'RETIRED'
-                ? 'bg-gray-100 text-gray-800'
+                ? 'bg-muted text-muted-foreground'
                 : item.status === 'FOR_SALE'
-                  ? 'bg-blue-100 text-blue-800'
+                  ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                   : item.status === 'SOLD'
-                    ? 'bg-red-100 text-red-800'
-                    : 'bg-purple-100 text-purple-800'
+                    ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
+                    : 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
           }`}
         >
           {t(`enums.status.${item.status}`)}
         </span>
-        {item.location && <span className="text-xs text-gray-500">{item.location}</span>}
+        {item.location && <span className="text-xs text-muted-foreground">{item.location}</span>}
       </div>
     </InteractiveCard>
   );

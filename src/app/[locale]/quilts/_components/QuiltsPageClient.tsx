@@ -4,6 +4,16 @@ import { useMemo, useState } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { PackageOpen, SearchX } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { QuiltDialog } from '@/components/quilts/QuiltDialog';
@@ -53,6 +63,9 @@ export function QuiltsPageClient({
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [imageDialogOpen, setImageDialogOpen] = useState(false);
   const [selectedQuilt, setSelectedQuilt] = useState<Quilt | null>(null);
+  const [quiltToDelete, setQuiltToDelete] = useState<Quilt | null>(null);
+  const [batchDeleteDialogOpen, setBatchDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
@@ -127,12 +140,15 @@ export function QuiltsPageClient({
     setQuiltDialogOpen(true);
   };
 
-  const handleDeleteQuilt = async (quilt: Quilt) => {
-    // eslint-disable-next-line no-alert
-    if (!window.confirm(t('quilts.confirmDelete'))) return;
+  const handleDeleteQuilt = (quilt: Quilt) => {
+    setQuiltToDelete(quilt);
+  };
 
+  const confirmDeleteQuilt = async () => {
+    if (!quiltToDelete) return;
+    setIsDeleting(true);
     try {
-      const result = await deleteQuiltAction(quilt.id);
+      const result = await deleteQuiltAction(quiltToDelete.id);
       if (!result.success) {
         throw new Error(result.error.message);
       }
@@ -143,20 +159,24 @@ export function QuiltsPageClient({
       ]);
       router.refresh();
       toast.success(t('toasts.quiltDeleted'));
+      setQuiltToDelete(null);
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : t('quilts.dialogs.unknownError');
       toast.error(t('quilts.dialogs.deleteFailed'), errorMessage);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
-  const handleBatchDelete = async () => {
+  const handleBatchDelete = () => {
     if (selectedIds.size === 0) return;
-    // eslint-disable-next-line no-alert
-    if (!window.confirm(t('quilts.dialogs.confirmBatchDelete', { count: selectedIds.size }))) {
-      return;
-    }
+    setBatchDeleteDialogOpen(true);
+  };
 
+  const confirmBatchDelete = async () => {
+    if (selectedIds.size === 0) return;
+    setIsDeleting(true);
     try {
       const results = await Promise.all(Array.from(selectedIds).map(id => deleteQuiltAction(id)));
       const failed = results.find(result => !result.success);
@@ -171,11 +191,14 @@ export function QuiltsPageClient({
       router.refresh();
       setSelectedIds(new Set());
       setIsSelectMode(false);
+      setBatchDeleteDialogOpen(false);
       toast.success(t('toasts.quiltDeleted'));
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : t('quilts.dialogs.unknownError');
       toast.error(t('quilts.dialogs.deleteFailed'), errorMessage);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -427,6 +450,48 @@ export function QuiltsPageClient({
         onOpenChange={setImageDialogOpen}
         quilt={selectedQuilt}
       />
+
+      <AlertDialog
+        open={Boolean(quiltToDelete)}
+        onOpenChange={open => {
+          if (!open && !isDeleting) setQuiltToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('actions.confirmDelete')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('quilts.confirmDelete')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteQuilt} disabled={isDeleting}>
+              {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={batchDeleteDialogOpen}
+        onOpenChange={open => {
+          if (!open && !isDeleting) setBatchDeleteDialogOpen(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('actions.confirmDelete')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('quilts.dialogs.confirmBatchDelete', { count: selectedIds.size })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmBatchDelete} disabled={isDeleting}>
+              {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -118,6 +118,7 @@ export async function getMapsAction(
     }
 
     // Validate input
+    let validatedInput = input;
     if (input) {
       const parseResult = MapSearchInputSchema.safeParse(input);
       if (!parseResult.success) {
@@ -126,9 +127,10 @@ export async function getMapsAction(
           zodFieldErrors(parseResult.error)
         );
       }
+      validatedInput = parseResult.data;
     }
 
-    const filters = toDataLayerFilters(input);
+    const filters = toDataLayerFilters(validatedInput);
     const [mapsList, total] = await Promise.all([getMaps(filters), countMaps(filters)]);
 
     const hasMore =
@@ -195,10 +197,7 @@ export async function createMapAction(input: CreateMapInput): Promise<ActionResu
     // Validate input
     const parseResult = CreateMapInputSchema.safeParse(sanitizeApiInput(input));
     if (!parseResult.success) {
-      return validationErrorResult(
-        'Invalid map data',
-        zodFieldErrors(parseResult.error)
-      );
+      return validationErrorResult('Invalid map data', zodFieldErrors(parseResult.error));
     }
 
     const validatedData = parseResult.data;
@@ -230,10 +229,7 @@ export async function updateMapAction(input: UpdateMapInput): Promise<ActionResu
     // Validate input
     const parseResult = UpdateMapInputSchema.safeParse(sanitizeApiInput(input));
     if (!parseResult.success) {
-      return validationErrorResult(
-        'Invalid map data',
-        zodFieldErrors(parseResult.error)
-      );
+      return validationErrorResult('Invalid map data', zodFieldErrors(parseResult.error));
     }
 
     const validatedData = parseResult.data;

@@ -167,7 +167,7 @@ export function AppSidebar() {
       <Sidebar collapsible="icon">
         <SidebarHeader className="border-b border-sidebar-border">
           <Link href="/" className="flex items-center gap-2 px-2 py-1">
-            <Package className="h-6 w-6 text-blue-600 shrink-0" />
+            <Package className="h-6 w-6 text-primary shrink-0" aria-hidden="true" />
             <div className="flex flex-col group-data-[collapsible=icon]:hidden">
               <span className="text-sm font-bold leading-tight">{t('common.appName')}</span>
               <span className="text-xs text-muted-foreground">{t('common.appDescription')}</span>
@@ -187,7 +187,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
         <Link href="/" className="flex items-center gap-2 px-2 py-1">
-          <Package className="h-6 w-6 text-blue-600 shrink-0" />
+          <Package className="h-6 w-6 text-primary shrink-0" aria-hidden="true" />
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-bold leading-tight">{t('common.appName')}</span>
             <span className="text-xs text-muted-foreground">{t('common.appDescription')}</span>
@@ -385,10 +385,10 @@ export function AppSidebar() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton
                         asChild
-                        className="text-red-600 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
                       >
                         <button type="button" onClick={() => logoutUser(`/${locale}/login`)}>
-                          <LogOut className="h-4 w-4" />
+                          <LogOut className="h-4 w-4" aria-hidden="true" />
                           <span>{t('auth.signOut')}</span>
                         </button>
                       </SidebarMenuSubButton>
@@ -403,15 +403,15 @@ export function AppSidebar() {
             <div className="w-full group-data-[collapsible=icon]:hidden">
               <Link href="/login">
                 <div className="flex items-center gap-2 p-2 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors justify-center">
-                  <span className="text-sm font-medium">{t('auth.signIn')}</span>
+                  <span className="text-sm font-medium">{t('auth.login')}</span>
                 </div>
               </Link>
             </div>
             {/* Icon only for collapsed state */}
             <div className="hidden group-data-[collapsible=icon]:flex justify-center">
-              <Link href="/login" title={t('auth.signIn')}>
+              <Link href="/login" title={t('auth.login')} aria-label={t('auth.login')}>
                 <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center text-primary">
-                  <LogOut className="h-4 w-4 rotate-180" />
+                  <LogOut className="h-4 w-4 rotate-180" aria-hidden="true" />
                 </div>
               </Link>
             </div>

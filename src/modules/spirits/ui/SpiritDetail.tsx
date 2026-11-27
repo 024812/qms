@@ -23,23 +23,23 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b pb-4">
-        <div className="flex justify-between items-start mb-2">
+      <div className="border-b border-border pb-4">
+        <div className="flex justify-between items-start gap-2 mb-2">
           <h1 className="text-3xl font-bold">{item.name}</h1>
-          <span className="text-lg text-gray-500">#{item.itemNumber}</span>
+          <span className="text-lg text-muted-foreground shrink-0">#{item.itemNumber}</span>
         </div>
-        <div className="flex gap-2">
-          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+        <div className="flex flex-wrap gap-2">
+          <span className="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 rounded-full text-sm">
             {t(`enums.spiritType.${item.spiritType}`)}
           </span>
-          <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">
+          <span className="px-3 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-full text-sm">
             {t(`enums.status.${item.status}`)}
           </span>
-          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+          <span className="px-3 py-1 bg-muted text-muted-foreground rounded-full text-sm">
             {t(`enums.bottleStatus.${item.bottleStatus}`)}
           </span>
           {item.limitedEdition && (
-            <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-sm">
+            <span className="px-3 py-1 bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 rounded-full text-sm">
               {t('fields.limitedEdition.label')}
             </span>
           )}
@@ -58,25 +58,25 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
       <div className="grid grid-cols-2 gap-4">
         {item.brand && (
           <div>
-            <div className="text-sm text-gray-500">{t('fields.brand.label')}</div>
+            <div className="text-sm text-muted-foreground">{t('fields.brand.label')}</div>
             <div className="font-medium">{item.brand}</div>
           </div>
         )}
         {item.distillery && (
           <div>
-            <div className="text-sm text-gray-500">{t('fields.distillery.label')}</div>
+            <div className="text-sm text-muted-foreground">{t('fields.distillery.label')}</div>
             <div className="font-medium">{item.distillery}</div>
           </div>
         )}
         {item.region && (
           <div>
-            <div className="text-sm text-gray-500">{t('fields.region.label')}</div>
+            <div className="text-sm text-muted-foreground">{t('fields.region.label')}</div>
             <div className="font-medium">{item.region}</div>
           </div>
         )}
         {item.country && (
           <div>
-            <div className="text-sm text-gray-500">{t('fields.country.label')}</div>
+            <div className="text-sm text-muted-foreground">{t('fields.country.label')}</div>
             <div className="font-medium">{item.country}</div>
           </div>
         )}
@@ -84,16 +84,16 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
 
       {/* Vintage & Age */}
       {(item.vintage || item.age || item.abv) && (
-        <div className="grid grid-cols-3 gap-4 border-t pt-4">
+        <div className="grid grid-cols-3 gap-4 border-t border-border pt-4">
           {item.vintage && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.vintage.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.vintage.label')}</div>
               <div className="font-medium">{item.vintage}</div>
             </div>
           )}
           {item.age && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.age.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.age.label')}</div>
               <div className="font-medium">
                 {item.age} {tc('years')}
               </div>
@@ -101,7 +101,7 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
           )}
           {item.abv && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.abv.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.abv.label')}</div>
               <div className="font-medium">{item.abv}%</div>
             </div>
           )}
@@ -110,22 +110,22 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
 
       {/* Bottle Details */}
       {(item.volumeMl || item.bottleNumber || item.caskType) && (
-        <div className="grid grid-cols-3 gap-4 border-t pt-4">
+        <div className="grid grid-cols-3 gap-4 border-t border-border pt-4">
           {item.volumeMl && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.volumeMl.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.volumeMl.label')}</div>
               <div className="font-medium">{item.volumeMl} ml</div>
             </div>
           )}
           {item.bottleNumber && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.bottleNumber.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.bottleNumber.label')}</div>
               <div className="font-medium">{item.bottleNumber}</div>
             </div>
           )}
           {item.caskType && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.caskType.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.caskType.label')}</div>
               <div className="font-medium">{item.caskType}</div>
             </div>
           )}
@@ -134,10 +134,10 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
 
       {/* Dates */}
       {(item.bottlingDate || item.acquiredDate) && (
-        <div className="grid grid-cols-2 gap-4 border-t pt-4">
+        <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
           {item.bottlingDate && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.bottlingDate.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.bottlingDate.label')}</div>
               <div className="font-medium">
                 {new Date(item.bottlingDate).toLocaleDateString(dateLocale)}
               </div>
@@ -145,7 +145,7 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
           )}
           {item.acquiredDate && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.acquiredDate.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.acquiredDate.label')}</div>
               <div className="font-medium">
                 {new Date(item.acquiredDate).toLocaleDateString(dateLocale)}
               </div>
@@ -156,22 +156,24 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
 
       {/* Value Information */}
       {(item.purchasePrice || item.currentValue || item.estimatedValue) && (
-        <div className="grid grid-cols-3 gap-4 border-t pt-4">
+        <div className="grid grid-cols-3 gap-4 border-t border-border pt-4">
           {item.purchasePrice && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.purchasePrice.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.purchasePrice.label')}</div>
               <div className="font-medium">¥{Number(item.purchasePrice).toLocaleString()}</div>
             </div>
           )}
           {item.currentValue && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.currentValue.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.currentValue.label')}</div>
               <div className="font-medium">¥{Number(item.currentValue).toLocaleString()}</div>
             </div>
           )}
           {item.estimatedValue && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.estimatedValue.label')}</div>
+              <div className="text-sm text-muted-foreground">
+                {t('fields.estimatedValue.label')}
+              </div>
               <div className="font-medium">¥{Number(item.estimatedValue).toLocaleString()}</div>
             </div>
           )}
@@ -180,16 +182,18 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
 
       {/* Storage */}
       {(item.location || item.storageCondition) && (
-        <div className="border-t pt-4">
+        <div className="border-t border-border pt-4">
           {item.location && (
             <div className="mb-3">
-              <div className="text-sm text-gray-500">{t('fields.location.label')}</div>
+              <div className="text-sm text-muted-foreground">{t('fields.location.label')}</div>
               <div className="font-medium">{item.location}</div>
             </div>
           )}
           {item.storageCondition && (
             <div>
-              <div className="text-sm text-gray-500">{t('fields.storageCondition.label')}</div>
+              <div className="text-sm text-muted-foreground">
+                {t('fields.storageCondition.label')}
+              </div>
               <div className="font-medium whitespace-pre-wrap">{item.storageCondition}</div>
             </div>
           )}

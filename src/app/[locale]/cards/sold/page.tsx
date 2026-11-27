@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getCardsAction } from '@/app/actions/cards';
+import { auth } from '@/auth';
+import { requirePageModuleAccess } from '@/lib/module-access';
 import { SoldCardListView } from '../components/SoldCardListView';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,8 +14,10 @@ type Props = {
 export default async function SoldCardsPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
+  requirePageModuleAccess(await auth(), 'cards');
   const t = await getTranslations('sidebar');
   const tCards = await getTranslations('cards.overview');
+  const tCardsRoot = await getTranslations('cards');
 
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams?.page) || 1;
@@ -50,7 +54,7 @@ export default async function SoldCardsPage({ params, searchParams }: Props) {
           </div>
           <div className="flex gap-4 text-sm">
             <div className="flex flex-col items-end">
-              <span className="text-muted-foreground">Total Sold</span>
+              <span className="text-muted-foreground">{tCardsRoot('totalSold')}</span>
               <span className="font-mono font-bold text-xl">{total}</span>
             </div>
           </div>

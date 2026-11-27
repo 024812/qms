@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { calculateROI } from '@/modules/cards/utils';
 import { FormValues } from '../form-schema';
 
-import { Calculator, Loader2 } from 'lucide-react';
+import { Calculator, DollarSign, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface SectionValueCostProps {
@@ -38,7 +38,11 @@ export function SectionValueCost({ onEstimate, estimating }: SectionValueCostPro
     <div className="space-y-4 border rounded-lg p-4 bg-muted/10">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <span>💰</span> {t('valueStatus')}
+          <DollarSign
+            className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+            aria-hidden="true"
+          />
+          {t('valueStatus')}
         </h3>
         {onEstimate && (
           <Button

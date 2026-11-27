@@ -8,7 +8,10 @@ import {
   BarChart3,
   Calendar,
   CreditCard,
+  Disc3,
+  Gem,
   Home,
+  Map,
   Monitor,
   Moon,
   Package,
@@ -16,6 +19,7 @@ import {
   Sun,
   Upload,
   Users,
+  Wine,
 } from 'lucide-react';
 
 import { getQuiltsAction } from '@/app/actions/quilts';
@@ -138,6 +142,30 @@ export function CommandPalette() {
       requiredModule: 'cards',
     },
     {
+      name: t('navigation.spirits') || 'Spirits Collection',
+      href: '/spirits',
+      icon: Wine,
+      requiredModule: 'spirits',
+    },
+    {
+      name: t('navigation.paddles') || 'Table Tennis Paddles',
+      href: '/paddles',
+      icon: Disc3,
+      requiredModule: 'paddles',
+    },
+    {
+      name: t('navigation.antiques') || 'Antiques',
+      href: '/antiques',
+      icon: Gem,
+      requiredModule: 'antiques',
+    },
+    {
+      name: t('navigation.maps') || 'Maps',
+      href: '/maps',
+      icon: Map,
+      requiredModule: 'maps',
+    },
+    {
       name: t('navigation.usage') || 'Usage History',
       href: '/usage',
       icon: Calendar,
@@ -147,13 +175,13 @@ export function CommandPalette() {
       name: t('navigation.analytics') || 'Analytics',
       href: '/analytics',
       icon: BarChart3,
-      requiredModule: 'analytics',
+      requiredModule: 'quilts',
     },
     {
       name: t('navigation.reports') || 'Reports',
       href: '/reports',
       icon: Upload,
-      requiredModule: 'reports',
+      requiredModule: 'quilts',
     },
     {
       name: t('users.title'),

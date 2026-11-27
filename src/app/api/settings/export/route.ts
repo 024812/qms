@@ -7,8 +7,7 @@
  * Requirements: 5.3 - Consistent API response format
  */
 
-import { getQuilts } from '@/lib/data/quilts';
-import { getUsageRecords } from '@/lib/data/usage';
+import { getExportData } from '@/lib/data/settings';
 import { createSuccessResponse, createInternalErrorResponse } from '@/lib/api/response';
 import { requireApiAdmin } from '@/lib/api/route-auth';
 
@@ -25,8 +24,7 @@ export async function GET() {
     const authResult = await requireApiAdmin();
     if (!authResult.ok) return authResult.response;
 
-    const quilts = await getQuilts();
-    const usageRecords = await getUsageRecords();
+    const { quilts, usageRecords } = await getExportData();
 
     return createSuccessResponse({
       export: {

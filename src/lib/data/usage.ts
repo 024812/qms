@@ -217,7 +217,10 @@ export async function getUsageRecords(): Promise<UsageRecord[]> {
   cacheTag(usageCacheTags.root, usageCacheTags.list);
 
   try {
-    const result = await db.select().from(usageRecords).orderBy(desc(usageRecords.startDate), desc(usageRecords.id));
+    const result = await db
+      .select()
+      .from(usageRecords)
+      .orderBy(desc(usageRecords.startDate), desc(usageRecords.id));
 
     return result as unknown as UsageRecord[];
   } catch (error) {
@@ -410,16 +413,22 @@ export async function updateUsageRecord(
   data: UpdateUsageRecordData
 ): Promise<UsageRecord | null> {
   try {
-    const current = await getUsageRecordById(id);
-    if (!current) return null;
-
-    const nextStartDate = data.startDate ?? current.startDate;
-    const nextEndDate = data.endDate === undefined ? current.endDate : data.endDate;
-    assertValidUsageDates(nextStartDate, nextEndDate);
-
     dbLogger.info('Updating usage record', { id });
 
     const updated = await db.transaction(async tx => {
+      const [current] = await tx
+        .select()
+        .from(usageRecords)
+        .where(eq(usageRecords.id, id))
+        .limit(1)
+        .for('update');
+
+      if (!current) return null;
+
+      const nextStartDate = data.startDate ?? current.startDate;
+      const nextEndDate = data.endDate === undefined ? current.endDate : data.endDate;
+      assertValidUsageDates(nextStartDate, nextEndDate);
+
       const [record] = await tx
         .update(usageRecords)
         .set({
@@ -434,15 +443,15 @@ export async function updateUsageRecord(
 
       if (!record) return null;
       await syncQuiltStatusForUsage(tx, current.quiltId);
-      return record as unknown as UsageRecord;
+      return { record: record as unknown as UsageRecord, quiltId: current.quiltId };
     });
 
     if (!updated) return null;
 
-    invalidateUsageTags(updated.id, current.quiltId, updated.endDate == null);
+    invalidateUsageTags(updated.record.id, updated.quiltId, updated.record.endDate == null);
 
     dbLogger.info('Usage record updated', { id });
-    return updated;
+    return updated.record;
   } catch (error) {
     dbLogger.error('Error updating usage record', { id, data, error });
     throw error;
@@ -457,14 +466,20 @@ export async function endUsageRecord(
   endDate: Date = new Date()
 ): Promise<UsageRecord | null> {
   try {
-    const current = await getUsageRecordById(id);
-    if (!current) return null;
-
-    assertValidUsageDates(current.startDate, endDate);
-
     dbLogger.info('Ending usage record', { id });
 
     const updated = await db.transaction(async tx => {
+      const [current] = await tx
+        .select()
+        .from(usageRecords)
+        .where(eq(usageRecords.id, id))
+        .limit(1)
+        .for('update');
+
+      if (!current) return null;
+
+      assertValidUsageDates(current.startDate, endDate);
+
       const [record] = await tx
         .update(usageRecords)
         .set({
@@ -476,15 +491,15 @@ export async function endUsageRecord(
 
       if (!record) return null;
       await syncQuiltStatusForUsage(tx, current.quiltId);
-      return record as unknown as UsageRecord;
+      return { record: record as unknown as UsageRecord, quiltId: current.quiltId };
     });
 
     if (!updated) return null;
 
-    invalidateUsageTags(updated.id, current.quiltId, false);
+    invalidateUsageTags(updated.record.id, updated.quiltId, false);
 
     dbLogger.info('Usage record ended', { id });
-    return updated;
+    return updated.record;
   } catch (error) {
     dbLogger.error('Error ending usage record', { id, error });
     throw error;
@@ -496,17 +511,26 @@ export async function endUsageRecord(
  */
 export async function deleteUsageRecord(id: string): Promise<boolean> {
   try {
-    const current = await getUsageRecordById(id);
-    if (!current) return false; // Or throw
-
     dbLogger.info('Deleting usage record', { id });
 
-    await db.transaction(async tx => {
+    const deleted = await db.transaction(async tx => {
+      const [current] = await tx
+        .select()
+        .from(usageRecords)
+        .where(eq(usageRecords.id, id))
+        .limit(1)
+        .for('update');
+
+      if (!current) return null;
+
       await tx.delete(usageRecords).where(eq(usageRecords.id, id));
       await syncQuiltStatusForUsage(tx, current.quiltId);
+      return current;
     });
 
-    invalidateUsageTags(id, current.quiltId, current.endDate == null);
+    if (!deleted) return false;
+
+    invalidateUsageTags(id, deleted.quiltId, deleted.endDate == null);
 
     return true;
   } catch (error) {

@@ -50,41 +50,48 @@ export function QuiltListView({
 
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-3 h-3 ml-1 opacity-50" />;
+      return <ArrowUpDown className="w-3 h-3 ml-1 opacity-50" aria-hidden="true" />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp className="w-3 h-3 ml-1" />
+      <ArrowUp className="w-3 h-3 ml-1" aria-hidden="true" />
     ) : (
-      <ArrowDown className="w-3 h-3 ml-1" />
+      <ArrowDown className="w-3 h-3 ml-1" aria-hidden="true" />
     );
   };
 
-  const renderSortableHeader = (field: SortField, label: string) => (
-    <TableHead
-      key={field}
-      className="text-center cursor-pointer hover:bg-muted/50 transition-colors select-none whitespace-nowrap"
-      onClick={() => onSort(field)}
-      title={t('quilts.list.tooltips.sort')}
-    >
-      <div className="flex items-center justify-center gap-1">
-        {label}
-        {renderSortIcon(field)}
-      </div>
-    </TableHead>
-  );
+  const renderSortableHeader = (field: SortField, label: string) => {
+    const isSorted = sortField === field;
+    const ariaSort = isSorted ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined;
+
+    return (
+      <TableHead key={field} scope="col" aria-sort={ariaSort} className="p-0 whitespace-nowrap">
+        <button
+          type="button"
+          onClick={() => onSort(field)}
+          title={t('quilts.list.tooltips.sort')}
+          className="flex h-10 w-full items-center justify-center gap-1 px-3 font-medium hover:bg-muted/50 transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        >
+          <span>{label}</span>
+          {renderSortIcon(field)}
+        </button>
+      </TableHead>
+    );
+  };
 
   return (
     <div className="rounded-md border bg-card shadow-sm overflow-hidden">
       <Table>
+        <caption className="sr-only">{t('sidebar.quiltsList')}</caption>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
             {isSelectMode && (
-              <TableHead className="w-12 text-center">
+              <TableHead scope="col" className="w-12 text-center">
                 <input
                   type="checkbox"
+                  aria-label={t('dialogs.selectAll')}
                   checked={quilts.length > 0 && selectedIds.size === quilts.length}
                   onChange={onSelectAll}
-                  className="w-4 h-4 rounded border-gray-300 accent-primary"
+                  className="w-4 h-4 rounded border-input accent-primary"
                 />
               </TableHead>
             )}
@@ -97,7 +104,9 @@ export function QuiltListView({
             {renderSortableHeader('color', t('quilts.table.color'))}
             {renderSortableHeader('location', t('quilts.table.location'))}
             {renderSortableHeader('currentStatus', t('quilts.table.status'))}
-            <TableHead className="text-center font-medium">{t('quilts.views.actions')}</TableHead>
+            <TableHead scope="col" className="text-center font-medium">
+              {t('quilts.views.actions')}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

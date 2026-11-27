@@ -15,7 +15,7 @@ import { MAX_STORED_IMAGE_BYTES } from '@/lib/validations/image';
 import { zodFieldErrors } from '@/lib/api/action-result';
 
 /**
- * Maximum file size: 5MB
+ * Maximum file size: 512KB (aligned with MAX_STORED_IMAGE_BYTES)
  */
 const MAX_FILE_SIZE = MAX_STORED_IMAGE_BYTES;
 
@@ -79,7 +79,7 @@ export async function uploadImage(data: {
     if (estimatedSize > MAX_FILE_SIZE) {
       return {
         url: '',
-        error: `图片大小超过限制（最大 ${MAX_FILE_SIZE / 1024 / 1024}MB）`,
+        error: `图片大小超过限制（最大 ${Math.round(MAX_FILE_SIZE / 1024)}KB）`,
       };
     }
 
@@ -156,67 +156,4 @@ export async function deleteImage(url: string): Promise<{ success: boolean; erro
     console.error('Image deletion error:', error);
     return { success: false, error: '图片删除失败，请重试' };
   }
-}
-
-/**
- * Validate image data URL
- *
- * @param url - Data URL to validate
- * @returns Validation result
- */
-export function validateImageUrl(url: string): { valid: boolean; error?: string } {
-  if (!url) {
-    return { valid: false, error: '图片 URL 不能为空' };
-  }
-
-  if (!url.startsWith('data:image/')) {
-    return { valid: false, error: '无效的图片 URL 格式' };
-  }
-
-  const match = url.match(/^data:(image\/\w+);base64,(.+)$/);
-  if (!match) {
-    return { valid: false, error: '无效的 data URL 格式' };
-  }
-
-  const [, mimeType, base64Data] = match;
-
-  if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
-    return { valid: false, error: '不支持的图片格式' };
-  }
-
-  if (!/^[A-Za-z0-9+/=]+$/.test(base64Data)) {
-    return { valid: false, error: '无效的 base64 数据' };
-  }
-
-  return { valid: true };
-}
-
-/**
- * Get image metadata from data URL
- *
- * @param url - Data URL
- * @returns Image metadata
- */
-export function getImageMetadata(url: string): {
-  mimeType?: string;
-  size?: number;
-  error?: string;
-} {
-  const validation = validateImageUrl(url);
-  if (!validation.valid) {
-    return { error: validation.error };
-  }
-
-  const match = url.match(/^data:(image\/\w+);base64,(.+)$/);
-  if (!match) {
-    return { error: '无法解析图片数据' };
-  }
-
-  const [, mimeType, base64Data] = match;
-  const estimatedSize = (base64Data.length * 3) / 4;
-
-  return {
-    mimeType,
-    size: estimatedSize,
-  };
 }

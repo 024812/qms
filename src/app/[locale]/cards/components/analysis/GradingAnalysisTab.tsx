@@ -64,7 +64,7 @@ export function GradingAnalysisTab({ cardDetails, data }: GradingAnalysisTabProp
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-60 text-muted-foreground">
-        <Loader2 className="h-8 w-8 animate-spin mb-2 text-indigo-500" />
+        <Loader2 className="h-8 w-8 animate-spin mb-2 text-indigo-500" aria-hidden="true" />
         <p>{t('grading.title')}...</p>
       </div>
     );
@@ -72,9 +72,9 @@ export function GradingAnalysisTab({ cardDetails, data }: GradingAnalysisTabProp
 
   if (error) {
     return (
-      <div className="text-center p-6 text-red-500">
+      <div className="text-center p-6 text-destructive">
         <p className="mb-4">{error}</p>
-        <Button onClick={fetchGradingAnalysis}>Retry</Button>
+        <Button onClick={fetchGradingAnalysis}>{t('grading.retry')}</Button>
       </div>
     );
   }
@@ -115,23 +115,28 @@ export function GradingAnalysisTab({ cardDetails, data }: GradingAnalysisTabProp
       <Card
         className={`border-l-4 shadow-sm ${
           effectiveData.recommendation === 'GRADE'
-            ? 'border-l-green-500 bg-green-50/10'
+            ? 'border-l-green-500 bg-green-50/40 dark:bg-emerald-950/30'
             : effectiveData.recommendation === 'HOLD'
               ? 'border-l-yellow-500'
-              : 'border-l-gray-400'
+              : 'border-l-muted-foreground'
         }`}
       >
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 font-medium">{t('grading.recommendation')}</p>
-              <h3 className="text-2xl font-bold mt-1 text-gray-900">
+              <p className="text-sm text-muted-foreground font-medium">
+                {t('grading.recommendation')}
+              </p>
+              <h3 className="text-2xl font-bold mt-1 text-foreground">
                 {t(`grading.actions.${effectiveData.recommendation}`)}
               </h3>
             </div>
             <Gauge
+              aria-hidden="true"
               className={`w-8 h-8 ${
-                effectiveData.recommendation === 'GRADE' ? 'text-green-500' : 'text-gray-400'
+                effectiveData.recommendation === 'GRADE'
+                  ? 'text-green-600 dark:text-emerald-400'
+                  : 'text-muted-foreground'
               }`}
             />
           </div>
@@ -147,20 +152,22 @@ export function GradingAnalysisTab({ cardDetails, data }: GradingAnalysisTabProp
           {/* Raw */}
           <div>
             <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium text-gray-600">{t('grading.raw')}</span>
+              <span className="font-medium text-muted-foreground">{t('grading.raw')}</span>
               <span className="font-bold">{formatPrice(effectiveData.rawPrice)}</span>
             </div>
-            <Progress value={100} className="h-2 bg-gray-100" />
+            <Progress value={100} className="h-2 bg-muted" />
           </div>
 
           {/* PSA 9 */}
           <div>
             <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium text-indigo-600">{t('grading.psa9')}</span>
+              <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                {t('grading.psa9')}
+              </span>
               <div className="text-right">
                 <span className="font-bold block">{formatPrice(effectiveData.psa9Price)}</span>
                 <span
-                  className={`text-xs ${effectiveData.psa9Roi > 0 ? 'text-green-600' : 'text-red-500'}`}
+                  className={`text-xs ${effectiveData.psa9Roi > 0 ? 'text-green-600 dark:text-emerald-400' : 'text-red-600 dark:text-rose-400'}`}
                 >
                   ROI: {effectiveData.psa9Roi > 0 ? '+' : ''}
                   {effectiveData.psa9Roi}%
@@ -179,11 +186,13 @@ export function GradingAnalysisTab({ cardDetails, data }: GradingAnalysisTabProp
           {/* PSA 10 */}
           <div>
             <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium text-green-600">{t('grading.psa10')}</span>
+              <span className="font-medium text-green-600 dark:text-emerald-400">
+                {t('grading.psa10')}
+              </span>
               <div className="text-right">
                 <span className="font-bold block">{formatPrice(effectiveData.psa10Price)}</span>
                 <span
-                  className={`text-xs ${effectiveData.psa10Roi > 0 ? 'text-green-600' : 'text-red-500'}`}
+                  className={`text-xs ${effectiveData.psa10Roi > 0 ? 'text-green-600 dark:text-emerald-400' : 'text-red-600 dark:text-rose-400'}`}
                 >
                   ROI: {effectiveData.psa10Roi > 0 ? '+' : ''}
                   {effectiveData.psa10Roi}%
@@ -193,7 +202,9 @@ export function GradingAnalysisTab({ cardDetails, data }: GradingAnalysisTabProp
             <Progress value={100} className="h-2 [&>div]:bg-green-500" />
           </div>
 
-          <p className="text-xs text-gray-400 text-center pt-2">{t('grading.disclaimer')}</p>
+          <p className="text-xs text-muted-foreground text-center pt-2">
+            {t('grading.disclaimer')}
+          </p>
         </CardContent>
       </Card>
 
@@ -201,11 +212,13 @@ export function GradingAnalysisTab({ cardDetails, data }: GradingAnalysisTabProp
       <Card>
         <CardContent className="pt-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-indigo-50 rounded-full">
-              <Layers className="w-5 h-5 text-indigo-600" />
+            <div className="p-3 bg-indigo-50 dark:bg-indigo-950/60 rounded-full">
+              <Layers className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-gray-500 font-medium">{t('grading.marketDepth')}</p>
+              <p className="text-sm text-muted-foreground font-medium">
+                {t('grading.marketDepth')}
+              </p>
               <p className="text-xl font-bold">
                 {effectiveData.marketDepth.activeListings} {t('grading.activeListings')}
               </p>

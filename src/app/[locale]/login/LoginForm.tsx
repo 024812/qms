@@ -55,6 +55,9 @@ export function LoginForm() {
               name="email"
               type="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               required
               placeholder={t('emailPlaceholder')}
               disabled={isPending}

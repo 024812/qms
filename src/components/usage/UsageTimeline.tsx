@@ -234,7 +234,7 @@ export function UsageTimeline({ usagePeriods, quiltName, showStats = true }: Usa
               <div key={period.id} className="relative">
                 {/* Timeline line */}
                 {index < displayPeriods.length - 1 && (
-                  <div className="absolute left-4 top-12 w-0.5 h-16 bg-gray-200" />
+                  <div className="absolute left-4 top-12 w-0.5 h-16 bg-border" />
                 )}
 
                 <div className="flex items-start space-x-4">
@@ -243,18 +243,18 @@ export function UsageTimeline({ usagePeriods, quiltName, showStats = true }: Usa
                     className={cn(
                       'flex-shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center',
                       isOngoing
-                        ? 'bg-blue-100 border-blue-300 text-blue-600'
-                        : 'bg-gray-100 border-gray-300 text-gray-600'
+                        ? 'bg-blue-100 border-blue-300 text-blue-600 dark:bg-blue-950/60 dark:border-blue-800 dark:text-blue-300'
+                        : 'bg-muted border-border text-muted-foreground'
                     )}
                   >
-                    <Clock className="w-4 h-4" />
+                    <Clock className="w-4 h-4" aria-hidden="true" />
                   </div>
 
                   {/* Period content */}
                   <div className="flex-1 min-w-0">
                     <button
                       type="button"
-                      className="cursor-pointer w-full text-left"
+                      className="cursor-pointer w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                       onClick={() => togglePeriodExpansion(period.id)}
                       aria-expanded={isExpanded}
                       aria-label={`${period.usageType.replace('_', ' ')} usage period from ${formatDate(period.startDate)}${period.endDate ? ` to ${formatDate(period.endDate)}` : ', ongoing'}. Click to ${isExpanded ? 'collapse' : 'expand'} details.`}
@@ -266,12 +266,12 @@ export function UsageTimeline({ usagePeriods, quiltName, showStats = true }: Usa
                               'text-xs',
                               USAGE_TYPE_COLORS[
                                 period.usageType as keyof typeof USAGE_TYPE_COLORS
-                              ] || 'bg-gray-100 text-gray-800'
+                              ] || 'bg-muted text-muted-foreground'
                             )}
                           >
                             {period.usageType.replace('_', ' ')}
                           </Badge>
-                          <span className="text-sm text-gray-600">
+                          <span className="text-sm text-muted-foreground">
                             {formatDate(period.startDate)}
                             {period.endDate && ` - ${formatDate(period.endDate)}`}
                           </span>
@@ -280,17 +280,20 @@ export function UsageTimeline({ usagePeriods, quiltName, showStats = true }: Usa
                           </Badge>
                         </div>
 
-                        <Button variant="ghost" size="sm">
+                        <span
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground"
+                          aria-hidden="true"
+                        >
                           {isExpanded ? (
                             <ChevronUp className="w-4 h-4" />
                           ) : (
                             <ChevronDown className="w-4 h-4" />
                           )}
-                        </Button>
+                        </span>
                       </div>
 
                       {/* Basic info always visible */}
-                      <div className="flex items-center space-x-4 text-sm text-gray-600">
+                      <div className="flex items-center space-x-4 text-sm text-muted-foreground">
                         {period.location && (
                           <div className="flex items-center space-x-1">
                             <MapPin className="w-3 h-3" aria-hidden="true" />
@@ -322,30 +325,33 @@ export function UsageTimeline({ usagePeriods, quiltName, showStats = true }: Usa
 
                     {/* Expanded details */}
                     {isExpanded && (
-                      <div className="mt-4 p-4 bg-gray-50 rounded-lg space-y-3">
+                      <div className="mt-4 p-4 bg-muted/40 rounded-lg border border-border space-y-3">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                           <div>
-                            <span className="font-medium text-gray-700">
+                            <span className="font-medium text-foreground">
                               {t('usage.timeline.start')}:
                             </span>
-                            <span className="ml-2 text-gray-600">
+                            <span className="ml-2 text-muted-foreground">
                               {formatDateTime(period.startDate)}
                             </span>
                           </div>
                           {period.endDate && (
                             <div>
-                              <span className="font-medium text-gray-700">
+                              <span className="font-medium text-foreground">
                                 {t('usage.timeline.end')}:
                               </span>
-                              <span className="ml-2 text-gray-600">
+                              <span className="ml-2 text-muted-foreground">
                                 {formatDateTime(period.endDate)}
                               </span>
                             </div>
                           )}
                           {period.temperature && (
                             <div className="flex items-center space-x-2">
-                              <Thermometer className="w-4 h-4 text-gray-500" />
-                              <span className="text-gray-600">{period.temperature}°C</span>
+                              <Thermometer
+                                className="w-4 h-4 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                              <span className="text-muted-foreground">{period.temperature}°C</span>
                             </div>
                           )}
                           {period.humidity && (

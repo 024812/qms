@@ -44,7 +44,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 import { CardImageUpload } from '@/components/cards/CardImageUpload';
 import { GlassPanel } from '@/components/ui/glass-panel';
@@ -91,6 +91,8 @@ interface AIResultDisplay {
 export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps) {
   const t = useTranslations('cards.form');
   const tCards = useTranslations('cards');
+  const tCommon = useTranslations('common');
+  const shouldReduceMotion = useReducedMotion();
   const locale = useLocale();
   const router = useRouter();
 
@@ -261,7 +263,11 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
     }
 
     setPlayerStatsAnalyzing(true);
-    setCurrentResult({ type: 'player_stats', title: 'Player Bio/Stats', loading: true });
+    setCurrentResult({
+      type: 'player_stats',
+      title: tCards('analysis.tabs.playerStats'),
+      loading: true,
+    });
 
     try {
       const result = await analyzePlayerStatsAction(cardDetails.playerName);
@@ -336,26 +342,26 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-6 font-sans selection:bg-cyan-500/20">
+    <div className="min-h-screen bg-background text-foreground p-6 font-sans selection:bg-cyan-500/20">
       <div className="w-full space-y-6">
         {/* === HEADER === */}
-        <header className="sticky top-4 z-50 rounded-2xl border border-white/40 bg-white/80 backdrop-blur-xl px-6 py-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <header className="sticky top-4 z-50 rounded-2xl border border-border/80 bg-card/85 backdrop-blur-xl px-6 py-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
               size="icon"
               asChild
-              className="rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+              className="rounded-full text-muted-foreground hover:text-foreground hover:bg-accent"
             >
-              <Link href="/cards">
-                <ChevronLeft className="w-5 h-5" />
+              <Link href="/cards" aria-label={tCommon('back')}>
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
               </Link>
             </Button>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
                 {form.watch('year') || 'Year'} {form.watch('brand') || 'Brand'}
               </h1>
-              <p className="text-sm text-slate-500 font-mono tracking-wide">
+              <p className="text-sm text-muted-foreground font-mono tracking-wide">
                 {form.watch('playerName') || 'Player Name'}
               </p>
             </div>
@@ -363,24 +369,26 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
 
           <div className="flex items-center gap-6">
             {/* Quick Stats in Header */}
-            <div className="hidden lg:flex items-center gap-6 px-6 border-l border-r border-slate-200">
+            <div className="hidden lg:flex items-center gap-6 px-6 border-l border-r border-border">
               <div className="flex flex-col items-end">
-                <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
                   {t('currentValue')}
                 </span>
-                <span className="text-lg font-mono font-bold text-emerald-600">
+                <span className="text-lg font-mono font-bold text-emerald-600 dark:text-emerald-400">
                   ${maxPrice?.toLocaleString()}
                 </span>
               </div>
               <div className="flex flex-col items-end">
-                <span className="text-lg uppercase tracking-wider text-slate-500 font-bold">
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
                   ROI
                 </span>
                 <Badge
                   variant="outline"
                   className={cn(
-                    'font-mono border-0 bg-slate-100',
-                    isPositiveROI ? 'text-emerald-600' : 'text-rose-600'
+                    'font-mono border-0 bg-muted',
+                    isPositiveROI
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
                   )}
                 >
                   {roi}
@@ -395,29 +403,32 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-full"
+                    aria-label={tCommon('delete')}
+                    className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-full"
                   >
-                    <Trash2 className="w-5 h-5" />
+                    <Trash2 className="w-5 h-5" aria-hidden="true" />
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="bg-white border-slate-200 text-slate-900">
+                <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>{tCards('actions.deleteTitle')}</AlertDialogTitle>
-                    <AlertDialogDescription className="text-slate-500">
+                    <AlertDialogDescription>
                       {tCards('actions.deleteConfirm', {
                         card: `${initialData.year} ${initialData.brand} ${initialData.playerName}`,
                       })}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="bg-transparent border-slate-200 hover:bg-slate-50 text-slate-600">
-                      {t('cancel')}
-                    </AlertDialogCancel>
+                    <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleDelete}
                       className="bg-rose-600 hover:bg-rose-700 text-white border-0 shadow-sm"
                     >
-                      {isDeleting ? <Loader2 className="animate-spin w-4 h-4" /> : t('delete')}
+                      {isDeleting ? (
+                        <Loader2 className="animate-spin w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        t('delete')
+                      )}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -429,14 +440,14 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                 className={cn(
                   'rounded-full px-6 font-medium transition-all duration-300 shadow-sm',
                   hasUnsavedChanges
-                    ? 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-200'
-                    : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                    ? 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-500/20'
+                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
                 )}
               >
                 {loading ? (
-                  <Loader2 className="animate-spin mr-2 h-4 w-4" />
+                  <Loader2 className="animate-spin mr-2 h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Save className="mr-2 h-4 w-4" />
+                  <Save className="mr-2 h-4 w-4" aria-hidden="true" />
                 )}
                 {hasUnsavedChanges ? t('saveChanges') : t('saved')}
               </Button>
@@ -448,7 +459,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
         <FormProvider {...form}>
           <motion.div
             variants={containerVariants}
-            initial="hidden"
+            initial={shouldReduceMotion ? false : 'hidden'}
             animate="visible"
             className="grid grid-cols-1 lg:grid-cols-10 gap-6 pb-12 items-stretch"
           >
@@ -457,7 +468,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
               <GlassPanel className="p-4 flex flex-col flex-1" variant="slab">
                 {/* Grade Badge */}
                 <div className="flex justify-end mb-2">
-                  <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/50">
+                  <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/50">
                     {form.watch('grade')
                       ? `${form.watch('gradingCompany')} ${form.watch('grade')}`
                       : 'RAW'}
@@ -465,7 +476,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                 </div>
 
                 {/* Image Area */}
-                <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-slate-100">
+                <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-muted">
                   <CardImageUpload
                     frontImage={form.watch('frontImage') || form.watch('mainImage') || ''}
                     backImage={form.watch('backImage') || ''}
@@ -483,37 +494,37 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                   <TooltipButton
                     onClick={handleSmartScan}
                     loading={aiScanning}
-                    icon={<Sparkles className="w-4 h-4 text-cyan-500" />}
+                    icon={<Sparkles className="w-4 h-4 text-cyan-500" aria-hidden="true" />}
                     label={tCards('actions.smartScan')}
                   />
                   <TooltipButton
                     onClick={handleAuthCheck}
                     loading={checkingAuthenticity}
-                    icon={<ShieldCheck className="w-4 h-4 text-emerald-500" />}
+                    icon={<ShieldCheck className="w-4 h-4 text-emerald-500" aria-hidden="true" />}
                     label={tCards('actions.checkAuthenticity')}
                   />
                   <TooltipButton
                     onClick={handleEstimatePrice}
                     loading={estimating}
-                    icon={<BarChart3 className="w-4 h-4 text-violet-500" />}
+                    icon={<BarChart3 className="w-4 h-4 text-violet-500" aria-hidden="true" />}
                     label={tCards('actions.estimatePrice')}
                   />
                   <TooltipButton
                     onClick={() => handleMarketAnalysis()}
                     loading={marketAnalyzing}
-                    icon={<Search className="w-4 h-4 text-blue-500" />}
+                    icon={<Search className="w-4 h-4 text-blue-500" aria-hidden="true" />}
                     label="eBay"
                   />
                   <TooltipButton
                     onClick={handleGradingAnalysis}
                     loading={gradingAnalyzing}
-                    icon={<Gauge className="w-4 h-4 text-indigo-500" />}
+                    icon={<Gauge className="w-4 h-4 text-indigo-500" aria-hidden="true" />}
                     label={tCards('analysis.tabs.grading')}
                   />
                   <TooltipButton
                     onClick={handlePlayerStatsAnalysis}
                     loading={playerStatsAnalyzing}
-                    icon={<Activity className="w-4 h-4 text-amber-500" />}
+                    icon={<Activity className="w-4 h-4 text-amber-500" aria-hidden="true" />}
                     label={tCards('analysis.tabs.playerStats')}
                   />
                 </div>
@@ -536,7 +547,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
               <GlassPanel className="p-6 border-t-4 border-t-amber-500">
                 <div className="space-y-6">
                   <SectionFeatures />
-                  <div className="h-px bg-slate-200" />
+                  <div className="h-px bg-border" />
                   <SectionNotes />
                 </div>
               </GlassPanel>
@@ -558,8 +569,11 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                       gradingAnalyzing ||
                       playerStatsAnalyzing ||
                       checkingAuthenticity) && (
-                      <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-                        <Loader2 className="w-8 h-8 animate-spin mb-3 text-violet-500" />
+                      <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                        <Loader2
+                          className="w-8 h-8 animate-spin mb-3 text-violet-500"
+                          aria-hidden="true"
+                        />
                         <p className="text-sm">{tCards('analysis.analyzing')}</p>
                       </div>
                     )}
@@ -572,11 +586,14 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                         <div className="space-y-3 mb-4">
                           {authCheckResult === 'SAFE' && (
                             <motion.div
-                              initial={{ opacity: 0, y: 10 }}
+                              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                               animate={{ opacity: 1, y: 0 }}
-                              className="bg-emerald-50 text-emerald-700 border border-emerald-200 p-3 rounded-lg flex items-start gap-2"
+                              className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 p-3 rounded-lg flex items-start gap-2"
                             >
-                              <ShieldCheck className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                              <ShieldCheck
+                                className="w-4 h-4 mt-0.5 flex-shrink-0"
+                                aria-hidden="true"
+                              />
                               <span className="text-xs leading-relaxed">
                                 {t('ai.noRisksDetected')}
                               </span>
@@ -584,11 +601,14 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                           )}
                           {riskWarning && (
                             <motion.div
-                              initial={{ opacity: 0, y: 10 }}
+                              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                               animate={{ opacity: 1, y: 0 }}
-                              className="bg-red-50 text-red-700 border border-red-200 p-3 rounded-lg flex items-start gap-2"
+                              className="bg-red-50 dark:bg-rose-950/60 text-red-700 dark:text-rose-300 border border-red-200 dark:border-rose-800/60 p-3 rounded-lg flex items-start gap-2"
                             >
-                              <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                              <AlertTriangle
+                                className="w-4 h-4 mt-0.5 flex-shrink-0"
+                                aria-hidden="true"
+                              />
                               <span className="text-xs leading-relaxed whitespace-pre-wrap">
                                 {riskWarning}
                               </span>
@@ -596,11 +616,14 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                           )}
                           {imageQualityFeedback && (
                             <motion.div
-                              initial={{ opacity: 0, y: 10 }}
+                              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                               animate={{ opacity: 1, y: 0 }}
-                              className="bg-amber-50 text-amber-700 border border-amber-200 p-3 rounded-lg flex items-start gap-2"
+                              className="bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 p-3 rounded-lg flex items-start gap-2"
                             >
-                              <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                              <AlertTriangle
+                                className="w-4 h-4 mt-0.5 flex-shrink-0"
+                                aria-hidden="true"
+                              />
                               <span className="text-xs leading-relaxed">
                                 {imageQualityFeedback}
                               </span>
@@ -632,12 +655,12 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                       currentResult.type === 'player_stats' && (
                         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
                           {/* AI Analysis Summary */}
-                          <div className="bg-amber-50/50 p-4 rounded-lg border border-amber-100">
-                            <h4 className="text-sm font-semibold text-amber-800 mb-2 flex items-center gap-2">
-                              <Sparkles className="w-4 h-4" />{' '}
+                          <div className="bg-amber-50/50 dark:bg-amber-950/30 p-4 rounded-lg border border-amber-100 dark:border-amber-800/50">
+                            <h4 className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-2 flex items-center gap-2">
+                              <Sparkles className="w-4 h-4" aria-hidden="true" />{' '}
                               {tCards('analysis.playerStats.title')}
                             </h4>
-                            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                            <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line">
                               {playerStatsData.aiAnalysis}
                             </p>
                           </div>
@@ -645,27 +668,27 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                           {/* Season Averages */}
                           {playerStatsData.stats && (
                             <div className="grid grid-cols-3 gap-2">
-                              <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-sm text-center">
-                                <div className="text-xs text-slate-500 uppercase tracking-wider">
+                              <div className="bg-card p-3 rounded-lg border border-border shadow-sm text-center">
+                                <div className="text-xs text-muted-foreground uppercase tracking-wider">
                                   PTS
                                 </div>
-                                <div className="text-lg font-bold text-slate-900">
+                                <div className="text-lg font-bold text-foreground">
                                   {playerStatsData.stats.ppg.toFixed(1)}
                                 </div>
                               </div>
-                              <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-sm text-center">
-                                <div className="text-xs text-slate-500 uppercase tracking-wider">
+                              <div className="bg-card p-3 rounded-lg border border-border shadow-sm text-center">
+                                <div className="text-xs text-muted-foreground uppercase tracking-wider">
                                   REB
                                 </div>
-                                <div className="text-lg font-bold text-slate-900">
+                                <div className="text-lg font-bold text-foreground">
                                   {playerStatsData.stats.rpg.toFixed(1)}
                                 </div>
                               </div>
-                              <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-sm text-center">
-                                <div className="text-xs text-slate-500 uppercase tracking-wider">
+                              <div className="bg-card p-3 rounded-lg border border-border shadow-sm text-center">
+                                <div className="text-xs text-muted-foreground uppercase tracking-wider">
                                   AST
                                 </div>
-                                <div className="text-lg font-bold text-slate-900">
+                                <div className="text-lg font-bold text-foreground">
                                   {playerStatsData.stats.apg.toFixed(1)}
                                 </div>
                               </div>
@@ -674,47 +697,47 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
 
                           {/* Recent Games */}
                           {playerStatsData.game_log?.length ? (
-                            <div className="bg-white rounded-lg border border-slate-100 overflow-hidden">
-                              <div className="bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 border-b border-slate-100">
+                            <div className="bg-card rounded-lg border border-border overflow-hidden">
+                              <div className="bg-muted/50 px-3 py-2 text-xs font-semibold text-foreground border-b border-border">
                                 {tCards('analysis.playerStats.last5Games')}
                               </div>
-                              <div className="divide-y divide-slate-50">
+                              <div className="divide-y divide-border/60">
                                 {playerStatsData.game_log.map(game => (
                                   <div
                                     key={`${game.date}-${game.opponent}`}
-                                    className="flex items-center justify-between p-3 text-sm hover:bg-slate-50 transition-colors"
+                                    className="flex items-center justify-between p-3 text-sm hover:bg-muted/50 transition-colors"
                                   >
                                     <div className="flex flex-col">
-                                      <span className="font-medium text-slate-900">
+                                      <span className="font-medium text-foreground">
                                         {tCards('analysis.playerStats.vs')} {game.opponent}
                                       </span>
-                                      <span className="text-xs text-slate-400">
+                                      <span className="text-xs text-muted-foreground">
                                         {new Date(game.date).toLocaleDateString()}
                                       </span>
                                     </div>
                                     <div className="flex gap-4 font-mono text-xs">
                                       <div className="flex flex-col items-center w-8">
-                                        <span className="text-slate-400 mb-0.5">PTS</span>
+                                        <span className="text-muted-foreground mb-0.5">PTS</span>
                                         <span
                                           className={cn(
                                             'font-bold',
                                             game.points >= 30
-                                              ? 'text-emerald-600'
-                                              : 'text-slate-700'
+                                              ? 'text-emerald-600 dark:text-emerald-400'
+                                              : 'text-foreground/90'
                                           )}
                                         >
                                           {game.points}
                                         </span>
                                       </div>
                                       <div className="flex flex-col items-center w-8">
-                                        <span className="text-slate-400 mb-0.5">REB</span>
-                                        <span className="text-slate-700 font-bold">
+                                        <span className="text-muted-foreground mb-0.5">REB</span>
+                                        <span className="text-foreground/90 font-bold">
                                           {game.rebounds}
                                         </span>
                                       </div>
                                       <div className="flex flex-col items-center w-8">
-                                        <span className="text-slate-400 mb-0.5">AST</span>
-                                        <span className="text-slate-700 font-bold">
+                                        <span className="text-muted-foreground mb-0.5">AST</span>
+                                        <span className="text-foreground/90 font-bold">
                                           {game.assists}
                                         </span>
                                       </div>
@@ -724,12 +747,12 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                               </div>
                             </div>
                           ) : (
-                            <div className="text-center py-4 text-slate-400 text-sm">
+                            <div className="text-center py-4 text-muted-foreground text-sm">
                               {tCards('analysis.playerStats.noData')}
                             </div>
                           )}
 
-                          <div className="text-xs text-right text-slate-400 mt-2">
+                          <div className="text-xs text-right text-muted-foreground mt-2">
                             {tCards('analysis.playerStats.source', {
                               source: playerStatsData.meta.source,
                             })}
@@ -745,11 +768,11 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                       !checkingAuthenticity &&
                       !showAuthResults &&
                       currentResult.type === 'empty' && (
-                        <div className="flex flex-col items-center justify-center py-12 text-slate-400">
-                          <Sparkles className="w-10 h-10 mb-3 opacity-30" />
+                        <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                          <Sparkles className="w-10 h-10 mb-3 opacity-30" aria-hidden="true" />
                           <p className="text-sm text-center">{tCards('analysis.noSummary')}</p>
-                          <p className="text-xs text-center mt-2 text-slate-400">
-                            点击左侧按钮开始分析
+                          <p className="text-xs text-center mt-2 text-muted-foreground">
+                            {tCards('analysis.clickPrompt')}
                           </p>
                         </div>
                       )}
@@ -782,12 +805,16 @@ function TooltipButton({
       onClick={onClick}
       disabled={loading}
       className={cn(
-        'h-16 flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm',
+        'h-16 flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card hover:bg-accent hover:border-primary/40 transition-all shadow-sm',
         loading && 'opacity-50 cursor-not-allowed'
       )}
     >
-      {loading ? <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> : icon}
-      <span className="text-[10px] uppercase font-bold text-slate-500 truncate max-w-full">
+      {loading ? (
+        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" aria-hidden="true" />
+      ) : (
+        icon
+      )}
+      <span className="text-[10px] uppercase font-bold text-muted-foreground truncate max-w-full">
         {label}
       </span>
     </Button>

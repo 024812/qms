@@ -90,7 +90,7 @@ export function CardImageUpload({
             />
 
             {/* Hover Actions Overlay */}
-            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 backdrop-blur-sm">
+            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 backdrop-blur-sm">
               <Button
                 type="button"
                 variant="outline"

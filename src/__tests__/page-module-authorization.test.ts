@@ -21,6 +21,11 @@ const { authMock, dalMocks } = vi.hoisted(() => ({
     countQuilts: vi.fn(),
     getQuilts: vi.fn(),
     getUsageRecords: vi.fn(),
+    getCardStatsAction: vi.fn(),
+    getMonthlyBuySellDataAction: vi.fn(),
+    getRecentActivityAction: vi.fn(),
+    getCardsAction: vi.fn(),
+    getCardAction: vi.fn(),
   },
 }));
 
@@ -32,8 +37,26 @@ vi.mock('@/lib/data/quilts', () => ({
   getQuilts: dalMocks.getQuilts,
 }));
 vi.mock('@/lib/data/usage', () => ({ getUsageRecords: dalMocks.getUsageRecords }));
+vi.mock('@/app/actions/cards', () => ({
+  getCardStatsAction: dalMocks.getCardStatsAction,
+  getMonthlyBuySellDataAction: dalMocks.getMonthlyBuySellDataAction,
+  getRecentActivityAction: dalMocks.getRecentActivityAction,
+  getCardsAction: dalMocks.getCardsAction,
+  getCardAction: dalMocks.getCardAction,
+}));
 
 vi.mock('next/server', () => ({ connection: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('next-intl/server', () => ({
+  getTranslations: vi.fn(async () => (key: string) => key),
+  setRequestLocale: vi.fn(),
+}));
+vi.mock('@/i18n/routing', () => ({
+  Link: () => null,
+  redirect: vi.fn(),
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  getPathname: () => '/',
+}));
 
 // The client shells are not under test here; render them as identifiable stubs.
 vi.mock('@/app/[locale]/analytics/_components/AnalyticsPageClient', () => ({
@@ -42,9 +65,24 @@ vi.mock('@/app/[locale]/analytics/_components/AnalyticsPageClient', () => ({
 vi.mock('@/app/[locale]/reports/_components/ReportsPageClient', () => ({
   ReportsPageClient: (props: Record<string, unknown>) => ({ type: 'ReportsClient', props }),
 }));
+vi.mock('@/components/cards/MonthlyChart', () => ({
+  MonthlyChart: (props: Record<string, unknown>) => ({ type: 'MonthlyChart', props }),
+}));
+vi.mock('@/components/cards/RecentActivityList', () => ({
+  RecentActivityList: (props: Record<string, unknown>) => ({ type: 'RecentActivityList', props }),
+}));
+vi.mock('@/app/[locale]/cards/components/SoldCardListView', () => ({
+  SoldCardListView: (props: Record<string, unknown>) => ({ type: 'SoldCardListView', props }),
+}));
+vi.mock('@/app/[locale]/cards/components/EditCardForm', () => ({
+  EditCardForm: (props: Record<string, unknown>) => ({ type: 'EditCardForm', props }),
+}));
 
 import AnalyticsPage from '@/app/[locale]/analytics/page';
 import ImportExportPage from '@/app/[locale]/reports/page';
+import CardOverviewPage from '@/app/[locale]/cards/overview/page';
+import SoldCardsPage from '@/app/[locale]/cards/sold/page';
+import EditCardPage from '@/app/[locale]/cards/[id]/edit/page';
 
 const analyticsData = {
   overview: { totalQuilts: 0, totalUsageRecords: 0 },
@@ -166,6 +204,31 @@ describe('Server Page module authorization', () => {
       const element = (await ImportExportPage()) as { props: { isAdmin: boolean } };
 
       expect(element.props.isAdmin).toBe(true);
+    });
+  });
+
+  describe('card subpages (/cards/overview, /cards/sold, /cards/[id]/edit)', () => {
+    it('refuses /cards/overview for members without the cards module before loading stats', async () => {
+      authMock.mockResolvedValue(sessionFor('member', ['quilts']));
+
+      await expectRefused(CardOverviewPage({ params: Promise.resolve({ locale: 'en' }) }));
+      expect(dalMocks.getCardStatsAction).not.toHaveBeenCalled();
+    });
+
+    it('refuses /cards/sold for members without the cards module before loading cards', async () => {
+      authMock.mockResolvedValue(sessionFor('member', ['quilts']));
+
+      await expectRefused(SoldCardsPage({ params: Promise.resolve({ locale: 'en' }) }));
+      expect(dalMocks.getCardsAction).not.toHaveBeenCalled();
+    });
+
+    it('refuses /cards/[id]/edit for members without the cards module before loading card', async () => {
+      authMock.mockResolvedValue(sessionFor('member', ['quilts']));
+
+      await expectRefused(
+        EditCardPage({ params: Promise.resolve({ locale: 'en', id: 'card-1' }) })
+      );
+      expect(dalMocks.getCardAction).not.toHaveBeenCalled();
     });
   });
 });

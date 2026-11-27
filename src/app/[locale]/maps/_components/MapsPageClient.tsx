@@ -4,6 +4,16 @@ import { useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { Loader2, Plus, Search, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ModuleItemDialog } from '@/modules/core/ui/ModuleItemDialog';
@@ -66,6 +76,7 @@ export function MapsPageClient({
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [selectedMapIds, setSelectedMapIds] = useState<Set<string>>(new Set());
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [batchDeleteDialogOpen, setBatchDeleteDialogOpen] = useState(false);
   const [isBatchDeleting, setIsBatchDeleting] = useState(false);
 
   const formFields = useLocalizedFields('maps', mapsModule.formFields);
@@ -134,10 +145,6 @@ export function MapsPageClient({
 
   const handleBatchDelete = async () => {
     if (selectedMapIds.size === 0) return;
-    // eslint-disable-next-line no-alert
-    if (!window.confirm(t('dialogs.batchDeleteConfirm', { count: selectedMapIds.size }))) {
-      return;
-    }
 
     setIsBatchDeleting(true);
     try {
@@ -148,6 +155,7 @@ export function MapsPageClient({
       }
       toast.success(ta('deletedSuccessfully'));
       setSelectedMapIds(new Set());
+      setBatchDeleteDialogOpen(false);
       router.refresh();
     } catch (error) {
       toast.error(ta('failedToDelete'), error instanceof Error ? error.message : undefined);
@@ -226,7 +234,11 @@ export function MapsPageClient({
             <Button variant="outline" onClick={clearSelection} disabled={isBatchDeleting}>
               {t('actions.clearSelection')}
             </Button>
-            <Button variant="destructive" onClick={handleBatchDelete} disabled={isBatchDeleting}>
+            <Button
+              variant="destructive"
+              onClick={() => setBatchDeleteDialogOpen(true)}
+              disabled={isBatchDeleting}
+            >
               {isBatchDeleting ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
@@ -341,7 +353,7 @@ export function MapsPageClient({
 
                 {/* Location */}
                 {map.location && (
-                  <div className="mt-2 border-t border-gray-200 pt-2 text-xs text-muted-foreground">
+                  <div className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground">
                     {map.location}
                   </div>
                 )}
@@ -375,6 +387,31 @@ export function MapsPageClient({
           )}
         </>
       )}
+
+      <AlertDialog
+        open={batchDeleteDialogOpen}
+        onOpenChange={open => {
+          if (!open && !isBatchDeleting) setBatchDeleteDialogOpen(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{ta('confirmDelete')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('dialogs.batchDeleteConfirm', { count: selectedMapIds.size })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isBatchDeleting}>{tc('cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleBatchDelete} disabled={isBatchDeleting}>
+              {isBatchDeleting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              {tc('delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Create Dialog */}
       <ModuleItemDialog

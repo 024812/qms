@@ -219,8 +219,10 @@ export function AnalyticsPageClient({
             <CardContent>
               <div className="grid grid-cols-3 gap-4">
                 {Object.entries(initialAnalytics.usageBySeason).map(([season, count]) => (
-                  <div key={season} className="rounded-lg bg-gray-50 p-6 text-center">
-                    <p className="mb-2 text-3xl font-bold text-blue-600">{count}</p>
+                  <div key={season} className="rounded-lg bg-muted p-6 text-center">
+                    <p className="mb-2 text-3xl font-bold text-blue-600 dark:text-blue-400">
+                      {count}
+                    </p>
                     <p className="text-sm font-semibold">{t(`season.${season}`)}</p>
                     <p className="mt-1 text-xs text-muted-foreground">{isZh ? '次使用' : 'uses'}</p>
                   </div>
@@ -254,7 +256,7 @@ export function AnalyticsPageClient({
                             {count} ({percentage}%)
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-gray-200">
+                        <div className="h-2 w-full rounded-full bg-muted">
                           <div
                             className={`h-2 rounded-full ${STATUS_BAR_COLORS[status]}`}
                             style={{ width: `${percentage}%` }}
@@ -288,7 +290,7 @@ export function AnalyticsPageClient({
                             {count} ({percentage}%)
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-gray-200">
+                        <div className="h-2 w-full rounded-full bg-muted">
                           <div
                             className={`h-2 rounded-full ${
                               season === 'WINTER'
@@ -323,10 +325,10 @@ export function AnalyticsPageClient({
                 {initialAnalytics.mostUsedQuilts.map((quilt, index) => (
                   <div
                     key={quilt.quiltId}
-                    className="flex items-center justify-between rounded-lg bg-gray-50 p-3"
+                    className="flex items-center justify-between rounded-lg bg-muted p-3"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                         {index + 1}
                       </div>
                       <div>
@@ -337,7 +339,9 @@ export function AnalyticsPageClient({
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="text-xl font-bold text-blue-600">{quilt.usageCount}</span>
+                      <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                        {quilt.usageCount}
+                      </span>
                       <span className="ml-1 text-sm text-muted-foreground">
                         {t('analytics.uses')}
                       </span>
@@ -372,7 +376,7 @@ export function AnalyticsPageClient({
                           {item.count} {isZh ? '次' : 'uses'}
                         </span>
                       </div>
-                      <div className="h-3 w-full rounded-full bg-gray-200">
+                      <div className="h-3 w-full rounded-full bg-muted">
                         <div
                           className="h-3 rounded-full bg-gradient-to-r from-blue-500 to-purple-500"
                           style={{ width: `${percentage}%` }}

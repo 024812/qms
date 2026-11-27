@@ -30,7 +30,8 @@ Current release: `2026.9.11`
 
 ## Reports
 
-- [Project review 2026-09-25](reports/CODE_REVIEW_2026_09_25.md) - latest review, dependency compatibility, fixes, verification and remaining findings.
+- [Project review 2026-11-27](reports/CODE_REVIEW_2026_11_27.md) - latest review, dependency upgrades & CVE cleanup, Context7 stack alignment, security/DAL fixes, `ui-ux-pro-max` visual/a11y/dark-mode fixes, and verification results.
+- [Project review 2026-09-25](reports/CODE_REVIEW_2026_09_25.md) - historical review, dependency compatibility, fixes, verification and remaining findings.
 
 - [Security audit](reports/SECURITY_AUDIT_SUMMARY.md) - active current report, dated `2026-07-17`.
 - [Full-project code review](reports/CODE_REVIEW_2026_09_18.md) - active current report, dated `2026-09-18`. Verification results, P1/P2/P3 findings, architecture-compliance matrix, and the fix log for the P1 items.

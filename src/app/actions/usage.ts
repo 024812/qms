@@ -21,6 +21,7 @@ import type { UsageRecord } from '@/lib/database/types';
 import type { UsageRecordWithQuilt } from '@/lib/data/usage';
 import {
   internalErrorResult,
+  notFoundErrorResult,
   unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
@@ -395,13 +396,7 @@ export async function updateUsageRecordAction(input: {
     const currentRecord = await getUsageRecordById(id);
 
     if (!currentRecord) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Usage record not found',
-        },
-      };
+      return notFoundErrorResult('Usage record not found');
     }
 
     const nextStartDate = validationResult.data.startDate ?? currentRecord.startDate;
@@ -419,13 +414,7 @@ export async function updateUsageRecordAction(input: {
     const record = await updateUsageRecordData(id, updates);
 
     if (!record) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Usage record not found',
-        },
-      };
+      return notFoundErrorResult('Usage record not found');
     }
 
     return {
@@ -461,13 +450,7 @@ export async function endUsageRecordAction(input: {
     const activeRecord = await getActiveUsageRecord(validationResult.data.quiltId);
 
     if (!activeRecord) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Active usage record not found',
-        },
-      };
+      return notFoundErrorResult('Active usage record not found');
     }
 
     if (validationResult.data.endDate < activeRecord.startDate) {
@@ -482,13 +465,7 @@ export async function endUsageRecordAction(input: {
     });
 
     if (!record) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Active usage record not found',
-        },
-      };
+      return notFoundErrorResult('Active usage record not found');
     }
 
     return {
@@ -519,28 +496,10 @@ export async function deleteUsageRecordAction(
       );
     }
 
-    const currentRecord = await getUsageRecordById(validationResult.data);
-
-    if (!currentRecord) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Usage record not found',
-        },
-      };
-    }
-
     const deleted = await deleteUsageRecordData(validationResult.data);
 
     if (!deleted) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Usage record not found',
-        },
-      };
+      return notFoundErrorResult('Usage record not found');
     }
 
     return {

@@ -9,6 +9,7 @@
 
 import { redirect } from '@/i18n/routing';
 import { auth } from '@/auth';
+import { getTranslations } from 'next-intl/server';
 import { LoginForm } from './LoginForm';
 import { connection } from 'next/server';
 
@@ -25,6 +26,8 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
     redirect({ href: '/', locale });
   }
 
+  const t = await getTranslations({ locale, namespace: 'auth' });
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
@@ -35,6 +38,7 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -44,8 +48,8 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
               />
             </svg>
           </div>
-          <h2 className="text-3xl font-extrabold text-foreground">登录账户</h2>
-          <p className="mt-2 text-sm text-muted-foreground">新账户由管理员创建</p>
+          <h1 className="text-3xl font-extrabold text-foreground">{t('loginHeading')}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t('adminManagedAccount')}</p>
         </div>
         <LoginForm />
       </div>

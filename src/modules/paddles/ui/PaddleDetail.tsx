@@ -20,25 +20,25 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b pb-4">
-        <div className="flex justify-between items-start">
+      <div className="border-b border-border pb-4">
+        <div className="flex justify-between items-start gap-2">
           <div>
             <h1 className="text-2xl font-bold">{item.name}</h1>
-            <p className="text-gray-500 mt-1">
+            <p className="text-muted-foreground mt-1">
               {t('fields.itemNumber.label')}: #{item.itemNumber}
             </p>
           </div>
           <span
-            className={`px-3 py-1 rounded text-sm ${
+            className={`px-3 py-1 rounded text-sm shrink-0 ${
               item.status === 'ACTIVE'
-                ? 'bg-green-100 text-green-800'
+                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                 : item.status === 'RETIRED'
-                  ? 'bg-gray-100 text-gray-800'
+                  ? 'bg-muted text-muted-foreground'
                   : item.status === 'FOR_SALE'
-                    ? 'bg-blue-100 text-blue-800'
+                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                     : item.status === 'SOLD'
-                      ? 'bg-red-100 text-red-800'
-                      : 'bg-purple-100 text-purple-800'
+                      ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
+                      : 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
             }`}
           >
             {t(`enums.status.${item.status}`)}
@@ -52,25 +52,25 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
         <dl className="grid grid-cols-2 gap-4">
           {item.bladeBrand && (
             <>
-              <dt className="text-gray-500">{t('fields.bladeBrand.label')}</dt>
+              <dt className="text-muted-foreground">{t('fields.bladeBrand.label')}</dt>
               <dd>{item.bladeBrand}</dd>
             </>
           )}
           {item.bladeModel && (
             <>
-              <dt className="text-gray-500">{t('fields.bladeModel.label')}</dt>
+              <dt className="text-muted-foreground">{t('fields.bladeModel.label')}</dt>
               <dd>{item.bladeModel}</dd>
             </>
           )}
           {item.bladeWeightG && (
             <>
-              <dt className="text-gray-500">{t('fields.bladeWeightG.label')}</dt>
+              <dt className="text-muted-foreground">{t('fields.bladeWeightG.label')}</dt>
               <dd>{item.bladeWeightG}g</dd>
             </>
           )}
           {item.handleType && (
             <>
-              <dt className="text-gray-500">{t('fields.handleType.label')}</dt>
+              <dt className="text-muted-foreground">{t('fields.handleType.label')}</dt>
               <dd>{t(`enums.handleType.${item.handleType}`)}</dd>
             </>
           )}
@@ -84,19 +84,19 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
           <dl className="grid grid-cols-2 gap-4">
             {item.forehandRubber && (
               <>
-                <dt className="text-gray-500">{t('fields.forehandRubber.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.forehandRubber.label')}</dt>
                 <dd>{item.forehandRubber}</dd>
               </>
             )}
             {item.backhandRubber && (
               <>
-                <dt className="text-gray-500">{t('fields.backhandRubber.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.backhandRubber.label')}</dt>
                 <dd>{item.backhandRubber}</dd>
               </>
             )}
             {item.rubberThicknessMm && (
               <>
-                <dt className="text-gray-500">{t('fields.rubberThicknessMm.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.rubberThicknessMm.label')}</dt>
                 <dd>{item.rubberThicknessMm}mm</dd>
               </>
             )}
@@ -111,13 +111,13 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
           <dl className="grid grid-cols-2 gap-4">
             {item.bladeSpeed && (
               <>
-                <dt className="text-gray-500">{t('fields.bladeSpeed.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.bladeSpeed.label')}</dt>
                 <dd>
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">{item.bladeSpeed}/10</span>
-                    <div className="flex-1 bg-gray-200 rounded-full h-2">
+                    <div className="flex-1 bg-muted rounded-full h-2">
                       <div
-                        className="bg-blue-600 h-2 rounded-full"
+                        className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full"
                         style={{ width: `${(item.bladeSpeed / 10) * 100}%` }}
                       />
                     </div>
@@ -127,13 +127,13 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
             )}
             {item.bladeControl && (
               <>
-                <dt className="text-gray-500">{t('fields.bladeControl.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.bladeControl.label')}</dt>
                 <dd>
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">{item.bladeControl}/10</span>
-                    <div className="flex-1 bg-gray-200 rounded-full h-2">
+                    <div className="flex-1 bg-muted rounded-full h-2">
                       <div
-                        className="bg-green-600 h-2 rounded-full"
+                        className="bg-emerald-600 dark:bg-emerald-400 h-2 rounded-full"
                         style={{ width: `${(item.bladeControl / 10) * 100}%` }}
                       />
                     </div>
@@ -152,19 +152,19 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
           <dl className="grid grid-cols-2 gap-4">
             {item.purchaseDate && (
               <>
-                <dt className="text-gray-500">{t('fields.purchaseDate.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.purchaseDate.label')}</dt>
                 <dd>{new Date(item.purchaseDate).toLocaleDateString(dateLocale)}</dd>
               </>
             )}
             {item.purchasePrice && (
               <>
-                <dt className="text-gray-500">{t('fields.purchasePrice.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.purchasePrice.label')}</dt>
                 <dd>¥{item.purchasePrice.toFixed(2)}</dd>
               </>
             )}
             {item.currentValue && (
               <>
-                <dt className="text-gray-500">{t('fields.currentValue.label')}</dt>
+                <dt className="text-muted-foreground">{t('fields.currentValue.label')}</dt>
                 <dd>¥{item.currentValue.toFixed(2)}</dd>
               </>
             )}
@@ -178,13 +178,13 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
         <dl className="grid grid-cols-2 gap-4">
           {item.condition && (
             <>
-              <dt className="text-gray-500">{t('fields.condition.label')}</dt>
+              <dt className="text-muted-foreground">{t('fields.condition.label')}</dt>
               <dd>{item.condition}</dd>
             </>
           )}
           {item.location && (
             <>
-              <dt className="text-gray-500">{t('fields.location.label')}</dt>
+              <dt className="text-muted-foreground">{t('fields.location.label')}</dt>
               <dd>{item.location}</dd>
             </>
           )}
@@ -195,7 +195,7 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
       {item.notes && (
         <section>
           <h2 className="text-lg font-semibold mb-3">{t('sections.notes')}</h2>
-          <p className="text-gray-700 whitespace-pre-wrap">{item.notes}</p>
+          <p className="text-muted-foreground whitespace-pre-wrap">{item.notes}</p>
         </section>
       )}
 

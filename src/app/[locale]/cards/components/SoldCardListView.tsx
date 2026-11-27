@@ -121,16 +121,42 @@ export function SoldCardListView({ items, onCardsChange, searchTerm = '' }: Sold
 
   const renderSortIcon = (key: SortKey) => {
     if (sortConfig?.key !== key) {
-      return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" />;
+      return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" aria-hidden="true" />;
     }
     return sortConfig.direction === 'asc' ? (
-      <ChevronUp className="ml-1 h-4 w-4" />
+      <ChevronUp className="ml-1 h-4 w-4" aria-hidden="true" />
     ) : (
-      <ChevronDown className="ml-1 h-4 w-4" />
+      <ChevronDown className="ml-1 h-4 w-4" aria-hidden="true" />
     );
   };
 
-  const sortedItems = [...items].sort((a, b) => {
+  const renderSortableHead = (key: SortKey, label: string, extraClassName?: string) => {
+    const isSorted = sortConfig?.key === key;
+    const ariaSort = isSorted
+      ? sortConfig.direction === 'asc'
+        ? 'ascending'
+        : 'descending'
+      : undefined;
+
+    return (
+      <TableHead
+        scope="col"
+        aria-sort={ariaSort}
+        className={extraClassName ? `p-0 ${extraClassName}` : 'p-0'}
+      >
+        <button
+          type="button"
+          onClick={() => handleSort(key)}
+          className="flex h-10 w-full items-center px-3 text-left font-medium hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset cursor-pointer"
+        >
+          <span>{label}</span>
+          {renderSortIcon(key)}
+        </button>
+      </TableHead>
+    );
+  };
+
+  const sortedItems = items.toSorted((a, b) => {
     if (!sortConfig) return 0;
 
     const { key, direction } = sortConfig;
@@ -178,106 +204,31 @@ export function SoldCardListView({ items, onCardsChange, searchTerm = '' }: Sold
     <>
       <div className="rounded-md border">
         <Table>
+          <caption className="sr-only">{t('title')}</caption>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[60px]">{t('list.image')}</TableHead>
-              <TableHead
-                className="w-[80px] cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('itemNumber')}
-              >
-                <div className="flex items-center">
-                  {t('list.itemNumber')}
-                  {renderSortIcon('itemNumber')}
-                </div>
+              <TableHead scope="col" className="w-[60px]">
+                {t('list.image')}
               </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('playerName')}
-              >
-                <div className="flex items-center">
-                  {t('list.player')}
-                  {renderSortIcon('playerName')}
-                </div>
+              {renderSortableHead('itemNumber', t('list.itemNumber'), 'w-[80px]')}
+              {renderSortableHead('playerName', t('list.player'))}
+              {renderSortableHead('year', t('list.year'))}
+              {renderSortableHead('brand', t('list.brand'))}
+              {renderSortableHead('grade', t('list.grade'))}
+              {renderSortableHead('purchasePrice', t('list.purchasePrice'))}
+              {renderSortableHead('purchaseDate', t('list.purchaseDate'))}
+              {renderSortableHead('soldPrice', t('list.soldPrice'))}
+              {renderSortableHead('soldDate', t('list.soldDate'))}
+              {renderSortableHead('profit', t('list.profit'))}
+              <TableHead scope="col" className="w-[50px]">
+                {t('list.actions')}
               </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('year')}
-              >
-                <div className="flex items-center">
-                  {t('list.year')}
-                  {renderSortIcon('year')}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('brand')}
-              >
-                <div className="flex items-center">
-                  {t('list.brand')}
-                  {renderSortIcon('brand')}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('grade')}
-              >
-                <div className="flex items-center">
-                  {t('list.grade')}
-                  {renderSortIcon('grade')}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('purchasePrice')}
-              >
-                <div className="flex items-center">
-                  {t('list.purchasePrice')}
-                  {renderSortIcon('purchasePrice')}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('purchaseDate')}
-              >
-                <div className="flex items-center">
-                  {t('list.purchaseDate')}
-                  {renderSortIcon('purchaseDate')}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('soldPrice')}
-              >
-                <div className="flex items-center">
-                  {t('list.soldPrice')}
-                  {renderSortIcon('soldPrice')}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('soldDate')}
-              >
-                <div className="flex items-center">
-                  {t('list.soldDate')}
-                  {renderSortIcon('soldDate')}
-                </div>
-              </TableHead>
-              <TableHead
-                className="cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => handleSort('profit')}
-              >
-                <div className="flex items-center">
-                  {t('list.profit')}
-                  {renderSortIcon('profit')}
-                </div>
-              </TableHead>
-              <TableHead className="w-[50px]">{t('list.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {sortedItems.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={11} className="h-24 text-center">
+                <TableCell colSpan={12} className="h-24 text-center">
                   {t('messages.noCardsFound')}
                 </TableCell>
               </TableRow>
@@ -322,7 +273,7 @@ export function SoldCardListView({ items, onCardsChange, searchTerm = '' }: Sold
                       {card.gradingCompany !== 'UNGRADED' ? (
                         <Badge
                           variant="secondary"
-                          className="bg-amber-100 text-amber-800 border-amber-200"
+                          className="bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60"
                         >
                           {card.gradingCompany} {card.grade}
                         </Badge>
@@ -340,7 +291,7 @@ export function SoldCardListView({ items, onCardsChange, searchTerm = '' }: Sold
                     {/* Profit Column */}
                     <TableCell>
                       <div
-                        className={`flex flex-col text-sm ${isProfitable ? 'text-green-600' : 'text-red-600'}`}
+                        className={`flex flex-col text-sm ${isProfitable ? 'text-green-600 dark:text-emerald-400' : 'text-red-600 dark:text-rose-400'}`}
                       >
                         <span className="font-bold">
                           {isProfitable ? '+' : ''}
@@ -361,8 +312,9 @@ export function SoldCardListView({ items, onCardsChange, searchTerm = '' }: Sold
                           className="h-8 w-8 text-muted-foreground hover:text-primary"
                           onClick={e => handleEdit(card.id, e)}
                           title={t('actions.edit')}
+                          aria-label={t('actions.edit')}
                         >
-                          <Edit className="w-4 h-4" />
+                          <Edit className="w-4 h-4" aria-hidden="true" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -370,8 +322,9 @@ export function SoldCardListView({ items, onCardsChange, searchTerm = '' }: Sold
                           className="h-8 w-8 text-muted-foreground hover:text-destructive"
                           onClick={e => handleDeleteClick(card.id, e)}
                           title={t('actions.delete')}
+                          aria-label={t('actions.delete')}
                         >
-                          <Trash className="w-4 h-4" />
+                          <Trash className="w-4 h-4" aria-hidden="true" />
                         </Button>
                       </div>
                     </TableCell>

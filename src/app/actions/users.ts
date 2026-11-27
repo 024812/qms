@@ -54,7 +54,7 @@ const updateUserSchema = z
   .superRefine((value, ctx) => {
     if (value.password !== undefined && value.password !== '' && value.password.length < 12) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['password'],
         message: 'Password must be at least 12 characters',
       });

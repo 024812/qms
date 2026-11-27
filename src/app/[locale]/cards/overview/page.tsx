@@ -4,9 +4,9 @@ import {
   getRecentActivityAction,
 } from '@/app/actions/cards';
 import { auth } from '@/auth';
+import { requirePageModuleAccess } from '@/lib/module-access';
 import { CreditCard, DollarSign, TrendingUp, ShoppingCart } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { redirect } from '@/i18n/routing';
 import { MonthlyChart } from '@/components/cards/MonthlyChart';
 import { RecentActivityList } from '@/components/cards/RecentActivityList';
 
@@ -26,10 +26,7 @@ export default async function CardOverviewPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('cards.overview');
 
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect({ href: '/login', locale });
-  }
+  requirePageModuleAccess(await auth(), 'cards');
 
   const [statsResult, monthlyDataResult, recentActivitiesResult] = await Promise.all([
     getCardStatsAction(),

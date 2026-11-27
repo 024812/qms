@@ -135,14 +135,14 @@ export function StatusChangeDialog({
 
           {/* Show current usage start date if quilt is in use */}
           {isCurrentlyInUse && activeUsage && activeUsage.startDate && (
-            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center gap-2 text-sm text-blue-800 mb-2">
-                <Info className="w-4 h-4" />
+            <div className="p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-lg">
+              <div className="flex items-center gap-2 text-sm text-blue-800 dark:text-blue-300 mb-2">
+                <Info className="w-4 h-4" aria-hidden="true" />
                 <span>{t('usage.labels.currentUsageInfo')}</span>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-gray-600">{t('usage.labels.started')}</Label>
-                <div className="text-sm font-medium text-gray-900 bg-white px-3 py-2 rounded border border-gray-200">
+                <Label className="text-xs text-muted-foreground">{t('usage.labels.started')}</Label>
+                <div className="text-sm font-medium text-foreground bg-background px-3 py-2 rounded border border-border">
                   {new Date(activeUsage.startDate).toLocaleDateString(locale, {
                     year: 'numeric',
                     month: 'long',
@@ -174,9 +174,9 @@ export function StatusChangeDialog({
 
           {/* Show date field when changing to IN_USE */}
           {isChangingToInUse && (
-            <div className="space-y-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-              <div className="flex items-center gap-2 text-sm text-green-800 mb-2">
-                <Info className="w-4 h-4" />
+            <div className="space-y-2 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-lg">
+              <div className="flex items-center gap-2 text-sm text-emerald-800 dark:text-emerald-300 mb-2">
+                <Info className="w-4 h-4" aria-hidden="true" />
                 <span>{t('usage.labels.startingUsageTracking')}</span>
               </div>
               <div className="space-y-2">

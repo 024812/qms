@@ -133,7 +133,7 @@ export function DashboardAlerts({ alerts, isLoading = false, onDismissAll }: Das
   };
 
   // Sort alerts by priority and timestamp
-  const sortedAlerts = [...alerts].sort((a, b) => {
+  const sortedAlerts = alerts.toSorted((a, b) => {
     const priorityOrder = { high: 3, medium: 2, low: 1 };
     const priorityDiff = priorityOrder[b.priority] - priorityOrder[a.priority];
 

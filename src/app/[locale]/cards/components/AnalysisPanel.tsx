@@ -37,9 +37,9 @@ export function AnalysisPanel({ data, loading, cardDetails }: AnalysisPanelProps
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="h-24 w-full bg-gray-100 animate-pulse rounded-lg" />
-          <div className="h-40 w-full bg-gray-100 animate-pulse rounded-lg" />
-          <div className="h-60 w-full bg-gray-100 animate-pulse rounded-lg" />
+          <div className="h-24 w-full bg-muted animate-pulse rounded-lg" />
+          <div className="h-40 w-full bg-muted animate-pulse rounded-lg" />
+          <div className="h-60 w-full bg-muted animate-pulse rounded-lg" />
         </CardContent>
       </Card>
     );

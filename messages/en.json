@@ -26,7 +26,9 @@
     "passwordMinLength": "Minimum 12 characters",
     "registerButton": "Register",
     "registering": "Registering...",
-    "registerSuccess": "Registered successfully! Redirecting..."
+    "registerSuccess": "Registered successfully! Redirecting...",
+    "loginHeading": "Sign in to your account",
+    "adminManagedAccount": "New accounts are created by an administrator"
   },
   "sidebar": {
     "system": "System Management",
@@ -1209,7 +1211,8 @@
           "DONT_GRADE": "Don't Grade",
           "KEEP": "Keep"
         }
-      }
+      },
+      "clickPrompt": "Click a button on the left to start analysis"
     },
     "settings": {
       "title": "Card Management Settings",
@@ -1233,7 +1236,10 @@
       "error": "Save failed",
       "accessDenied": "Access Denied",
       "accessDeniedDesc": "Only administrators can access card management settings."
-    }
+    },
+    "dashboard": "Dashboard",
+    "totalCards": "Total Cards",
+    "totalSold": "Total Sold"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -1654,7 +1660,8 @@
         "totalRecords": "Total Records",
         "deployment": "Deployment Platform",
         "status": "Connection Status",
-        "environment": "Environment"
+        "environment": "Environment",
+        "disconnected": "Disconnected"
       },
       "modules": {
         "title": "Module Subscription",
@@ -1679,6 +1686,25 @@
         "version": "Version",
         "framework": "Framework",
         "deployment": "Deployment"
+      },
+      "apiKeys": {
+        "title": "Agent API Keys",
+        "description": "Create personal API keys for OpenClaw or other AI agents. Key access matches your account permissions.",
+        "namePlaceholder": "e.g. openclaw-home",
+        "createButton": "Create",
+        "copyOnceNotice": "Please copy this key now — it will only be shown once.",
+        "copySrLabel": "Copy API key",
+        "empty": "No API keys created yet.",
+        "createdAt": "Created {date}",
+        "lastUsedAt": "Last used {date}",
+        "revokeSrLabel": "Revoke {name}",
+        "viewDocs": "View Agent API Docs",
+        "createdToastTitle": "API key created",
+        "createdToastDesc": "Please copy it now — the new key is only displayed once.",
+        "revokeErrorTitle": "Failed to revoke API key",
+        "revokedToastTitle": "API key revoked",
+        "copiedToastTitle": "Copied API key",
+        "createErrorTitle": "Failed to create API key"
       }
     },
     "actions": {
@@ -2273,6 +2299,7 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System"
-    }
+    },
+    "skipToContent": "Skip to main content"
   }
 }

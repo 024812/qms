@@ -823,28 +823,37 @@ export async function updateQuiltStatusWithUsageRecord(
  */
 export async function deleteQuilt(id: string): Promise<boolean> {
   try {
-    const quilt = await getQuiltById(id);
+    const deletedQuilt = await db.transaction(async tx => {
+      const [quilt] = await tx
+        .select()
+        .from(quilts)
+        .where(eq(quilts.id, id))
+        .limit(1)
+        .for('update');
 
-    if (!quilt) {
-      dbLogger.warn('Quilt not found for delete', { id });
-      return false;
-    }
+      if (!quilt) {
+        return null;
+      }
 
-    // Using transaction for cascade delete safety, though constraints handle it usually.
-    await db.transaction(async tx => {
       // Manual delete if cascade not set or just to be safe
       await tx.delete(usageRecords).where(eq(usageRecords.quiltId, id));
       // Maintenance records not imported but assumed
       // await tx.delete(maintenanceRecords).where(eq(maintenanceRecords.quiltId, id));
 
       await tx.delete(quilts).where(eq(quilts.id, id));
+      return quilt;
     });
+
+    if (!deletedQuilt) {
+      dbLogger.warn('Quilt not found for delete', { id });
+      return false;
+    }
 
     // Invalidate (after the transaction committed)
     invalidateQuiltWriteTags({
       id,
-      statuses: [quilt.currentStatus],
-      seasons: [quilt.season],
+      statuses: [deletedQuilt.currentStatus],
+      seasons: [deletedQuilt.season],
       usageChanged: true,
     });
 

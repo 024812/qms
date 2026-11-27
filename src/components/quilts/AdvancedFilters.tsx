@@ -136,10 +136,10 @@ export function AdvancedFilters({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="outline" size="sm" className="relative">
-          <Filter className="w-4 h-4 mr-2" />
+          <Filter className="w-4 h-4 mr-2" aria-hidden="true" />
           {t('quilts.filters.advancedFilters')}
           {activeCount > 0 && (
-            <span className="ml-2 px-1.5 py-0.5 bg-blue-600 text-white text-xs rounded-full">
+            <span className="ml-2 px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
               {activeCount}
             </span>
           )}
@@ -201,7 +201,7 @@ export function AdvancedFilters({
             <Label className="text-base font-semibold">{t('quilts.filters.weightRange')}</Label>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="minWeight" className="text-xs text-gray-500">
+                <Label htmlFor="minWeight" className="text-xs text-muted-foreground">
                   {t('quilts.filters.min')}
                 </Label>
                 <Input
@@ -218,7 +218,7 @@ export function AdvancedFilters({
                 />
               </div>
               <div>
-                <Label htmlFor="maxWeight" className="text-xs text-gray-500">
+                <Label htmlFor="maxWeight" className="text-xs text-muted-foreground">
                   {t('quilts.filters.max')}
                 </Label>
                 <Input
@@ -242,7 +242,7 @@ export function AdvancedFilters({
             <Label className="text-base font-semibold">{t('quilts.filters.lengthRange')}</Label>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="minLength" className="text-xs text-gray-500">
+                <Label htmlFor="minLength" className="text-xs text-muted-foreground">
                   {t('quilts.filters.min')}
                 </Label>
                 <Input
@@ -259,7 +259,7 @@ export function AdvancedFilters({
                 />
               </div>
               <div>
-                <Label htmlFor="maxLength" className="text-xs text-gray-500">
+                <Label htmlFor="maxLength" className="text-xs text-muted-foreground">
                   {t('quilts.filters.max')}
                 </Label>
                 <Input
@@ -283,7 +283,7 @@ export function AdvancedFilters({
             <Label className="text-base font-semibold">{t('quilts.filters.widthRange')}</Label>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="minWidth" className="text-xs text-gray-500">
+                <Label htmlFor="minWidth" className="text-xs text-muted-foreground">
                   {t('quilts.filters.min')}
                 </Label>
                 <Input
@@ -300,7 +300,7 @@ export function AdvancedFilters({
                 />
               </div>
               <div>
-                <Label htmlFor="maxWidth" className="text-xs text-gray-500">
+                <Label htmlFor="maxWidth" className="text-xs text-muted-foreground">
                   {t('quilts.filters.max')}
                 </Label>
                 <Input

@@ -18,11 +18,11 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'flex h-10 w-full items-center justify-between rounded-md border border-input bg-white/80 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground text-slate-900 border-slate-200',
-      'dark:bg-white/5 dark:border-white/10 dark:text-slate-200',
-      'transition-all duration-200 ease-in-out',
-      'hover:bg-white hover:border-slate-300 dark:hover:bg-white/10',
-      'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:border-primary',
+      'flex h-10 w-full items-center justify-between rounded-md border border-input bg-background/85 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground text-foreground',
+      'dark:bg-card/85 dark:border-border dark:text-foreground',
+      'transition-colors duration-200 ease-in-out',
+      'hover:bg-background hover:border-border dark:hover:bg-accent/40',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:border-primary',
       'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-input disabled:hover:bg-background',
       'data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-ring',
       '[&>span]:line-clamp-1',
@@ -32,7 +32,10 @@ const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50 transition-transform duration-200 data-[state=open]:rotate-180" />
+      <ChevronDown
+        className="h-4 w-4 opacity-50 transition-transform duration-200 data-[state=open]:rotate-180"
+        aria-hidden="true"
+      />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -74,8 +77,7 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-lg border bg-white/90 backdrop-blur-xl border-slate-200 text-slate-900 shadow-xl',
-        'dark:bg-zinc-950/90 dark:backdrop-blur-xl dark:border-white/10 dark:text-slate-100',
+        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-lg border border-border bg-popover/95 backdrop-blur-xl text-popover-foreground shadow-xl',
         'data-[state=open]:animate-in data-[state=closed]:animate-out',
         'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
         'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
@@ -135,7 +137,10 @@ const SelectItem = React.forwardRef<
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4 text-primary animate-in zoom-in-50 duration-200" />
+        <Check
+          className="h-4 w-4 text-primary animate-in zoom-in-50 duration-200"
+          aria-hidden="true"
+        />
       </SelectPrimitive.ItemIndicator>
     </span>
 

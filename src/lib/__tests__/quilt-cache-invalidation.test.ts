@@ -243,12 +243,7 @@ describe('quilt cache invalidation timing', () => {
   });
 
   it('invalidates after the delete transaction commits', async () => {
-    // `deleteQuilt` loads the row first through the cached `getQuiltById` read, then
-    // deletes in a transaction.
-    const { db } = await import('@/db');
-    (db.select as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
-      from: () => ({ where: () => Promise.resolve([storedQuilt]) }),
-    });
+    txMock.select.mockReturnValueOnce(selectChain([storedQuilt]));
 
     await deleteQuilt('q-1');
 
@@ -257,10 +252,7 @@ describe('quilt cache invalidation timing', () => {
   });
 
   it('does not invalidate when deleting a quilt that does not exist', async () => {
-    const { db } = await import('@/db');
-    (db.select as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
-      from: () => ({ where: () => Promise.resolve([]) }),
-    });
+    txMock.select.mockReturnValueOnce(selectChain([]));
 
     await expect(deleteQuilt('missing')).resolves.toBe(false);
     expect(revalidateTagMock).not.toHaveBeenCalled();

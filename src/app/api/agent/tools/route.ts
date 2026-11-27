@@ -325,11 +325,21 @@ const mapWriteSchema = z.object({
     .number()
     .int()
     .min(1400)
-    .max(new Date().getFullYear())
+    .refine(year => year <= new Date().getFullYear(), {
+      message: 'Published year cannot be in the future',
+    })
     .nullable()
     .optional(),
   publishedMonth: z.coerce.number().int().min(1).max(12).nullable().optional(),
-  printYear: z.coerce.number().int().min(1400).max(new Date().getFullYear()).nullable().optional(),
+  printYear: z.coerce
+    .number()
+    .int()
+    .min(1400)
+    .refine(year => year <= new Date().getFullYear(), {
+      message: 'Print year cannot be in the future',
+    })
+    .nullable()
+    .optional(),
   printMonth: z.coerce.number().int().min(1).max(12).nullable().optional(),
   publisher: z.string().nullable().optional(),
   series: z.string().nullable().optional(),

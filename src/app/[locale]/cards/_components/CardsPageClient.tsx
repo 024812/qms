@@ -78,19 +78,17 @@ export function CardsPageClient({ initialData }: CardsPageClientProps) {
     <div className="min-h-screen w-full space-y-8 bg-background p-6">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-muted-foreground">
-          <LayoutDashboard className="h-5 w-5" />
-          <h2 className="text-lg font-medium">Dashboard</h2>
+          <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
+          <h2 className="text-lg font-medium">{t('dashboard')}</h2>
         </div>
         <div className="flex items-end justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">{t('title')}</h1>
-            <p className="mt-1 text-muted-foreground">
-              Manage your collection, track values, and analyze market trends.
-            </p>
+            <p className="mt-1 text-muted-foreground">{t('subtitle')}</p>
           </div>
           <div className="flex gap-4 text-sm">
             <div className="flex flex-col items-end">
-              <span className="text-muted-foreground">Total Cards</span>
+              <span className="text-muted-foreground">{t('totalCards')}</span>
               <span className="font-mono text-xl font-bold">{totalItems}</span>
             </div>
           </div>

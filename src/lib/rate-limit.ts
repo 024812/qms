@@ -18,11 +18,9 @@ interface RateLimitConfig {
   skipFailedRequests?: boolean;
 }
 
-interface RateLimitStore {
-  [key: string]: {
-    count: number;
-    resetTime: number;
-  };
+interface RateLimitEntry {
+  count: number;
+  resetTime: number;
 }
 
 // Check if Upstash is configured
@@ -31,21 +29,22 @@ const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const USE_UPSTASH = !!(UPSTASH_URL && UPSTASH_TOKEN);
 
 // In-memory store for rate limiting (fallback when Redis not configured)
-const memoryStore: RateLimitStore = {};
+const memoryStore = new Map<string, RateLimitEntry>();
 
 // Clean up expired entries every 5 minutes (only for in-memory store)
 if (typeof setInterval !== 'undefined') {
-  setInterval(
+  const cleanupTimer = setInterval(
     () => {
       const now = Date.now();
-      Object.keys(memoryStore).forEach(key => {
-        if (memoryStore[key].resetTime < now) {
-          delete memoryStore[key];
+      for (const [key, entry] of memoryStore.entries()) {
+        if (entry.resetTime < now) {
+          memoryStore.delete(key);
         }
-      });
+      }
     },
     5 * 60 * 1000
   );
+  cleanupTimer.unref?.();
 }
 
 /**
@@ -131,22 +130,21 @@ export class RateLimiter {
       const count = await upstashCommand<number>(['INCR', key]);
       if (count === null) return null;
 
-      // Set expiry on first request
-      if (count === 1) {
-        await upstashCommand(['EXPIRE', key, windowSeconds.toString()]);
-      }
-
-      // Get TTL for reset time
+      // Set expiry on first request (or recover a key missing TTL)
       const ttl = await upstashCommand<number>(['TTL', key]);
       if (ttl === null) return null;
-      const resetTime = now + (ttl > 0 ? ttl * 1000 : this.config.windowMs);
+      if (count === 1 || ttl === -1) {
+        await upstashCommand(['EXPIRE', key, windowSeconds.toString()]);
+      }
+      const effectiveTtl = ttl > 0 ? ttl : windowSeconds;
+      const resetTime = now + effectiveTtl * 1000;
 
       if (count > this.config.maxRequests) {
         return {
           allowed: false,
           remaining: 0,
           resetTime,
-          retryAfter: ttl > 0 ? ttl : windowSeconds,
+          retryAfter: effectiveTtl,
         };
       }
 
@@ -169,14 +167,14 @@ export class RateLimiter {
     resetTime: number;
     retryAfter?: number;
   } {
-    let entry = memoryStore[key];
+    let entry = memoryStore.get(key);
 
     if (!entry || entry.resetTime < now) {
       entry = {
         count: 0,
         resetTime: now + this.config.windowMs,
       };
-      memoryStore[key] = entry;
+      memoryStore.set(key, entry);
     }
 
     if (entry.count >= this.config.maxRequests) {
@@ -199,7 +197,8 @@ export class RateLimiter {
 
   private generateKey(request: NextRequest): string {
     const forwarded = request.headers.get('x-forwarded-for');
-    const ip = forwarded ? forwarded.split(',')[0] : request.headers.get('x-real-ip') || 'unknown';
+    const ip =
+      forwarded?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim() || 'unknown';
     return `rate_limit:${ip}:${request.nextUrl.pathname}`;
   }
 }

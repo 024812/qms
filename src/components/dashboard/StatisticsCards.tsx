@@ -67,19 +67,24 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
 
     if (isNeutral) {
       return (
-        <div className="flex items-center text-gray-500">
-          <Minus className="w-3 h-3 mr-1" />
+        <div className="flex items-center text-muted-foreground">
+          <Minus className="w-3 h-3 mr-1" aria-hidden="true" />
           <span className="text-xs">No change</span>
         </div>
       );
     }
 
     return (
-      <div className={cn('flex items-center', isPositive ? 'text-green-600' : 'text-red-600')}>
+      <div
+        className={cn(
+          'flex items-center',
+          isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+        )}
+      >
         {isPositive ? (
-          <ArrowUpRight className="w-3 h-3 mr-1" />
+          <ArrowUpRight className="w-3 h-3 mr-1" aria-hidden="true" />
         ) : (
-          <ArrowDownRight className="w-3 h-3 mr-1" />
+          <ArrowDownRight className="w-3 h-3 mr-1" aria-hidden="true" />
         )}
         <span className="text-xs">
           {isPositive ? '+' : ''}
@@ -102,9 +107,9 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
           <Card key={key} className="animate-pulse">
             <CardContent className="pt-6">
               <div className="space-y-3">
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-8 bg-gray-200 rounded w-1/2"></div>
-                <div className="h-3 bg-gray-200 rounded w-full"></div>
+                <div className="h-4 bg-muted rounded w-3/4"></div>
+                <div className="h-8 bg-muted rounded w-1/2"></div>
+                <div className="h-3 bg-muted rounded w-full"></div>
               </div>
             </CardContent>
           </Card>
@@ -120,16 +125,16 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Package className="w-5 h-5 text-blue-600" />
+              <Package className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               <div>
                 <p className="text-2xl font-bold">{stats.totalQuilts}</p>
-                <p className="text-sm text-gray-600">Total Quilts</p>
+                <p className="text-sm text-muted-foreground">Total Quilts</p>
               </div>
             </div>
             {getTrendIndicator(stats.totalQuilts, previousStats?.totalQuilts)}
           </div>
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-gray-500 mb-1">
+            <div className="flex justify-between text-xs text-muted-foreground mb-1">
               <span>Collection Status</span>
               <span>{utilizationRate}% in use</span>
             </div>
@@ -143,10 +148,13 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Clock className="w-5 h-5 text-green-600" />
+              <Clock
+                className="w-5 h-5 text-emerald-600 dark:text-emerald-400"
+                aria-hidden="true"
+              />
               <div>
                 <p className="text-2xl font-bold">{stats.quiltsInUse}</p>
-                <p className="text-sm text-gray-600">Currently In Use</p>
+                <p className="text-sm text-muted-foreground">Currently In Use</p>
               </div>
             </div>
             {getTrendIndicator(stats.quiltsInUse, previousStats?.quiltsInUse)}
@@ -164,16 +172,16 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Target className="w-5 h-5 text-purple-600" />
+              <Target className="w-5 h-5 text-purple-600 dark:text-purple-400" aria-hidden="true" />
               <div>
                 <p className="text-2xl font-bold">{stats.storageQuilts}</p>
-                <p className="text-sm text-gray-600">In Storage</p>
+                <p className="text-sm text-muted-foreground">In Storage</p>
               </div>
             </div>
             {getTrendIndicator(stats.storageQuilts, previousStats?.storageQuilts)}
           </div>
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-gray-500 mb-1">
+            <div className="flex justify-between text-xs text-muted-foreground mb-1">
               <span>Storage</span>
               <span>{storageRate}%</span>
             </div>
@@ -187,16 +195,19 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Calendar className="w-5 h-5 text-orange-600" />
+              <Calendar
+                className="w-5 h-5 text-orange-600 dark:text-orange-400"
+                aria-hidden="true"
+              />
               <div>
                 <p className="text-2xl font-bold">{stats.totalUsageDays}</p>
-                <p className="text-sm text-gray-600">Total Usage Days</p>
+                <p className="text-sm text-muted-foreground">Total Usage Days</p>
               </div>
             </div>
             {getTrendIndicator(stats.totalUsageDays, previousStats?.totalUsageDays)}
           </div>
           <div className="mt-4">
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-muted-foreground">
               Avg: {Math.round(stats.averageUsageDuration)} days per use
             </div>
           </div>
@@ -208,16 +219,16 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Star className="w-5 h-5 text-yellow-600" />
+              <Star className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <div>
                 <p className="text-2xl font-bold">{stats.averageSatisfaction.toFixed(1)}</p>
-                <p className="text-sm text-gray-600">Avg Satisfaction</p>
+                <p className="text-sm text-muted-foreground">Avg Satisfaction</p>
               </div>
             </div>
             {getTrendIndicator(stats.averageSatisfaction, previousStats?.averageSatisfaction)}
           </div>
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-gray-500 mb-1">
+            <div className="flex justify-between text-xs text-muted-foreground mb-1">
               <span>Rating</span>
               <span>{Math.round((stats.averageSatisfaction / 5) * 100)}%</span>
             </div>
@@ -231,10 +242,13 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Activity className="w-5 h-5 text-indigo-600" />
+              <Activity
+                className="w-5 h-5 text-indigo-600 dark:text-indigo-400"
+                aria-hidden="true"
+              />
               <div>
                 <p className="text-2xl font-bold">{stats.usageFrequency.toFixed(1)}</p>
-                <p className="text-sm text-gray-600">Uses per Month</p>
+                <p className="text-sm text-muted-foreground">Uses per Month</p>
               </div>
             </div>
             {getTrendIndicator(stats.usageFrequency, previousStats?.usageFrequency)}
@@ -252,19 +266,21 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
       </Card>
 
       {/* Most Used Quilt */}
-      <Card className="hover:shadow-md transition-shadow cursor-pointer">
+      <Card className="hover:shadow-md transition-shadow">
         <CardContent className="pt-6">
           <div className="flex items-center space-x-2">
-            <Award className="w-5 h-5 text-yellow-600" />
+            <Award className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <div className="flex-1">
-              <p className="text-sm text-gray-600">Most Used</p>
+              <p className="text-sm text-muted-foreground">Most Used</p>
               {stats.mostUsedQuilt ? (
                 <div>
                   <p className="font-bold text-lg truncate">{stats.mostUsedQuilt.name}</p>
-                  <p className="text-xs text-gray-500">{stats.mostUsedQuilt.usageCount} uses</p>
+                  <p className="text-xs text-muted-foreground">
+                    {stats.mostUsedQuilt.usageCount} uses
+                  </p>
                 </div>
               ) : (
-                <p className="text-sm text-gray-400">No usage data</p>
+                <p className="text-sm text-muted-foreground">No usage data</p>
               )}
             </div>
           </div>
@@ -281,10 +297,10 @@ export function StatisticsCards({ stats, previousStats, isLoading = false }: Sta
         <CardContent className="pt-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Zap className="w-5 h-5 text-red-600" />
+              <Zap className="w-5 h-5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <div>
                 <p className="text-2xl font-bold">{stats.maintenanceAlerts}</p>
-                <p className="text-sm text-gray-600">Maintenance Alerts</p>
+                <p className="text-sm text-muted-foreground">Maintenance Alerts</p>
               </div>
             </div>
             {stats.maintenanceAlerts > 0 && (

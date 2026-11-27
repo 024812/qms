@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { Tag } from 'lucide-react';
 import { FormValues } from '../form-schema';
 
 export function SectionFeatures() {
@@ -14,7 +15,8 @@ export function SectionFeatures() {
   return (
     <div className="space-y-4 border rounded-lg p-4 bg-muted/10">
       <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-        <span>🔰</span> {t('cardDetails')}
+        <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+        {t('cardDetails')}
       </h3>
 
       {/* Row 1: Year, Brand, Series */}

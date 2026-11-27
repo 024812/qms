@@ -1,10 +1,11 @@
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
-import { and, asc, count, desc, eq, ilike, isNotNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNotNull, ne, sql, type SQL } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { cards, type Card, type NewCard } from '@/db/schema';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
+import { searchAnyColumn } from '@/lib/data/search';
 import { cardsCacheTags } from '@/modules/core/cache-tags';
 import type { CardItem } from '@/modules/cards/schema';
 
@@ -90,7 +91,6 @@ export interface ActivityItem {
   brand: string;
   year: number;
 }
-
 
 const VALID_SPORTS = ['BASKETBALL', 'SOCCER', 'OTHER'] as const;
 const VALID_GRADING_COMPANIES = ['UNGRADED', 'PSA', 'BGS', 'SGC', 'CGC'] as const;
@@ -303,13 +303,8 @@ function buildWhereClause(filters: CardQueryFilters): SQL | undefined {
   }
 
   if (filters.search) {
-    const searchTerm = `%${filters.search}%`;
     conditions.push(
-      or(
-        ilike(cards.playerName, searchTerm),
-        ilike(cards.brand, searchTerm),
-        ilike(cards.team, searchTerm)
-      ) ?? sql`false`
+      searchAnyColumn([cards.playerName, cards.brand, cards.team], filters.search) ?? sql`false`
     );
   }
 
@@ -357,57 +352,6 @@ async function countCardRecords(filters: CardQueryFilters): Promise<number> {
 
   const result = await query;
   return Number(result[0]?.total ?? 0);
-}
-
-async function createCardRecord(data: Partial<NewCard>): Promise<Card> {
-  const result = await db
-    .insert(cards)
-    .values({
-      ...data,
-      gradingCompany: data.gradingCompany || 'UNGRADED',
-      status: data.status || 'COLLECTION',
-      grade: data.grade ?? null,
-      isAutographed: data.isAutographed ?? false,
-      hasMemorabilia: data.hasMemorabilia ?? false,
-      attachmentImages: data.attachmentImages || [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as NewCard)
-    .returning();
-
-  dbLogger.info('Card created', { id: result[0].id, itemNumber: result[0].itemNumber });
-  return result[0];
-}
-
-async function updateCardRecord(id: string, data: Partial<NewCard>): Promise<Card | null> {
-  const result = await db
-    .update(cards)
-    .set({
-      ...data,
-      updatedAt: new Date(),
-    })
-    .where(eq(cards.id, id))
-    .returning();
-
-  if (result.length === 0) {
-    dbLogger.warn('Card not found for update', { id });
-    return null;
-  }
-
-  dbLogger.info('Card updated', { id });
-  return result[0];
-}
-
-async function deleteCardRecord(id: string): Promise<boolean> {
-  const result = await db.delete(cards).where(eq(cards.id, id)).returning({ id: cards.id });
-
-  if (result.length === 0) {
-    dbLogger.warn('Card not found for delete', { id });
-    return false;
-  }
-
-  dbLogger.info('Card deleted', { id });
-  return true;
 }
 
 function invalidateCardCaches(params: {
@@ -492,64 +436,107 @@ export async function getCards(input: CardListInput = {}): Promise<CardListResul
 
 export async function saveCard(data: SaveCardData): Promise<CardItem> {
   try {
-    const current = data.id ? await findCardRecordById(data.id) : null;
-
-    const cleanData = {
-      userId: data.id ? undefined : (data.userId ?? null),
-      playerName: data.playerName,
-      sport: data.sport,
-      team: data.team || null,
-      position: data.position || null,
-      year: data.year,
-      brand: data.brand,
-      series: data.series || null,
-      cardNumber: data.cardNumber || null,
-      gradingCompany: data.gradingCompany || 'UNGRADED',
-      grade: cleanNumericField(data.grade),
-      certificationNumber: data.certificationNumber || null,
-      purchasePrice: cleanNumericField(data.purchasePrice),
-      purchaseDate: data.purchaseDate || null,
-      currentValue: cleanNumericField(data.currentValue),
-      estimatedValue: cleanNumericField(data.estimatedValue),
-      soldPrice: cleanNumericField(data.soldPrice),
-      soldDate: data.soldDate || null,
-      valuationDate: data.valuationDate ? new Date(data.valuationDate) : null,
-      valuationConfidence: data.valuationConfidence || null,
-      valuationSources: data.valuationSources ?? [],
-      isAutographed: data.isAutographed || false,
-      hasMemorabilia: data.hasMemorabilia || false,
-      memorabiliaType: data.memorabiliaType || null,
-      parallel: data.parallel || null,
-      serialNumber: data.serialNumber || null,
-      status: data.status || 'COLLECTION',
-      location: data.location || null,
-      storageType: data.storageType || null,
-      condition: data.condition || null,
-      notes: data.notes || null,
-      mainImage: data.mainImage || data.frontImage || null,
-      attachmentImages: data.attachmentImages || (data.backImage ? [data.backImage] : null),
-    };
-
-    const saved = data.id
-      ? await updateCardRecord(data.id, cleanData)
-      : await createCardRecord(cleanData);
-
-    if (!saved) {
+    const { saved, previous } = await db.transaction(async tx => {
+      let current: Card | null = null;
       if (data.id) {
-        throw new RecordNotFoundError('Card', data.id);
+        const [locked] = await tx
+          .select()
+          .from(cards)
+          .where(eq(cards.id, data.id))
+          .limit(1)
+          .for('update');
+        if (!locked) {
+          throw new RecordNotFoundError('Card', data.id);
+        }
+        current = locked;
       }
-      throw new Error('Failed to save card');
-    }
+
+      const cleanData = {
+        userId: data.id ? undefined : (data.userId ?? null),
+        playerName: data.playerName,
+        sport: data.sport,
+        team: data.team || null,
+        position: data.position || null,
+        year: data.year,
+        brand: data.brand,
+        series: data.series || null,
+        cardNumber: data.cardNumber || null,
+        gradingCompany: data.gradingCompany || 'UNGRADED',
+        grade: cleanNumericField(data.grade),
+        certificationNumber: data.certificationNumber || null,
+        purchasePrice: cleanNumericField(data.purchasePrice),
+        purchaseDate: data.purchaseDate || null,
+        currentValue: cleanNumericField(data.currentValue),
+        estimatedValue: cleanNumericField(data.estimatedValue),
+        soldPrice: cleanNumericField(data.soldPrice),
+        soldDate: data.soldDate || null,
+        valuationDate: data.valuationDate ? new Date(data.valuationDate) : null,
+        valuationConfidence: data.valuationConfidence || null,
+        valuationSources: data.valuationSources ?? [],
+        isAutographed: data.isAutographed || false,
+        hasMemorabilia: data.hasMemorabilia || false,
+        memorabiliaType: data.memorabiliaType || null,
+        parallel: data.parallel || null,
+        serialNumber: data.serialNumber || null,
+        status: data.status || 'COLLECTION',
+        location: data.location || null,
+        storageType: data.storageType || null,
+        condition: data.condition || null,
+        notes: data.notes || null,
+        mainImage: data.mainImage || data.frontImage || null,
+        attachmentImages: data.attachmentImages || (data.backImage ? [data.backImage] : null),
+      };
+
+      if (data.id) {
+        const [updated] = await tx
+          .update(cards)
+          .set({
+            ...cleanData,
+            updatedAt: new Date(),
+          })
+          .where(eq(cards.id, data.id))
+          .returning();
+
+        if (!updated) {
+          throw new RecordNotFoundError('Card', data.id);
+        }
+
+        dbLogger.info('Card updated', { id: data.id });
+        return { saved: updated, previous: current };
+      }
+
+      const [created] = await tx
+        .insert(cards)
+        .values({
+          ...cleanData,
+          gradingCompany: cleanData.gradingCompany || 'UNGRADED',
+          status: cleanData.status || 'COLLECTION',
+          grade: cleanData.grade ?? null,
+          isAutographed: cleanData.isAutographed ?? false,
+          hasMemorabilia: cleanData.hasMemorabilia ?? false,
+          attachmentImages: cleanData.attachmentImages || [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        } as NewCard)
+        .returning();
+
+      if (!created) {
+        throw new Error('Failed to save card');
+      }
+
+      dbLogger.info('Card created', { id: created.id, itemNumber: created.itemNumber });
+      return { saved: created, previous: null };
+    });
 
     const normalized = normalizeCardItem(saved);
 
     invalidateCardCaches({
       id: normalized.id,
       statuses: [
-        current ? normalizeCardItem(current).status : normalized.status,
+        previous ? normalizeCardItem(previous).status : normalized.status,
         normalized.status,
       ],
-      sports: [current ? normalizeCardItem(current).sport : normalized.sport, normalized.sport],
+      sports: [previous ? normalizeCardItem(previous).sport : normalized.sport, normalized.sport],
     });
 
     return normalized;
@@ -566,11 +553,6 @@ export async function saveCard(data: SaveCardData): Promise<CardItem> {
 
 export async function updateCard(id: string, data: Partial<SaveCardData>): Promise<CardItem> {
   try {
-    const current = await findCardRecordById(id);
-    if (!current) {
-      throw new RecordNotFoundError('Card', id);
-    }
-
     const cleanData: Partial<NewCard> = {};
     if (data.playerName !== undefined) cleanData.playerName = data.playerName;
     if (data.sport !== undefined) cleanData.sport = data.sport;
@@ -582,16 +564,23 @@ export async function updateCard(id: string, data: Partial<SaveCardData>): Promi
     if (data.cardNumber !== undefined) cleanData.cardNumber = data.cardNumber;
     if (data.gradingCompany !== undefined) cleanData.gradingCompany = data.gradingCompany;
     if (data.grade !== undefined) cleanData.grade = cleanNumericField(data.grade);
-    if (data.certificationNumber !== undefined) cleanData.certificationNumber = data.certificationNumber;
-    if (data.purchasePrice !== undefined) cleanData.purchasePrice = cleanNumericField(data.purchasePrice);
+    if (data.certificationNumber !== undefined)
+      cleanData.certificationNumber = data.certificationNumber;
+    if (data.purchasePrice !== undefined)
+      cleanData.purchasePrice = cleanNumericField(data.purchasePrice);
     if (data.purchaseDate !== undefined) cleanData.purchaseDate = data.purchaseDate || null;
-    if (data.currentValue !== undefined) cleanData.currentValue = cleanNumericField(data.currentValue);
-    if (data.estimatedValue !== undefined) cleanData.estimatedValue = cleanNumericField(data.estimatedValue);
+    if (data.currentValue !== undefined)
+      cleanData.currentValue = cleanNumericField(data.currentValue);
+    if (data.estimatedValue !== undefined)
+      cleanData.estimatedValue = cleanNumericField(data.estimatedValue);
     if (data.soldPrice !== undefined) cleanData.soldPrice = cleanNumericField(data.soldPrice);
     if (data.soldDate !== undefined) cleanData.soldDate = data.soldDate || null;
-    if (data.valuationDate !== undefined) cleanData.valuationDate = data.valuationDate ? new Date(data.valuationDate) : null;
-    if (data.valuationConfidence !== undefined) cleanData.valuationConfidence = data.valuationConfidence;
-    if (data.valuationSources !== undefined) cleanData.valuationSources = data.valuationSources ?? [];
+    if (data.valuationDate !== undefined)
+      cleanData.valuationDate = data.valuationDate ? new Date(data.valuationDate) : null;
+    if (data.valuationConfidence !== undefined)
+      cleanData.valuationConfidence = data.valuationConfidence;
+    if (data.valuationSources !== undefined)
+      cleanData.valuationSources = data.valuationSources ?? [];
     if (data.isAutographed !== undefined) cleanData.isAutographed = data.isAutographed ?? false;
     if (data.hasMemorabilia !== undefined) cleanData.hasMemorabilia = data.hasMemorabilia ?? false;
     if (data.memorabiliaType !== undefined) cleanData.memorabiliaType = data.memorabiliaType;
@@ -606,13 +595,33 @@ export async function updateCard(id: string, data: Partial<SaveCardData>): Promi
       cleanData.mainImage = data.mainImage || data.frontImage || null;
     }
     if (data.attachmentImages !== undefined || data.backImage !== undefined) {
-      cleanData.attachmentImages = data.attachmentImages || (data.backImage ? [data.backImage] : null);
+      cleanData.attachmentImages =
+        data.attachmentImages || (data.backImage ? [data.backImage] : null);
     }
 
-    const saved = await updateCardRecord(id, cleanData);
-    if (!saved) {
-      throw new RecordNotFoundError('Card', id);
-    }
+    const { saved, current } = await db.transaction(async tx => {
+      const [locked] = await tx.select().from(cards).where(eq(cards.id, id)).limit(1).for('update');
+
+      if (!locked) {
+        throw new RecordNotFoundError('Card', id);
+      }
+
+      const [updated] = await tx
+        .update(cards)
+        .set({
+          ...cleanData,
+          updatedAt: new Date(),
+        })
+        .where(eq(cards.id, id))
+        .returning();
+
+      if (!updated) {
+        throw new RecordNotFoundError('Card', id);
+      }
+
+      dbLogger.info('Card updated', { id });
+      return { saved: updated, current: locked };
+    });
 
     const normalized = normalizeCardItem(saved);
     const prevItem = normalizeCardItem(current);
@@ -632,16 +641,18 @@ export async function updateCard(id: string, data: Partial<SaveCardData>): Promi
 
 export async function deleteCard(id: string): Promise<boolean> {
   try {
-    const current = await findCardRecordById(id);
-    const deleted = await deleteCardRecord(id);
+    const result = await db.delete(cards).where(eq(cards.id, id)).returning();
+    const deletedCard = result[0];
 
-    if (!deleted) {
+    if (!deletedCard) {
       dbLogger.warn('Card not found for delete', { id });
       return false;
     }
 
-    if (current) {
-      const normalized = normalizeCardItem(current);
+    dbLogger.info('Card deleted', { id });
+
+    if (deletedCard.status && deletedCard.sport) {
+      const normalized = normalizeCardItem(deletedCard);
       invalidateCardCaches({
         id,
         statuses: [normalized.status],

@@ -128,7 +128,7 @@ export function collectQuiltBusinessRuleIssues(
 function refineQuiltBusinessRules(data: QuiltBusinessRuleInput, ctx: z.RefinementCtx): void {
   for (const issue of collectQuiltBusinessRuleIssues(data)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: issue.message,
       path: issue.path,
     });
@@ -301,7 +301,7 @@ export type MaintenanceRecord = z.infer<typeof MaintenanceRecordSchema>;
 export const createUsagePeriodSchema = z
   .object({
     quiltId: z.string().min(1, 'Quilt ID is required'),
-    startDate: z.date().max(new Date(), 'Start date cannot be in the future'),
+    startDate: z.date().refine(date => date <= new Date(), 'Start date cannot be in the future'),
     endDate: z.date().optional(),
     seasonUsed: z.string().max(50).optional(),
     usageType: z
@@ -356,7 +356,7 @@ export const createUsagePeriodSchema = z
 export const createCurrentUsageSchema = z
   .object({
     quiltId: z.string().min(1, 'Quilt ID is required'),
-    startedAt: z.date().max(new Date(), 'Start date cannot be in the future'),
+    startedAt: z.date().refine(date => date <= new Date(), 'Start date cannot be in the future'),
     expectedEndDate: z.date().optional(),
     usageType: z
       .enum(['REGULAR', 'GUEST', 'SPECIAL_OCCASION', 'SEASONAL_ROTATION'], {
@@ -382,7 +382,10 @@ export const createCurrentUsageSchema = z
 
 export const endCurrentUsageSchema = z.object({
   id: z.string().min(1, 'Usage ID is required'),
-  endDate: z.date().max(new Date(), 'End date cannot be in the future').optional(),
+  endDate: z
+    .date()
+    .refine(date => date <= new Date(), 'End date cannot be in the future')
+    .optional(),
   notes: z.string().max(500, 'Notes too long (max 500 characters)').optional(),
 });
 

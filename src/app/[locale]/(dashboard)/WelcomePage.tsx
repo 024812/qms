@@ -77,9 +77,34 @@ export function WelcomePage({ initialSession }: { initialSession: AppSession }) 
   };
 
   const moduleColorMap: Record<string, { text: string; bg: string }> = {
-    blue: { text: 'text-blue-600', bg: 'bg-blue-100' },
-    purple: { text: 'text-purple-600', bg: 'bg-purple-100' },
-    green: { text: 'text-green-600', bg: 'bg-green-100' },
+    blue: {
+      text: 'text-blue-600 dark:text-blue-400',
+      bg: 'bg-blue-100 dark:bg-blue-950/60',
+    },
+    purple: {
+      text: 'text-purple-600 dark:text-purple-400',
+      bg: 'bg-purple-100 dark:bg-purple-950/60',
+    },
+    green: {
+      text: 'text-emerald-600 dark:text-emerald-400',
+      bg: 'bg-emerald-100 dark:bg-emerald-950/60',
+    },
+    '#FF6B35': {
+      text: 'text-orange-600 dark:text-orange-400',
+      bg: 'bg-orange-100 dark:bg-orange-950/60',
+    },
+    '#722F37': {
+      text: 'text-rose-700 dark:text-rose-400',
+      bg: 'bg-rose-100 dark:bg-rose-950/60',
+    },
+    '#8B4513': {
+      text: 'text-amber-700 dark:text-amber-400',
+      bg: 'bg-amber-100 dark:bg-amber-950/60',
+    },
+    '#4A90E2': {
+      text: 'text-sky-600 dark:text-sky-400',
+      bg: 'bg-sky-100 dark:bg-sky-950/60',
+    },
   };
 
   return (

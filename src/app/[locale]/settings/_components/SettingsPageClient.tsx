@@ -128,14 +128,17 @@ export function SettingsPageClient({
     try {
       const result = await createUserApiKeyAction({ name: newApiKeyName });
       if (!result.success) {
-        toast.error('API key 创建失败', result.error.message);
+        toast.error(t('settings.sections.apiKeys.createErrorTitle'), result.error.message);
         return;
       }
 
       setCreatedApiKey(result.data.key);
       setNewApiKeyName('');
       await refreshApiKeys();
-      toast.success('API key 已创建', '请立即复制，新 key 只会显示一次。');
+      toast.success(
+        t('settings.sections.apiKeys.createdToastTitle'),
+        t('settings.sections.apiKeys.createdToastDesc')
+      );
     } finally {
       setApiKeyPending(false);
     }
@@ -147,12 +150,12 @@ export function SettingsPageClient({
     try {
       const result = await revokeUserApiKeyAction({ id });
       if (!result.success) {
-        toast.error('API key 撤销失败', result.error.message);
+        toast.error(t('settings.sections.apiKeys.revokeErrorTitle'), result.error.message);
         return;
       }
 
       setApiKeys(previous => previous.filter(key => key.id !== id));
-      toast.success('API key 已撤销');
+      toast.success(t('settings.sections.apiKeys.revokedToastTitle'));
     } finally {
       setApiKeyPending(false);
     }
@@ -161,7 +164,7 @@ export function SettingsPageClient({
   const handleCopyCreatedApiKey = async () => {
     if (!createdApiKey) return;
     await navigator.clipboard.writeText(createdApiKey);
-    toast.success('已复制 API key');
+    toast.success(t('settings.sections.apiKeys.copiedToastTitle'));
   };
 
   if (settingsLoading || dbLoading || systemLoading) {
@@ -282,19 +285,17 @@ export function SettingsPageClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
-              <KeyRound className="h-5 w-5" />
-              <span>Agent API Keys</span>
+              <KeyRound className="h-5 w-5" aria-hidden="true" />
+              <span>{t('settings.sections.apiKeys.title')}</span>
             </CardTitle>
-            <CardDescription>
-              为 OpenClaw 或其他 AI agent 创建个人 API key。key 的可访问子系统与当前用户权限一致。
-            </CardDescription>
+            <CardDescription>{t('settings.sections.apiKeys.description')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 value={newApiKeyName}
                 onChange={event => setNewApiKeyName(event.target.value)}
-                placeholder="例如 OpenClaw Desktop"
+                placeholder={t('settings.sections.apiKeys.namePlaceholder')}
                 disabled={apiKeyPending}
               />
               <Button
@@ -302,22 +303,26 @@ export function SettingsPageClient({
                 disabled={apiKeyPending || !newApiKeyName.trim()}
                 className="sm:w-32"
               >
-                {apiKeyPending ? <Loader2 className="h-4 w-4 animate-spin" /> : '创建'}
+                {apiKeyPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  t('settings.sections.apiKeys.createButton')
+                )}
               </Button>
             </div>
 
             {createdApiKey && (
               <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-900/60 dark:bg-amber-950/20">
                 <div className="mb-2 font-medium text-amber-900 dark:text-amber-100">
-                  请立即复制，此 key 只显示一次。
+                  {t('settings.sections.apiKeys.copyOnceNotice')}
                 </div>
                 <div className="flex items-center gap-2">
                   <code className="min-w-0 flex-1 overflow-x-auto rounded bg-background px-2 py-1 text-xs">
                     {createdApiKey}
                   </code>
                   <Button size="icon" variant="outline" onClick={handleCopyCreatedApiKey}>
-                    <Copy className="h-4 w-4" />
-                    <span className="sr-only">复制 API key</span>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">{t('settings.sections.apiKeys.copySrLabel')}</span>
                   </Button>
                 </div>
               </div>
@@ -325,20 +330,26 @@ export function SettingsPageClient({
 
             <div className="space-y-2">
               {apiKeys.length === 0 ? (
-                <p className="text-sm text-muted-foreground">还没有创建 API key。</p>
+                <p className="text-sm text-muted-foreground">
+                  {t('settings.sections.apiKeys.empty')}
+                </p>
               ) : (
                 apiKeys.map(apiKey => (
                   <div
                     key={apiKey.id}
-                    className="flex items-center justify-between gap-3 rounded-md border p-3"
+                    className="flex items-center justify-between gap-3 rounded-md border border-border p-3"
                   >
                     <div className="min-w-0">
                       <div className="font-medium">{apiKey.name}</div>
                       <div className="text-xs text-muted-foreground">
-                        {apiKey.keyPrefix}... · 创建于{' '}
-                        {new Date(apiKey.createdAt).toLocaleString(locale)}
+                        {apiKey.keyPrefix}... ·{' '}
+                        {t('settings.sections.apiKeys.createdAt', {
+                          date: new Date(apiKey.createdAt).toLocaleString(locale),
+                        })}
                         {apiKey.lastUsedAt
-                          ? ` · 最近使用 ${new Date(apiKey.lastUsedAt).toLocaleString(locale)}`
+                          ? ` · ${t('settings.sections.apiKeys.lastUsedAt', {
+                              date: new Date(apiKey.lastUsedAt).toLocaleString(locale),
+                            })}`
                           : ''}
                       </div>
                     </div>
@@ -348,8 +359,10 @@ export function SettingsPageClient({
                       disabled={apiKeyPending}
                       onClick={() => handleRevokeApiKey(apiKey.id)}
                     >
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">撤销 {apiKey.name}</span>
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only">
+                        {t('settings.sections.apiKeys.revokeSrLabel', { name: apiKey.name })}
+                      </span>
                     </Button>
                   </div>
                 ))
@@ -358,8 +371,8 @@ export function SettingsPageClient({
 
             <Button variant="outline" asChild>
               <a href="/AGENT_API.md" target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-2 h-4 w-4" />
-                查看 Agent API 文档
+                <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
+                {t('settings.sections.apiKeys.viewDocs')}
               </a>
             </Button>
           </CardContent>
@@ -368,7 +381,7 @@ export function SettingsPageClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
-              <Info className="h-5 w-5" />
+              <Info className="h-5 w-5" aria-hidden="true" />
               <span>{t('settings.sections.database.title')}</span>
             </CardTitle>
           </CardHeader>
@@ -391,13 +404,13 @@ export function SettingsPageClient({
                 <div className="flex items-center gap-1">
                   <div
                     className={`h-2 w-2 rounded-full ${
-                      dbStats?.connected ? 'bg-green-500' : 'bg-destructive'
+                      dbStats?.connected ? 'bg-emerald-500' : 'bg-destructive'
                     }`}
                   />
                   <span className="font-medium">
                     {dbStats?.connected
                       ? t('settings.sections.database.connected')
-                      : 'Disconnected'}
+                      : t('settings.sections.database.disconnected')}
                   </span>
                 </div>
               </div>

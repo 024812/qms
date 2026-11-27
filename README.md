@@ -75,17 +75,17 @@ Supported modules: `quilts`, `cards`, `paddles`, `antiques`, `maps`, `spirits`.
 
 Versions below are the **actual resolved versions from `package-lock.json`** (the declared caret range is shown in parentheses). Per `docs/architecture/MODULE_BLUEPRINT_V3.md` §15, `package.json` + `package-lock.json` are the source of truth for dependency versions — not this list.
 
-- Next.js `16.3.6` (`^16.2.10`)
-- React / React DOM `19.3.0` (`^19.2.7`)
+- Next.js `16.4.6` (`^16.4.6`)
+- React / React DOM `19.3.1` (`^19.3.1`)
 - TypeScript `6.0.3`
-- next-intl `4.14.7` (`^4.13.2`)
-- Better Auth `1.7.6` (`^1.6.23`)
-- Neon Serverless PostgreSQL (`@neondatabase/serverless` `1.1.0`)
-- Drizzle ORM `0.45.3`
-- Zod `4.6.5` (`^4.4.3`)
-- Tailwind CSS `4.3.3`
-- TanStack React Query `5.103.2` (`^5.101.2`)
-- lucide-react `1.48.0` (`^1.24.0`)
+- next-intl `4.16.2` (`^4.16.2`)
+- Better Auth `1.7.28` (`^1.7.28`)
+- Neon Serverless PostgreSQL (`@neondatabase/serverless` `1.2.1`)
+- Drizzle ORM `0.45.4` (`^0.45.4`)
+- Zod `4.6.7` (`^4.6.7`)
+- Tailwind CSS `4.3.5` (`^4.3.5`)
+- TanStack React Query `5.108.4` (`^5.108.4`)
+- lucide-react `1.81.0` (`^1.81.0`)
 - Vercel deployment
 
 ## Repository Layout
@@ -187,7 +187,7 @@ The public agent guide is available at `/AGENT_API.md`. The Agent API exposes a 
 
 ## Local Development
 
-Use Node.js 24.x LTS and `npm ci` for reproducible installs. The Node major is pinned to prevent automatic major upgrades on Vercel. Dependency install-script approvals in `package.json#allowScripts` are version-specific; review them when upgrading dependencies. See the [2026-09-25 review](docs/reports/CODE_REVIEW_2026_09_25.md) for verified dependency versions, compatibility exceptions, and remaining findings.
+Use Node.js 24.x LTS and `npm ci` for reproducible installs. The Node major is pinned to prevent automatic major upgrades on Vercel. Dependency install-script approvals in `package.json#allowScripts` are version-specific; review them when upgrading dependencies. See the [2026-11-27 review](docs/reports/CODE_REVIEW_2026_11_27.md) for verified dependency versions, compatibility exceptions, and remaining findings.
 
 > **Critical constraint**: Because this workspace is synced in real-time via OneDrive across multiple devices, **never run `npm install`, `npm ci`, `npm test`, or `npm run build` directly inside OneDrive folders**. Doing so triggers cloud sync conflicts and freezes disk I/O. Always clone/copy the workspace to `C:\temp\<project>` (e.g. `C:\temp\qms`) to install dependencies, run dev/build, or run tests.
 

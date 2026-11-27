@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
 import { ChevronLeft } from 'lucide-react';
 import { formatDateForInput, parseBackImage } from '@/modules/cards/utils';
+import { auth } from '@/auth';
+import { requirePageModuleAccess } from '@/lib/module-access';
 
 interface EditCardPageProps {
   params: Promise<{
@@ -15,6 +17,7 @@ interface EditCardPageProps {
 }
 
 export default async function EditCardPage({ params }: EditCardPageProps) {
+  requirePageModuleAccess(await auth(), 'cards');
   const { id } = await params;
   const result = await getCardAction(id);
   const t = await getTranslations('cards.form');
@@ -78,7 +81,7 @@ export default async function EditCardPage({ params }: EditCardPageProps) {
         <h1 className="text-2xl font-bold">{t('editTitle') || 'Edit Card'}</h1>
       </div>
 
-      <div className="bg-white rounded-lg border p-6 shadow-sm">
+      <div className="bg-card text-card-foreground rounded-lg border border-border p-6 shadow-sm">
         <EditCardForm initialData={initialData} />
       </div>
     </div>

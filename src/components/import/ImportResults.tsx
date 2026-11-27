@@ -160,7 +160,7 @@ export function ImportResults({
       {results.errors.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center text-red-600">
+            <CardTitle className="flex items-center text-destructive">
               <AlertTriangle className="mr-2 h-5 w-5" />
               Import Errors ({results.errors.length})
             </CardTitle>
@@ -173,15 +173,17 @@ export function ImportResults({
               {results.errors.slice(0, 10).map(error => (
                 <div
                   key={`import-error-${error.row}-${error.field ?? 'general'}`}
-                  className="flex items-start space-x-3 p-3 bg-red-50 rounded-lg"
+                  className="flex items-start space-x-3 p-3 bg-red-50 dark:bg-red-950/40 rounded-lg"
                 >
-                  <XCircle className="h-4 w-4 text-red-600 mt-0.5" />
+                  <XCircle className="h-4 w-4 text-red-600 dark:text-red-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-red-800">
+                    <p className="text-sm font-medium text-red-800 dark:text-red-200">
                       Row {error.row}: {error.message}
                     </p>
                     {error.field && (
-                      <p className="text-xs text-red-600 mt-1">Field: {error.field}</p>
+                      <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                        Field: {error.field}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -209,7 +211,7 @@ export function ImportResults({
                 <Home className="h-6 w-6" />
                 <div className="text-center">
                   <p className="font-medium">Go to Dashboard</p>
-                  <p className="text-xs text-muted-foreground">View your updated collection</p>
+                  <p className="text-xs text-primary-foreground/80">View your updated collection</p>
                 </div>
               </div>
             </Button>
@@ -226,14 +228,14 @@ export function ImportResults({
           </div>
 
           {results.success && results.summary.successfulImports > 0 && (
-            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950/40 rounded-lg">
               <div className="flex items-start space-x-3">
-                <BarChart3 className="h-5 w-5 text-blue-600 mt-0.5" />
+                <BarChart3 className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5" />
                 <div>
-                  <p className="text-sm font-medium text-blue-800">
+                  <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
                     Your collection has been updated!
                   </p>
-                  <p className="text-xs text-blue-600 mt-1">
+                  <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
                     Visit the dashboard to see your new quilts and updated statistics.
                   </p>
                 </div>
@@ -242,12 +244,14 @@ export function ImportResults({
           )}
 
           {results.errors.length > 0 && (
-            <div className="mt-4 p-3 bg-amber-50 rounded-lg">
+            <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg">
               <div className="flex items-start space-x-3">
-                <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
+                <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" />
                 <div>
-                  <p className="text-sm font-medium text-amber-800">Some rows had errors</p>
-                  <p className="text-xs text-amber-600 mt-1">
+                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                    Some rows had errors
+                  </p>
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
                     You can fix the errors in your Excel file and import those rows again later.
                   </p>
                 </div>

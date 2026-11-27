@@ -26,6 +26,7 @@ import type { CardItem } from '@/modules/cards/schema';
 import { RecordNotFoundError } from '@/lib/data/errors';
 import {
   internalErrorResult,
+  notFoundErrorResult,
   unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
@@ -238,13 +239,7 @@ export async function getCardsAction(
       data,
     };
   } catch {
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to fetch cards',
-      },
-    };
+    return internalErrorResult('Failed to fetch cards');
   }
 }
 
@@ -267,13 +262,7 @@ export async function getCardAction(id: string): Promise<ActionResult<CardItem |
       data: card,
     };
   } catch {
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to fetch card',
-      },
-    };
+    return internalErrorResult('Failed to fetch card');
   }
 }
 
@@ -301,13 +290,7 @@ export async function saveCardAction(data: unknown): Promise<ActionResult<{ card
       data: { card },
     };
   } catch {
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to save card',
-      },
-    };
+    return internalErrorResult('Failed to save card');
   }
 }
 
@@ -334,21 +317,9 @@ export async function updateCardAction(data: unknown): Promise<ActionResult<{ ca
     };
   } catch (error) {
     if (error instanceof RecordNotFoundError) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Card not found',
-        },
-      };
+      return notFoundErrorResult('Card not found');
     }
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to update card',
-      },
-    };
+    return internalErrorResult('Failed to update card');
   }
 }
 
@@ -367,13 +338,7 @@ export async function deleteCardAction(id: string): Promise<ActionResult<{ succe
     const deleted = await deleteCardData(id);
 
     if (!deleted) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Card not found',
-        },
-      };
+      return notFoundErrorResult('Card not found');
     }
 
     return {
@@ -382,21 +347,9 @@ export async function deleteCardAction(id: string): Promise<ActionResult<{ succe
     };
   } catch (error) {
     if (error instanceof RecordNotFoundError) {
-      return {
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'Card not found',
-        },
-      };
+      return notFoundErrorResult('Card not found');
     }
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to delete card',
-      },
-    };
+    return internalErrorResult('Failed to delete card');
   }
 }
 
@@ -413,13 +366,7 @@ export async function getCardStatsAction(): Promise<ActionResult<CardStats>> {
       data: await getCardStatsData(),
     };
   } catch {
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to fetch card stats',
-      },
-    };
+    return internalErrorResult('Failed to fetch card stats');
   }
 }
 
@@ -440,13 +387,7 @@ export async function getMonthlyBuySellDataAction(
       data: typeof limit === 'number' ? data.slice(0, limit) : data,
     };
   } catch {
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to fetch monthly card data',
-      },
-    };
+    return internalErrorResult('Failed to fetch monthly card data');
   }
 }
 
@@ -463,12 +404,6 @@ export async function getRecentActivityAction(limit = 10): Promise<ActionResult<
       data: await getRecentActivityData(limit),
     };
   } catch {
-    return {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to fetch recent activity',
-      },
-    };
+    return internalErrorResult('Failed to fetch recent activity');
   }
 }

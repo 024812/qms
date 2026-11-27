@@ -86,17 +86,16 @@ export async function getSpiritsAction(
     }
 
     // Validate input if provided
+    let validatedInput = input;
     if (input) {
       const validation = spiritSearchSchema.safeParse(input);
       if (!validation.success) {
-        return validationErrorResult(
-          '查询参数无效',
-          zodFieldErrors(validation.error)
-        );
+        return validationErrorResult('查询参数无效', zodFieldErrors(validation.error));
       }
+      validatedInput = validation.data;
     }
 
-    const filters = toDataLayerFilters(input);
+    const filters = toDataLayerFilters(validatedInput);
     const spirits = await getSpirits(filters);
     const total = await countSpirits(filters);
     const hasMore = (filters.offset ?? 0) + spirits.length < total;
@@ -153,10 +152,7 @@ export async function createSpiritAction(input: CreateSpiritInput): Promise<Acti
     // Validate input
     const validation = createSpiritSchema.safeParse(sanitizeApiInput(input));
     if (!validation.success) {
-      return validationErrorResult(
-        '输入数据无效',
-        zodFieldErrors(validation.error)
-      );
+      return validationErrorResult('输入数据无效', zodFieldErrors(validation.error));
     }
 
     const spirit = await createSpiritData(validation.data);
@@ -191,10 +187,7 @@ export async function updateSpiritAction(
     // Validate input
     const validation = updateSpiritSchema.safeParse(sanitizeApiInput(input));
     if (!validation.success) {
-      return validationErrorResult(
-        '输入数据无效',
-        zodFieldErrors(validation.error)
-      );
+      return validationErrorResult('输入数据无效', zodFieldErrors(validation.error));
     }
 
     const spirit = await updateSpiritData(id, validation.data);

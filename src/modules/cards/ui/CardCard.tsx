@@ -37,9 +37,11 @@ interface CardCardProps {
  */
 function getSportBadgeColor(sport: SportType): string {
   const colorMap: Record<SportType, string> = {
-    BASKETBALL: 'bg-orange-50 text-orange-700 border-orange-200/50 hover:bg-orange-100',
-    SOCCER: 'bg-purple-50 text-purple-700 border-purple-200/50 hover:bg-purple-100',
-    OTHER: 'bg-slate-50 text-slate-700 border-slate-200/50 hover:bg-slate-100',
+    BASKETBALL:
+      'bg-orange-50 text-orange-700 border-orange-200/50 hover:bg-orange-100 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/60 dark:hover:bg-orange-950/80',
+    SOCCER:
+      'bg-purple-50 text-purple-700 border-purple-200/50 hover:bg-purple-100 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/60 dark:hover:bg-purple-950/80',
+    OTHER: 'bg-muted text-muted-foreground border-border hover:bg-muted/80',
   };
   return colorMap[sport] || colorMap.OTHER;
 }
@@ -97,11 +99,11 @@ export function CardCard({ item }: CardCardProps) {
 
   return (
     <Card
-      className="group overflow-hidden border-slate-200 bg-white hover:shadow-lg hover:border-slate-300 transition-all duration-300 cursor-pointer h-full flex flex-col"
+      className="group overflow-hidden border-border bg-card text-card-foreground hover:shadow-lg hover:border-border/80 transition-all duration-300 cursor-pointer h-full flex flex-col py-0 gap-0"
       onClick={handleDoubleClick}
     >
       {/* Card Image Area */}
-      <div className="relative aspect-[3/4] overflow-hidden bg-slate-100">
+      <div className="relative aspect-[3/4] overflow-hidden bg-muted">
         {item.mainImage ? (
           <Image
             src={item.mainImage}
@@ -111,8 +113,8 @@ export function CardCard({ item }: CardCardProps) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-slate-300">
-            <CreditCard className="w-12 h-12" />
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground/50">
+            <CreditCard className="w-12 h-12" aria-hidden="true" />
           </div>
         )}
 
@@ -120,7 +122,7 @@ export function CardCard({ item }: CardCardProps) {
         <div className="absolute top-3 left-3 z-10 flex gap-1">
           <div
             className={cn(
-              'w-2 h-2 rounded-full shadow-sm ring-2 ring-white',
+              'w-2 h-2 rounded-full shadow-sm ring-2 ring-background',
               getStatusBadgeStyle(item.status)
             )}
             title={t(`enums.status.${item.status}`)}
@@ -130,7 +132,7 @@ export function CardCard({ item }: CardCardProps) {
         {/* Grading Badge Overlay */}
         {item.gradingCompany !== 'UNGRADED' && item.grade && (
           <div className="absolute top-3 right-3 z-10">
-            <Badge className="bg-white/90 text-slate-900 shadow-sm border border-slate-200/50 backdrop-blur-sm font-mono font-bold hover:bg-white">
+            <Badge className="bg-background/90 text-foreground shadow-sm border border-border/60 backdrop-blur-sm font-mono font-bold hover:bg-background">
               {item.gradingCompany} {item.grade}
             </Badge>
           </div>
@@ -148,7 +150,7 @@ export function CardCard({ item }: CardCardProps) {
       <CardContent className="p-4 flex-1 flex flex-col gap-3">
         {/* Player & Key Info */}
         <div>
-          <h3 className="font-bold text-slate-900 line-clamp-1 group-hover:text-primary transition-colors">
+          <h3 className="font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
             {item.playerName}
           </h3>
           <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
@@ -168,7 +170,7 @@ export function CardCard({ item }: CardCardProps) {
           {item.isAutographed && (
             <Badge
               variant="outline"
-              className="text-[10px] px-1.5 h-5 font-normal border-amber-200 text-amber-700 bg-amber-50"
+              className="text-[10px] px-1.5 h-5 font-normal border-amber-200 text-amber-700 bg-amber-50 dark:border-amber-800/60 dark:text-amber-300 dark:bg-amber-950/60"
             >
               Auto
             </Badge>
@@ -176,7 +178,7 @@ export function CardCard({ item }: CardCardProps) {
           {item.hasMemorabilia && (
             <Badge
               variant="outline"
-              className="text-[10px] px-1.5 h-5 font-normal border-rose-200 text-rose-700 bg-rose-50"
+              className="text-[10px] px-1.5 h-5 font-normal border-rose-200 text-rose-700 bg-rose-50 dark:border-rose-800/60 dark:text-rose-300 dark:bg-rose-950/60"
             >
               Mem
             </Badge>
@@ -184,10 +186,10 @@ export function CardCard({ item }: CardCardProps) {
         </div>
       </CardContent>
 
-      <div className="px-4 pb-4 pt-0 mt-auto flex items-center justify-between border-t border-slate-100 pt-3">
+      <div className="px-4 pb-4 pt-3 mt-auto flex items-center justify-between border-t border-border">
         <span className="text-xs text-muted-foreground font-mono">#{item.itemNumber}</span>
         {item.currentValue ? (
-          <span className="font-bold text-slate-900 font-mono">
+          <span className="font-bold text-foreground font-mono">
             {formatCurrency(item.currentValue)}
           </span>
         ) : (

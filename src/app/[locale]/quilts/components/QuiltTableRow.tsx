@@ -151,6 +151,7 @@ export function QuiltTableRow({
                 onViewImages();
               }}
               title={t('quilts.card.viewImages')}
+              aria-label={t('quilts.card.viewImages')}
             >
               <ImageIcon className="w-4 h-4" />
             </Button>
@@ -163,6 +164,8 @@ export function QuiltTableRow({
               e.stopPropagation();
               onEdit();
             }}
+            title={t('common.edit')}
+            aria-label={t('common.edit')}
           >
             <Edit className="w-4 h-4" />
           </Button>
@@ -174,6 +177,8 @@ export function QuiltTableRow({
               e.stopPropagation();
               onStatusChange();
             }}
+            title={t('quilts.dialogs.changeStatus')}
+            aria-label={t('quilts.dialogs.changeStatus')}
           >
             <History className="w-4 h-4" />
           </Button>
@@ -185,6 +190,8 @@ export function QuiltTableRow({
               e.stopPropagation();
               onViewHistory();
             }}
+            title={t('quilts.card.viewHistory')}
+            aria-label={t('quilts.card.viewHistory')}
           >
             <Eye className="w-4 h-4" />
           </Button>
@@ -196,6 +203,8 @@ export function QuiltTableRow({
               e.stopPropagation();
               onDelete();
             }}
+            title={t('common.delete')}
+            aria-label={t('common.delete')}
           >
             <Trash2 className="w-4 h-4" />
           </Button>

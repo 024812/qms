@@ -180,7 +180,9 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
           </div>
           <div>
             <span className="text-sm text-muted-foreground">{t('fields.currentValue.label')}</span>
-            <p className="font-medium text-green-600">{formatValue(item.currentValue)}</p>
+            <p className="font-medium text-emerald-600 dark:text-emerald-400">
+              {formatValue(item.currentValue)}
+            </p>
           </div>
           <div>
             <span className="text-sm text-muted-foreground">

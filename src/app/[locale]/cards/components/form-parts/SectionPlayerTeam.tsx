@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { User } from 'lucide-react';
 import { FormValues } from '../form-schema';
 
 export function SectionPlayerTeam() {
@@ -21,7 +22,8 @@ export function SectionPlayerTeam() {
   return (
     <div className="space-y-4 border rounded-lg p-4 bg-muted/10">
       <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-        <span>😊</span> {t('playerInfo')}
+        <User className="w-4 h-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+        {t('playerInfo')}
       </h3>
 
       {/* Row 1: Player Name & Team */}

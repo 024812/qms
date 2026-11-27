@@ -73,7 +73,17 @@ function escapeCsvValue(value: unknown): string {
     return '';
   }
 
-  const stringValue = String(value);
+  let stringValue = String(value);
+
+  // Guard spreadsheet formula execution on untrusted strings while preserving negative numbers.
+  if (
+    typeof value !== 'number' &&
+    /^[=+\-@\t\r]/.test(stringValue) &&
+    !/^-\d+(\.\d+)?$/.test(stringValue)
+  ) {
+    stringValue = `'${stringValue}`;
+  }
+
   if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
     return `"${stringValue.replace(/"/g, '""')}"`;
   }

@@ -68,9 +68,9 @@ export function QuickActions({
       title: 'Add New Quilt',
       description: 'Register a new quilt in your collection',
       icon: Plus,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-      borderColor: 'border-blue-200',
+      color: 'text-blue-600 dark:text-blue-400',
+      bgColor: 'bg-blue-50 dark:bg-blue-950/40',
+      borderColor: 'border-blue-200 dark:border-blue-800/60',
       onClick: onAddQuilt,
     },
     {
@@ -78,9 +78,9 @@ export function QuickActions({
       title: 'Search & Filter',
       description: 'Find quilts by season, color, or brand',
       icon: Search,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-      borderColor: 'border-purple-200',
+      color: 'text-purple-600 dark:text-purple-400',
+      bgColor: 'bg-purple-50 dark:bg-purple-950/40',
+      borderColor: 'border-purple-200 dark:border-purple-800/60',
       onClick: onSearchQuilts,
     },
     {
@@ -88,9 +88,9 @@ export function QuickActions({
       title: 'Start Usage',
       description: 'Begin tracking quilt usage',
       icon: Calendar,
-      color: 'text-green-600',
-      bgColor: 'bg-green-50',
-      borderColor: 'border-green-200',
+      color: 'text-emerald-600 dark:text-emerald-400',
+      bgColor: 'bg-emerald-50 dark:bg-emerald-950/40',
+      borderColor: 'border-emerald-200 dark:border-emerald-800/60',
       onClick: onStartUsage,
     },
     {
@@ -98,9 +98,9 @@ export function QuickActions({
       title: 'View Analytics',
       description: 'Explore usage patterns and insights',
       icon: BarChart3,
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-50',
-      borderColor: 'border-orange-200',
+      color: 'text-orange-600 dark:text-orange-400',
+      bgColor: 'bg-orange-50 dark:bg-orange-950/40',
+      borderColor: 'border-orange-200 dark:border-orange-800/60',
       onClick: onViewAnalytics,
     },
   ];
@@ -111,9 +111,9 @@ export function QuickActions({
       title: 'Import Data',
       description: 'Upload Excel file with quilt data',
       icon: Upload,
-      color: 'text-indigo-600',
-      bgColor: 'bg-indigo-50',
-      borderColor: 'border-indigo-200',
+      color: 'text-indigo-600 dark:text-indigo-400',
+      bgColor: 'bg-indigo-50 dark:bg-indigo-950/40',
+      borderColor: 'border-indigo-200 dark:border-indigo-800/60',
       onClick: onImportData,
     },
     {
@@ -121,9 +121,9 @@ export function QuickActions({
       title: 'Export Data',
       description: 'Download your collection as Excel',
       icon: Download,
-      color: 'text-teal-600',
-      bgColor: 'bg-teal-50',
-      borderColor: 'border-teal-200',
+      color: 'text-teal-600 dark:text-teal-400',
+      bgColor: 'bg-teal-50 dark:bg-teal-950/40',
+      borderColor: 'border-teal-200 dark:border-teal-800/60',
       onClick: onExportData,
     },
     {
@@ -131,9 +131,9 @@ export function QuickActions({
       title: 'Maintenance',
       description: 'Schedule quilt care and cleaning',
       icon: Settings,
-      color: 'text-gray-600',
-      bgColor: 'bg-gray-50',
-      borderColor: 'border-gray-200',
+      color: 'text-muted-foreground',
+      bgColor: 'bg-muted/60',
+      borderColor: 'border-border',
       badge: pendingActions > 0 ? pendingActions.toString() : undefined,
       onClick: onViewSettings,
     },
@@ -142,9 +142,9 @@ export function QuickActions({
       title: 'Generate Report',
       description: 'Create usage and inventory reports',
       icon: FileText,
-      color: 'text-pink-600',
-      bgColor: 'bg-pink-50',
-      borderColor: 'border-pink-200',
+      color: 'text-pink-600 dark:text-pink-400',
+      bgColor: 'bg-pink-50 dark:bg-pink-950/40',
+      borderColor: 'border-pink-200 dark:border-pink-800/60',
       onClick: () => {
         // Navigate to reports page
         router.push('/reports');
@@ -175,18 +175,18 @@ export function QuickActions({
     return (
       <Card className="animate-pulse">
         <CardHeader>
-          <div className="h-6 bg-gray-200 rounded w-1/3"></div>
-          <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+          <div className="h-6 bg-muted rounded w-1/3"></div>
+          <div className="h-4 bg-muted rounded w-2/3"></div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             {loadingPrimaryKeys.map(key => (
-              <div key={key} className="h-24 bg-gray-200 rounded-lg"></div>
+              <div key={key} className="h-24 bg-muted rounded-lg"></div>
             ))}
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {loadingSecondaryKeys.map(key => (
-              <div key={key} className="h-16 bg-gray-200 rounded-lg"></div>
+              <div key={key} className="h-16 bg-muted rounded-lg"></div>
             ))}
           </div>
         </CardContent>
@@ -199,11 +199,11 @@ export function QuickActions({
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <div className="flex items-center">
-            <Zap className="mr-2 h-5 w-5" />
+            <Zap className="mr-2 h-5 w-5" aria-hidden="true" />
             Quick Actions
           </div>
-          <Button variant="ghost" size="sm">
-            <RefreshCw className="h-4 w-4" />
+          <Button variant="ghost" size="sm" aria-label="Refresh quick actions">
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
           </Button>
         </CardTitle>
         <CardDescription>Common tasks and shortcuts for managing your quilts</CardDescription>
@@ -212,8 +212,8 @@ export function QuickActions({
         <div className="space-y-6">
           {/* Primary Actions */}
           <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-3 flex items-center">
-              <Activity className="h-4 w-4 mr-2" />
+            <h4 className="text-sm font-medium text-foreground/90 mb-3 flex items-center">
+              <Activity className="h-4 w-4 mr-2" aria-hidden="true" />
               Primary Actions
             </h4>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -231,7 +231,7 @@ export function QuickActions({
                   disabled={action.disabled}
                 >
                   <div className="relative">
-                    <action.icon className={cn('h-6 w-6', action.color)} />
+                    <action.icon className={cn('h-6 w-6', action.color)} aria-hidden="true" />
                     {action.badge && (
                       <Badge
                         variant="destructive"
@@ -242,8 +242,8 @@ export function QuickActions({
                     )}
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-gray-900">{action.title}</p>
-                    <p className="text-xs text-gray-500 mt-1">{action.description}</p>
+                    <p className="text-sm font-medium text-foreground">{action.title}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{action.description}</p>
                   </div>
                 </Button>
               ))}
@@ -252,8 +252,8 @@ export function QuickActions({
 
           {/* Secondary Actions */}
           <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-3 flex items-center">
-              <TrendingUp className="h-4 w-4 mr-2" />
+            <h4 className="text-sm font-medium text-foreground/90 mb-3 flex items-center">
+              <TrendingUp className="h-4 w-4 mr-2" aria-hidden="true" />
               Data & Reports
             </h4>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -262,14 +262,15 @@ export function QuickActions({
                   key={action.id}
                   variant="ghost"
                   className={cn(
-                    'h-16 flex flex-col items-center justify-center space-y-1 border border-gray-200 hover:border-gray-300 transition-all duration-200',
+                    'h-16 flex flex-col items-center justify-center space-y-1 border transition-all duration-200 hover:brightness-95 dark:hover:brightness-110',
+                    action.borderColor,
                     action.bgColor
                   )}
                   onClick={action.onClick}
                   disabled={action.disabled}
                 >
                   <div className="relative">
-                    <action.icon className={cn('h-5 w-5', action.color)} />
+                    <action.icon className={cn('h-5 w-5', action.color)} aria-hidden="true" />
                     {action.badge && (
                       <Badge
                         variant="destructive"
@@ -279,7 +280,7 @@ export function QuickActions({
                       </Badge>
                     )}
                   </div>
-                  <span className="text-xs font-medium text-gray-700">{action.title}</span>
+                  <span className="text-xs font-medium text-foreground/90">{action.title}</span>
                 </Button>
               ))}
             </div>
@@ -287,14 +288,14 @@ export function QuickActions({
 
           {/* Quick Filters */}
           <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-3 flex items-center">
-              <Filter className="h-4 w-4 mr-2" />
+            <h4 className="text-sm font-medium text-foreground/90 mb-3 flex items-center">
+              <Filter className="h-4 w-4 mr-2" aria-hidden="true" />
               Quick Filters
             </h4>
             <div className="flex flex-wrap gap-2">
               {quickFilters.map(filter => (
                 <Button key={filter.id} variant="outline" size="sm" className="h-8 px-3 text-xs">
-                  <filter.icon className="h-3 w-3 mr-1" />
+                  <filter.icon className="h-3 w-3 mr-1" aria-hidden="true" />
                   {filter.label}
                   {filter.count > 0 && (
                     <Badge variant="secondary" className="ml-2 h-4 px-1 text-xs">
@@ -307,17 +308,17 @@ export function QuickActions({
           </div>
 
           {/* Status Summary */}
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-muted/50 border border-border/60 rounded-lg p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <Package className="h-4 w-4 text-gray-600" />
-                <span className="text-sm font-medium text-gray-700">System Status</span>
+                <Package className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                <span className="text-sm font-medium text-foreground/90">System Status</span>
               </div>
               <Badge variant="outline" className="text-xs">
                 All Systems Operational
               </Badge>
             </div>
-            <div className="mt-2 text-xs text-gray-600">
+            <div className="mt-2 text-xs text-muted-foreground">
               {pendingActions > 0 ? (
                 <p>
                   • {pendingActions} maintenance task{pendingActions > 1 ? 's' : ''} pending

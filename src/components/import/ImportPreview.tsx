@@ -173,24 +173,26 @@ export function ImportPreview({
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center">
-              <p className="text-2xl font-bold text-blue-600">{preview.summary?.totalRows || 0}</p>
-              <p className="text-sm text-gray-600">Total Rows</p>
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                {preview.summary?.totalRows || 0}
+              </p>
+              <p className="text-sm text-muted-foreground">Total Rows</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                 {(preview.summary?.totalRows || 0) - (preview.errors?.length || 0)}
               </p>
-              <p className="text-sm text-gray-600">Valid Rows</p>
+              <p className="text-sm text-muted-foreground">Valid Rows</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-red-600">{preview.errors?.length || 0}</p>
-              <p className="text-sm text-gray-600">Errors</p>
+              <p className="text-2xl font-bold text-destructive">{preview.errors?.length || 0}</p>
+              <p className="text-sm text-muted-foreground">Errors</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-amber-600">
+              <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                 {preview.summary?.duplicates || 0}
               </p>
-              <p className="text-sm text-gray-600">Duplicates</p>
+              <p className="text-sm text-muted-foreground">Duplicates</p>
             </div>
           </div>
         </CardContent>
@@ -200,7 +202,7 @@ export function ImportPreview({
       {preview.errors && preview.errors.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center text-red-600">
+            <CardTitle className="flex items-center text-destructive">
               <AlertTriangle className="mr-2 h-5 w-5" />
               Import Errors ({preview.errors.length})
             </CardTitle>
@@ -213,21 +215,23 @@ export function ImportPreview({
               {preview.errors.slice(0, 10).map(errorItem => (
                 <div
                   key={`preview-error-${errorItem.row}-${errorItem.field ?? 'general'}`}
-                  className="flex items-start space-x-3 p-3 bg-red-50 rounded-lg"
+                  className="flex items-start space-x-3 p-3 bg-red-50 dark:bg-red-950/40 rounded-lg"
                 >
-                  <AlertTriangle className="h-4 w-4 text-red-600 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-red-800">
+                    <p className="text-sm font-medium text-red-800 dark:text-red-200">
                       Row {errorItem.row}: {errorItem.message}
                     </p>
                     {errorItem.field && (
-                      <p className="text-xs text-red-600 mt-1">Field: {errorItem.field}</p>
+                      <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                        Field: {errorItem.field}
+                      </p>
                     )}
                   </div>
                 </div>
               ))}
               {preview.errors.length > 10 && (
-                <p className="text-sm text-gray-600 text-center">
+                <p className="text-sm text-muted-foreground text-center">
                   ... and {preview.errors.length - 10} more errors
                 </p>
               )}

@@ -47,33 +47,36 @@ export function getGradingCompanyDisplayName(company: string | null | undefined)
 // ========== Badge Color Helpers ==========
 
 export function getSportBadgeColor(sport: string | null | undefined): string {
-  if (!sport) return 'bg-gray-100 text-gray-800';
+  if (!sport) return 'bg-muted text-muted-foreground border-border';
   const colorMap: Record<string, string> = {
-    BASKETBALL: 'bg-orange-100 text-orange-800',
-    SOCCER: 'bg-green-100 text-green-800',
-    OTHER: 'bg-gray-100 text-gray-800',
+    BASKETBALL:
+      'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/60',
+    SOCCER:
+      'bg-green-100 text-green-800 border-green-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
+    OTHER: 'bg-muted text-muted-foreground border-border',
   };
-  return colorMap[sport] || 'bg-gray-100 text-gray-800';
+  return colorMap[sport] || 'bg-muted text-muted-foreground border-border';
 }
 
 export function getStatusBadgeColor(status: string | null | undefined): string {
-  if (!status) return 'bg-gray-100 text-gray-800';
+  if (!status) return 'bg-muted text-muted-foreground';
   const colorMap: Record<string, string> = {
-    COLLECTION: 'bg-blue-100 text-blue-800',
-    FOR_SALE: 'bg-yellow-100 text-yellow-800',
-    SOLD: 'bg-green-100 text-green-800',
-    GRADING: 'bg-purple-100 text-purple-800',
-    DISPLAY: 'bg-pink-100 text-pink-800',
+    COLLECTION: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
+    FOR_SALE: 'bg-yellow-100 text-yellow-800 dark:bg-amber-950/60 dark:text-amber-300',
+    SOLD: 'bg-green-100 text-green-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+    GRADING: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300',
+    DISPLAY: 'bg-pink-100 text-pink-800 dark:bg-pink-950/60 dark:text-pink-300',
   };
-  return colorMap[status] || 'bg-gray-100 text-gray-800';
+  return colorMap[status] || 'bg-muted text-muted-foreground';
 }
 
 export function getGradeBadgeColor(grade: number | null | undefined): string {
-  if (!grade) return 'bg-gray-100 text-gray-600';
-  if (grade >= 9.5) return 'bg-green-100 text-green-800';
-  if (grade >= 9) return 'bg-blue-100 text-blue-800';
-  if (grade >= 8) return 'bg-yellow-100 text-yellow-800';
-  return 'bg-gray-100 text-gray-600';
+  if (!grade) return 'bg-muted text-muted-foreground';
+  if (grade >= 9.5)
+    return 'bg-green-100 text-green-800 dark:bg-emerald-950/60 dark:text-emerald-300';
+  if (grade >= 9) return 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300';
+  if (grade >= 8) return 'bg-yellow-100 text-yellow-800 dark:bg-amber-950/60 dark:text-amber-300';
+  return 'bg-muted text-muted-foreground';
 }
 
 // ========== Date Formatting ==========

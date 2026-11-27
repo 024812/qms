@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from '@/i18n/routing';
+import { Link } from '@/i18n/routing';
 import { useDashboardStats } from '@/hooks/useDashboard';
 import { useTranslations, useLocale } from 'next-intl';
 import { DashboardStatsSkeleton, CardSkeleton } from '@/components/ui/skeleton-layouts';
@@ -16,7 +15,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { DashboardHistoricalUsage, DashboardInUseQuilt } from '@/lib/types/dashboard';
 
 export function DashboardContent() {
-  const router = useRouter();
   const { data: stats, isLoading, error } = useDashboardStats();
   const t = useTranslations();
   const locale = useLocale();
@@ -68,18 +66,26 @@ export function DashboardContent() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Package className="w-4 h-4 text-blue-600" />
+                      <Package
+                        className="w-4 h-4 text-blue-600 dark:text-blue-400"
+                        aria-hidden="true"
+                      />
                       <p className="text-sm font-medium text-muted-foreground">
                         {t('dashboard.stats.totalQuilts')}
                       </p>
                     </div>
-                    <p className="text-3xl font-bold text-blue-600 mt-2">{overview.totalQuilts}</p>
+                    <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">
+                      {overview.totalQuilts}
+                    </p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {t('dashboard.stats.totalQuiltsLabel')}
                     </p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-                    <Package className="w-6 h-6 text-blue-600" />
+                  <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-950/60 flex items-center justify-center">
+                    <Package
+                      className="w-6 h-6 text-blue-600 dark:text-blue-400"
+                      aria-hidden="true"
+                    />
                   </div>
                 </div>
               </CardContent>
@@ -93,18 +99,26 @@ export function DashboardContent() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Activity className="w-4 h-4 text-green-600" />
+                      <Activity
+                        className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
                       <p className="text-sm font-medium text-muted-foreground">
                         {t('dashboard.stats.inUse')}
                       </p>
                     </div>
-                    <p className="text-3xl font-bold text-green-600 mt-2">{overview.inUseCount}</p>
+                    <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">
+                      {overview.inUseCount}
+                    </p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {t('dashboard.stats.inUseLabel')}
                     </p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                    <Activity className="w-6 h-6 text-green-600" />
+                  <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center">
+                    <Activity
+                      className="w-6 h-6 text-emerald-600 dark:text-emerald-400"
+                      aria-hidden="true"
+                    />
                   </div>
                 </div>
               </CardContent>
@@ -118,20 +132,26 @@ export function DashboardContent() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Archive className="w-4 h-4 text-orange-600" />
+                      <Archive
+                        className="w-4 h-4 text-orange-600 dark:text-orange-400"
+                        aria-hidden="true"
+                      />
                       <p className="text-sm font-medium text-muted-foreground">
                         {t('dashboard.stats.storage')}
                       </p>
                     </div>
-                    <p className="text-3xl font-bold text-orange-600 mt-2">
+                    <p className="text-3xl font-bold text-orange-600 dark:text-orange-400 mt-2">
                       {overview.storageCount}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {t('dashboard.stats.storageLabel')}
                     </p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center">
-                    <Archive className="w-6 h-6 text-orange-600" />
+                  <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-950/60 flex items-center justify-center">
+                    <Archive
+                      className="w-6 h-6 text-orange-600 dark:text-orange-400"
+                      aria-hidden="true"
+                    />
                   </div>
                 </div>
               </CardContent>
@@ -175,27 +195,24 @@ export function DashboardContent() {
                   </div>
                 ) : (
                   inUseQuilts.map((quilt: DashboardInUseQuilt) => (
-                    <div
+                    <Link
                       key={quilt.id}
-                      className="px-6 py-3 table-row-hover cursor-pointer"
-                      role="row"
-                      tabIndex={0}
-                      onDoubleClick={() => router.push(`/quilts?search=${quilt.name}`)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          router.push(`/quilts?search=${quilt.name}`);
-                        }
-                      }}
-                      aria-label={`${quilt.name}, ${t(`season.${quilt.season}`)}, ${quilt.fillMaterial}, ${quilt.weightGrams}g, ${quilt.location}. ${t('quilts.card.actions.doubleClick')}`}
+                      href={`/quilts?search=${encodeURIComponent(quilt.name)}`}
+                      prefetch={false}
+                      className="block px-6 py-3 hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 flex-1">
-                          <Package className="w-5 h-5 text-success flex-shrink-0" />
-                          <span className="font-medium text-foreground">{quilt.name}</span>
-                          <span className="text-sm text-muted-foreground">#{quilt.itemNumber}</span>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <Package
+                            className="w-5 h-5 text-success flex-shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="font-medium text-foreground truncate">{quilt.name}</span>
+                          <span className="text-sm text-muted-foreground shrink-0">
+                            #{quilt.itemNumber}
+                          </span>
                           <span
-                            className={`px-2 py-0.5 text-xs font-medium rounded ${
+                            className={`px-2 py-0.5 text-xs font-medium rounded shrink-0 ${
                               quilt.season === 'WINTER'
                                 ? 'bg-info/10 text-info'
                                 : quilt.season === 'SUMMER'
@@ -205,20 +222,15 @@ export function DashboardContent() {
                           >
                             {t(`season.${quilt.season}`)}
                           </span>
-                          <span className="text-sm text-muted-foreground">
+                          <span className="text-sm text-muted-foreground truncate">
                             {quilt.fillMaterial} · {quilt.weightGrams}g · {quilt.location}
                           </span>
                         </div>
-                        <Link
-                          href={`/quilts?search=${quilt.name}`}
-                          prefetch={false}
-                          className="text-sm text-primary hover:text-primary/80 font-medium transition-colors"
-                          onClick={e => e.stopPropagation()}
-                        >
+                        <span className="text-sm text-primary font-medium shrink-0">
                           {t('pages.viewDetails')}
-                        </Link>
+                        </span>
                       </div>
-                    </div>
+                    </Link>
                   ))
                 )}
               </CardContent>
@@ -236,19 +248,11 @@ export function DashboardContent() {
                   </div>
                 ) : (
                   historicalUsage.map((record: DashboardHistoricalUsage) => (
-                    <div
+                    <Link
                       key={record.id}
-                      className="px-6 py-3 table-row-hover cursor-pointer"
-                      role="row"
-                      tabIndex={0}
-                      onDoubleClick={() => router.push(`/quilts?search=${record.quiltName}`)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          router.push(`/quilts?search=${record.quiltName}`);
-                        }
-                      }}
-                      aria-label={`${record.year}, ${record.quiltName}, ${t(`season.${record.season}`)}. ${t('quilts.card.actions.doubleClick')}`}
+                      href={`/quilts?search=${encodeURIComponent(record.quiltName)}`}
+                      prefetch={false}
+                      className="block px-6 py-3 table-row-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
                       <div className="flex items-center gap-3">
                         <span className="font-semibold text-accent-foreground w-12 text-center">
@@ -283,7 +287,7 @@ export function DashboardContent() {
                           )}
                         </span>
                       </div>
-                    </div>
+                    </Link>
                   ))
                 )}
               </CardContent>

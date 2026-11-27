@@ -38,8 +38,8 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="flex min-h-[400px] items-center justify-center p-4">
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-                <AlertTriangle className="h-6 w-6 text-red-600" />
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+                <AlertTriangle className="h-6 w-6 text-destructive" aria-hidden="true" />
               </div>
               <CardTitle className="text-lg">Something went wrong</CardTitle>
               <CardDescription>
@@ -48,14 +48,14 @@ export class ErrorBoundary extends Component<Props, State> {
             </CardHeader>
             <CardContent className="text-center">
               {process.env.NODE_ENV === 'development' && this.state.error && (
-                <div className="mb-4 rounded-md bg-gray-50 p-3 text-left">
-                  <pre className="text-xs text-gray-600 overflow-auto">
+                <div className="mb-4 rounded-md bg-muted p-3 text-left">
+                  <pre className="text-xs text-muted-foreground overflow-auto">
                     {this.state.error.message}
                   </pre>
                 </div>
               )}
               <Button onClick={() => window.location.reload()} className="w-full">
-                <RefreshCw className="mr-2 h-4 w-4" />
+                <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
                 Refresh Page
               </Button>
             </CardContent>
@@ -73,16 +73,16 @@ export function ErrorFallback({ error, resetError }: { error: Error; resetError:
     <div className="flex min-h-[400px] items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-            <AlertTriangle className="h-6 w-6 text-red-600" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+            <AlertTriangle className="h-6 w-6 text-destructive" aria-hidden="true" />
           </div>
           <CardTitle className="text-lg">Something went wrong</CardTitle>
           <CardDescription>{error.message || 'An unexpected error occurred'}</CardDescription>
         </CardHeader>
         <CardContent className="text-center space-y-3">
           {process.env.NODE_ENV === 'development' && (
-            <div className="rounded-md bg-gray-50 p-3 text-left">
-              <pre className="text-xs text-gray-600 overflow-auto">{error.stack}</pre>
+            <div className="rounded-md bg-muted p-3 text-left">
+              <pre className="text-xs text-muted-foreground overflow-auto">{error.stack}</pre>
             </div>
           )}
           <div className="flex gap-2">
@@ -90,7 +90,7 @@ export function ErrorFallback({ error, resetError }: { error: Error; resetError:
               Try Again
             </Button>
             <Button onClick={() => window.location.reload()} className="flex-1">
-              <RefreshCw className="mr-2 h-4 w-4" />
+              <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
               Refresh
             </Button>
           </div>

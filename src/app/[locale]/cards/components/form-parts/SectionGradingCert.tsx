@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Award } from 'lucide-react';
 import { FormValues } from '../form-schema';
 
 export function SectionGradingCert() {
@@ -21,7 +22,8 @@ export function SectionGradingCert() {
   return (
     <div className="space-y-4 border rounded-lg p-4 bg-muted/10">
       <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-        <span>💎</span> {t('grading')}
+        <Award className="w-4 h-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+        {t('grading')}
       </h3>
 
       {/* Row 1: Grading Company & Grade */}

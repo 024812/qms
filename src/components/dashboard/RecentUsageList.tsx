@@ -79,24 +79,24 @@ export function RecentUsageList({
   const getSeasonColor = (season: string) => {
     switch (season) {
       case 'WINTER':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
       case 'SPRING_AUTUMN':
-        return 'bg-green-100 text-green-700';
+        return 'bg-green-100 text-green-700 dark:bg-emerald-950/60 dark:text-emerald-300';
       case 'SUMMER':
-        return 'bg-orange-100 text-orange-700';
+        return 'bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300';
       default:
-        return 'bg-gray-100 text-gray-700';
+        return 'bg-muted text-muted-foreground';
     }
   };
 
   const getActivityIcon = (type: string, isCurrentlyInUse?: boolean) => {
     if (isCurrentlyInUse) {
-      return <Play className="h-3 w-3 text-green-600" />;
+      return <Play className="h-3 w-3 text-green-600 dark:text-emerald-400" aria-hidden="true" />;
     }
     return type === 'usage_started' ? (
-      <Play className="h-3 w-3 text-blue-600" />
+      <Play className="h-3 w-3 text-blue-600 dark:text-blue-400" aria-hidden="true" />
     ) : (
-      <Square className="h-3 w-3 text-gray-600" />
+      <Square className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
     );
   };
 

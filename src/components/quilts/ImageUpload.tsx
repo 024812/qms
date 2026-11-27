@@ -184,8 +184,8 @@ export function ImageUpload({
                   className="
                 absolute top-2 right-2 z-30
                 bg-red-500 text-white rounded-full p-1
-                opacity-0 group-hover:opacity-100 transition-opacity
-                hover:bg-red-600
+                opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity
+                hover:bg-red-600 cursor-pointer
               "
                   aria-label={t('quilts.dialogs.imageUpload.deleteImage')}
                 >

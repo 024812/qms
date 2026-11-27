@@ -1,6 +1,6 @@
 # QMS
 
-开发环境使用 Node.js 24.x LTS，通过 `npm ci` 复现 lockfile。Node 主版本已固定，避免 Vercel 自动跨主版本升级。`package.json#allowScripts` 按具体版本配置依赖安装脚本权限，升级依赖时需同步核对。最新审查、兼容性例外和待办见 [2026-09-25 审查报告](docs/reports/CODE_REVIEW_2026_09_25.md)。
+开发环境使用 Node.js 24.x LTS，通过 `npm ci` 复现 lockfile。Node 主版本已固定，避免 Vercel 自动跨主版本升级。`package.json#allowScripts` 按具体版本配置依赖安装脚本权限，升级依赖时需同步核对。最新审查、兼容性例外和待办见 [2026-11-27 审查报告](docs/reports/CODE_REVIEW_2026_11_27.md)。
 
 QMS 是一个模块化的家庭物品管理系统，基于 Next.js 16、React 19、Better Auth、Neon Serverless PostgreSQL、Drizzle ORM 和 Vercel 构建。
 
@@ -77,17 +77,17 @@ Settings、dashboard、users、admin、analytics、reports、authentication 等�
 
 下列版本为 **`package-lock.json` 实际解析版本**（括号内为 `package.json` 声明的 caret 范围）。按 `docs/architecture/MODULE_BLUEPRINT_V3.md` §15，依赖版本以 `package.json` + `package-lock.json` 为准，本列表仅作速览。
 
-- Next.js `16.3.6`（`^16.2.10`）
-- React / React DOM `19.3.0`（`^19.2.7`）
+- Next.js `16.4.6`（`^16.4.6`）
+- React / React DOM `19.3.1`（`^19.3.1`）
 - TypeScript `6.0.3`
-- next-intl `4.14.7`（`^4.13.2`）
-- Better Auth `1.7.6`（`^1.6.23`）
-- Neon Serverless PostgreSQL（`@neondatabase/serverless` `1.1.0`）
-- Drizzle ORM `0.45.3`
-- Zod `4.6.5`（`^4.4.3`）
-- Tailwind CSS `4.3.3`
-- TanStack React Query `5.103.2`（`^5.101.2`）
-- lucide-react `1.48.0`（`^1.24.0`）
+- next-intl `4.16.2`（`^4.16.2`）
+- Better Auth `1.7.28`（`^1.7.28`）
+- Neon Serverless PostgreSQL（`@neondatabase/serverless` `1.2.1`）
+- Drizzle ORM `0.45.4`（`^0.45.4`）
+- Zod `4.6.7`（`^4.6.7`）
+- Tailwind CSS `4.3.5`（`^4.3.5`）
+- TanStack React Query `5.108.4`（`^5.108.4`）
+- lucide-react `1.81.0`（`^1.81.0`）
 - Vercel 部署
 
 ## 仓库结构

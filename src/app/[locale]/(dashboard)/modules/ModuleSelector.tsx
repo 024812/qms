@@ -26,13 +26,25 @@ function getModuleIcon(iconName: string): LucideIcon {
 }
 
 const MODULE_COLOR_CLASSES: Record<string, { bg: string; text: string }> = {
-  blue: { bg: 'bg-blue-100', text: 'text-blue-600' },
-  purple: { bg: 'bg-purple-100', text: 'text-purple-600' },
-  green: { bg: 'bg-green-100', text: 'text-green-600' },
-  '#FF6B35': { bg: 'bg-orange-100', text: 'text-orange-600' },
-  '#722F37': { bg: 'bg-rose-100', text: 'text-rose-700' },
-  '#8B4513': { bg: 'bg-amber-100', text: 'text-amber-700' },
-  '#4A90E2': { bg: 'bg-sky-100', text: 'text-sky-600' },
+  blue: { bg: 'bg-blue-100 dark:bg-blue-950/60', text: 'text-blue-600 dark:text-blue-400' },
+  purple: {
+    bg: 'bg-purple-100 dark:bg-purple-950/60',
+    text: 'text-purple-600 dark:text-purple-400',
+  },
+  green: {
+    bg: 'bg-emerald-100 dark:bg-emerald-950/60',
+    text: 'text-emerald-600 dark:text-emerald-400',
+  },
+  '#FF6B35': {
+    bg: 'bg-orange-100 dark:bg-orange-950/60',
+    text: 'text-orange-600 dark:text-orange-400',
+  },
+  '#722F37': { bg: 'bg-rose-100 dark:bg-rose-950/60', text: 'text-rose-700 dark:text-rose-400' },
+  '#8B4513': {
+    bg: 'bg-amber-100 dark:bg-amber-950/60',
+    text: 'text-amber-700 dark:text-amber-400',
+  },
+  '#4A90E2': { bg: 'bg-sky-100 dark:bg-sky-950/60', text: 'text-sky-600 dark:text-sky-400' },
 };
 
 export function ModuleSelector() {

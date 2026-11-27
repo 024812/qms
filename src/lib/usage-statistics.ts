@@ -71,7 +71,7 @@ export function calculateQuiltUsageStats(
   const totalDaysUsed = calculateTotalDaysUsed(quiltRecords);
 
   // Find last usage
-  const sortedRecords = [...quiltRecords].sort(
+  const sortedRecords = quiltRecords.toSorted(
     (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
   );
   const lastUsedDate = sortedRecords.length > 0 ? new Date(sortedRecords[0].startDate) : null;
@@ -176,7 +176,7 @@ export function sortByUsageFrequency(
   period: '30days' | '90days' | '365days' | 'all' = '365days',
   order: 'asc' | 'desc' = 'desc'
 ): QuiltUsageStats[] {
-  const sorted = [...stats].sort((a, b) => {
+  const sorted = stats.toSorted((a, b) => {
     let aValue: number;
     let bValue: number;
 

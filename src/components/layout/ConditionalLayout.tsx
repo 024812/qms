@@ -37,7 +37,11 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <SidebarInset>
         <AppHeader />
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 md:p-6 focus:outline-none">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1440px] flex-1 p-4 focus:outline-none md:p-6 md:px-8"
+        >
           {children}
         </main>
       </SidebarInset>

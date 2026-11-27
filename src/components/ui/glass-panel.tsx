@@ -40,17 +40,14 @@ export function GlassPanel({
       whileInView={prefersReducedMotion ? undefined : 'visible'}
       viewport={{ once: true, margin: '-50px' }}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-border bg-card/85 text-card-foreground backdrop-blur-xl shadow-sm',
+        'relative overflow-hidden rounded-lg border border-border bg-card/95 text-card-foreground backdrop-blur-md shadow-xs dark:shadow-none',
         hoverEffect &&
-          'transition-all duration-300 hover:bg-card hover:border-border/80 hover:shadow-md cursor-pointer',
-        variant === 'slab' && 'bg-gradient-to-br from-card/95 to-card/70 border-border shadow-lg',
+          'transition-colors duration-150 hover:bg-card hover:border-foreground/20 cursor-pointer',
+        variant === 'slab' && 'bg-card border-border shadow-sm dark:shadow-none',
         className
       )}
       {...props}
     >
-      {/* Glossy gradient overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-50 dark:from-white/5" />
-
       <div className="relative z-10">{children}</div>
     </motion.div>
   );

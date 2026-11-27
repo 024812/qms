@@ -21,6 +21,17 @@ const getRouteNames = (t: (key: string) => string): Record<string, string> => ({
   analytics: t('navigation.analytics'),
   reports: t('navigation.reports'),
   settings: t('navigation.settings'),
+  cards: t('navigation.cards'),
+  overview: t('sidebar.cardOverview'),
+  sold: t('sidebar.soldCards'),
+  paddles: t('navigation.paddles'),
+  antiques: t('navigation.antiques'),
+  maps: t('navigation.maps'),
+  spirits: t('navigation.spirits'),
+  users: t('users.title'),
+  admin: t('sidebar.system'),
+  modules: t('modules.title'),
+  edit: t('common.edit'),
 });
 
 export function AppBreadcrumb() {
@@ -41,12 +52,12 @@ export function AppBreadcrumb() {
     const href = '/' + segments.slice(0, index + 1).join('/');
     const isLast = index === segments.length - 1;
 
-    // 获取显示名称
-    let name = routeNames[segment] || segment;
-
-    // 如果是数字ID，显示为"详情"
-    if (/^\d+$/.test(segment)) {
-      name = '详情';
+    // 获取显示名称；若为纯数字或长 ID（如 UUID/CUID）则显示详情文案
+    let name = routeNames[segment];
+    if (!name) {
+      const looksLikeId =
+        /^\d+$/.test(segment) || (/^[a-z0-9-]{8,}$/i.test(segment) && !routeNames[segment]);
+      name = looksLikeId ? t('common.viewDetails') : segment;
     }
 
     return { href, name, isLast };
@@ -54,11 +65,11 @@ export function AppBreadcrumb() {
 
   return (
     <Breadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className="text-xs">
         {/* 首页链接 */}
         <BreadcrumbItem>
-          <BreadcrumbLink href="/" className="flex items-center gap-1">
-            <Home className="h-3.5 w-3.5" />
+          <BreadcrumbLink href="/" className="flex items-center gap-1 hover:text-foreground">
+            <Home className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="sr-only">{t('navigation.dashboard')}</span>
           </BreadcrumbLink>
         </BreadcrumbItem>
@@ -68,9 +79,11 @@ export function AppBreadcrumb() {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               {item.isLast ? (
-                <BreadcrumbPage>{item.name}</BreadcrumbPage>
+                <BreadcrumbPage className="font-medium text-foreground">{item.name}</BreadcrumbPage>
               ) : (
-                <BreadcrumbLink href={item.href}>{item.name}</BreadcrumbLink>
+                <BreadcrumbLink href={item.href} className="hover:text-foreground">
+                  {item.name}
+                </BreadcrumbLink>
               )}
             </BreadcrumbItem>
           </React.Fragment>

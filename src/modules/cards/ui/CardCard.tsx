@@ -99,7 +99,7 @@ export function CardCard({ item }: CardCardProps) {
 
   return (
     <Card
-      className="group overflow-hidden border-border bg-card text-card-foreground hover:shadow-lg hover:border-border/80 transition-all duration-300 cursor-pointer h-full flex flex-col py-0 gap-0"
+      className="group overflow-hidden border-border bg-card text-card-foreground hover:border-foreground/25 transition-colors duration-150 cursor-pointer h-full flex flex-col py-0 gap-0"
       onClick={handleDoubleClick}
     >
       {/* Card Image Area */}

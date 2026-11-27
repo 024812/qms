@@ -102,13 +102,13 @@ export function DashboardStatsSkeleton({ cards = 4 }: { cards?: number }) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
       {cardKeys.map(key => (
-        <div key={key} className="rounded-lg border border-border p-5 shadow-sm">
+        <div key={key} className="rounded-lg border border-border bg-card p-5">
           <div className="flex items-center justify-between">
-            <div className="space-y-2 flex-1">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-8 w-16" />
+            <div className="space-y-2.5 flex-1">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-7 w-16" />
             </div>
-            <Skeleton className="h-12 w-12 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-md" />
           </div>
         </div>
       ))}

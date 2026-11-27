@@ -114,15 +114,17 @@ export function QuiltCard({ item }: QuiltCardProps) {
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <Package className="w-4 h-4 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">#{item.itemNumber}</span>
+              <Package className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
+              <span className="text-xs font-mono tabular-nums text-muted-foreground">
+                #{item.itemNumber}
+              </span>
             </div>
-            <h3 className="font-semibold text-foreground">{item.name}</h3>
+            <h3 className="font-semibold tracking-tight text-foreground">{item.name}</h3>
           </div>
         </div>
 
         {/* Badges: Season and Status */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           <Badge variant="outline" className={getSeasonColor(item.season)}>
             {getSeasonLabel(item.season)}
           </Badge>
@@ -132,7 +134,7 @@ export function QuiltCard({ item }: QuiltCardProps) {
         </div>
 
         {/* Details: Dimensions, Weight, Material, Color, Location */}
-        <div className="text-sm text-muted-foreground space-y-1">
+        <div className="text-xs text-muted-foreground space-y-1 tabular-nums">
           {/* Dimensions */}
           <div>{item.lengthCm && item.widthCm ? `${item.lengthCm}×${item.widthCm}cm` : '-'}</div>
 

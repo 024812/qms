@@ -55,9 +55,9 @@ export function CardToolbar({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-card text-card-foreground p-4 rounded-lg border border-border shadow-sm">
+    <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-card text-card-foreground p-3.5 rounded-lg border border-border">
       {/* Search and Filters Group */}
-      <div className="flex flex-1 items-center gap-4 w-full sm:w-auto">
+      <div className="flex flex-1 items-center gap-3 w-full sm:w-auto">
         <div className="relative flex-1 max-w-md">
           <Search
             className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
@@ -66,14 +66,14 @@ export function CardToolbar({
           <Input
             type="search"
             placeholder={t('toolbar.searchPlaceholder')}
-            className="pl-9 w-full bg-muted/50 border-border"
+            className="pl-9 w-full bg-muted/40 border-border"
             onChange={e => onSearch(e.target.value)}
           />
         </div>
 
         {/* Quick Sport Filter Pill */}
         <Select value={filters.sport} onValueChange={val => onFilterChange('sport', val)}>
-          <SelectTrigger className="w-[140px] bg-muted/50 border-border">
+          <SelectTrigger className="w-[140px] h-9 bg-muted/40 border-border">
             <SelectValue placeholder={t('toolbar.allSports')} />
           </SelectTrigger>
           <SelectContent>
@@ -85,11 +85,11 @@ export function CardToolbar({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="h-10 bg-muted/50 border-border">
-              <Filter className="mr-2 h-4 w-4" aria-hidden="true" />
+            <Button variant="outline" size="sm" className="h-9 bg-muted/40 border-border">
+              <Filter className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
               {t('toolbar.filters')}
               {hasActiveFilters && (
-                <Badge variant="secondary" className="ml-2 px-1 text-xs h-5">
+                <Badge variant="secondary" className="ml-2 px-1.5 text-[10px]">
                   {t('toolbar.active')}
                 </Badge>
               )}
@@ -166,21 +166,21 @@ export function CardToolbar({
       </div>
 
       {/* Actions and View Mode */}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center border border-border rounded-md bg-muted/50 p-1">
+      <div className="flex items-center gap-2.5">
+        <div className="flex items-center border border-border rounded-md bg-muted/40 p-1">
           <Button
-            variant={viewMode === 'list' ? 'default' : 'ghost'}
+            variant={viewMode === 'list' ? 'secondary' : 'ghost'}
             size="sm"
-            className="h-8 w-8 px-0 rounded-sm"
+            className="h-7 w-7 px-0 rounded-sm"
             onClick={() => onViewChange('list')}
             aria-label="List view"
           >
             <ListIcon className="h-4 w-4" aria-hidden="true" />
           </Button>
           <Button
-            variant={viewMode === 'grid' ? 'default' : 'ghost'}
+            variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
             size="sm"
-            className="h-8 w-8 px-0 rounded-sm"
+            className="h-7 w-7 px-0 rounded-sm"
             onClick={() => onViewChange('grid')}
             aria-label="Grid view"
           >
@@ -188,8 +188,8 @@ export function CardToolbar({
           </Button>
         </div>
 
-        <Button onClick={onAdd} className="h-10 px-6">
-          <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+        <Button onClick={onAdd} className="h-9 px-4">
+          <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
           {t('actions.add')}
         </Button>
       </div>

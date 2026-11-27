@@ -3,14 +3,16 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 
-const cardVariants = cva('bg-card text-card-foreground flex flex-col gap-6 rounded-xl py-6', {
+const cardVariants = cva('bg-card text-card-foreground flex flex-col gap-5 rounded-lg py-5', {
   variants: {
     variant: {
-      default: 'border shadow-sm',
-      elevated: 'border-0 shadow-base hover:shadow-lg transition-shadow duration-200',
+      default: 'border border-border shadow-xs dark:shadow-none',
+      elevated:
+        'border border-border shadow-sm hover:border-foreground/20 transition-colors duration-150 dark:shadow-none',
       interactive:
-        'border border-border hover:border-primary hover:shadow-base transition-all duration-200 cursor-pointer',
-      gradient: 'bg-gradient-to-br from-primary/5 to-accent/5 border border-border shadow-sm',
+        'border border-border hover:border-foreground/30 hover:bg-card/80 transition-colors duration-150 cursor-pointer',
+      gradient:
+        'bg-gradient-to-br from-muted/60 via-card to-card border border-border shadow-xs dark:shadow-none',
     },
   },
   defaultVariants: {

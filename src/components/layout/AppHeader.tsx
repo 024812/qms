@@ -6,47 +6,54 @@ import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import { AppBreadcrumb } from './AppBreadcrumb';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export function AppHeader() {
   const t = useTranslations('header');
 
-  return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4">
-      <SidebarTrigger className="-ml-1" />
-      <Separator orientation="vertical" className="mr-2 h-4" />
+  const openCommandPalette = () => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: true,
+      bubbles: true,
+    });
+    document.dispatchEvent(event);
+  };
 
-      {/* Breadcrumb */}
-      <div className="hidden md:flex">
-        <AppBreadcrumb />
+  return (
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-background/85 px-4 backdrop-blur-md md:px-6">
+      {/* Left: Sidebar trigger + Breadcrumb */}
+      <div className="flex min-w-0 items-center gap-2">
+        <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
+        <Separator orientation="vertical" className="mr-1 h-4" />
+        <div className="hidden min-w-0 md:flex">
+          <AppBreadcrumb />
+        </div>
       </div>
 
-      {/* Search / Command Palette Trigger */}
-      <div className="flex flex-1 items-center justify-end md:justify-center">
+      {/* Right: Command search + Locale switcher + Theme toggle */}
+      <div className="flex items-center gap-2">
         <Button
+          type="button"
           variant="outline"
-          className="relative h-9 w-full max-w-md justify-start text-sm text-muted-foreground bg-muted/30 hover:bg-muted/50 border-input/40"
-          onClick={() => {
-            // 触发 Ctrl+K 事件打开 Command Palette
-            const event = new KeyboardEvent('keydown', {
-              key: 'k',
-              ctrlKey: true,
-              bubbles: true,
-            });
-            document.dispatchEvent(event);
-          }}
+          onClick={openCommandPalette}
+          className="h-8 w-auto justify-between gap-3 border-border/80 bg-muted/40 px-2.5 text-xs font-normal text-muted-foreground hover:bg-muted/80 hover:text-foreground sm:w-52 md:w-64"
         >
-          <Search className="mr-2 h-4 w-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{t('commandPaletteTrigger')}</span>
-          <span className="sm:hidden">{t('commandPaletteTriggerCompact')}</span>
-          <kbd className="pointer-events-none absolute right-2 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
-            <span className="text-xs">Ctrl</span>K
+          <span className="flex min-w-0 items-center gap-2">
+            <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden truncate sm:inline">{t('commandPaletteTrigger')}</span>
+            <span className="sm:hidden">{t('commandPaletteTriggerCompact')}</span>
+          </span>
+          <kbd className="pointer-events-none hidden h-5 select-none items-center gap-0.5 rounded border border-border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
+            Ctrl K
           </kbd>
         </Button>
-      </div>
 
-      {/* Right side - (Empty now, functionality moved to Sidebar) */}
-      <div className="flex items-center gap-2">
-        {/* Placeholder for future header items if needed */}
+        <div className="flex items-center gap-1 border-l border-border/70 pl-2">
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

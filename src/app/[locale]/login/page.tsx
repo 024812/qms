@@ -29,12 +29,12 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
   const t = await getTranslations({ locale, namespace: 'auth' });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-screen flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6">
         <div className="text-center">
-          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+          <div className="mx-auto w-11 h-11 bg-foreground text-background rounded-lg flex items-center justify-center mb-4 shadow-xs">
             <svg
-              className="w-8 h-8 text-primary"
+              className="w-5 h-5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -48,8 +48,10 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
               />
             </svg>
           </div>
-          <h1 className="text-3xl font-extrabold text-foreground">{t('loginHeading')}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t('adminManagedAccount')}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            {t('loginHeading')}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">{t('adminManagedAccount')}</p>
         </div>
         <LoginForm />
       </div>

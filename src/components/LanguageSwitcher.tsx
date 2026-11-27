@@ -31,9 +31,14 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
-          <Languages className="h-4 w-4" />
-          <span className="hidden sm:inline">{current.name}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          aria-label={current.name}
+        >
+          <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">{current.code}</span>
           <span className="sm:hidden" aria-hidden="true">
             {current.code}
           </span>
@@ -46,11 +51,11 @@ export function LanguageSwitcher() {
             onClick={() => handleLanguageChange(key)}
             className="gap-2 cursor-pointer"
           >
-            <span className="w-6 text-center text-xs font-semibold" aria-hidden="true">
+            <span className="w-6 text-center text-xs font-mono font-semibold" aria-hidden="true">
               {code}
             </span>
             <span>{name}</span>
-            {key === locale && <Check className="ml-auto h-4 w-4" />}
+            {key === locale && <Check className="ml-auto h-4 w-4" aria-hidden="true" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

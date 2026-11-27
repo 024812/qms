@@ -165,18 +165,24 @@ export function AppSidebar() {
   if (isPending) {
     return (
       <Sidebar collapsible="icon">
-        <SidebarHeader className="border-b border-sidebar-border">
-          <Link href="/" className="flex items-center gap-2 px-2 py-1">
-            <Package className="h-6 w-6 text-primary shrink-0" aria-hidden="true" />
-            <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-              <span className="text-sm font-bold leading-tight">{t('common.appName')}</span>
-              <span className="text-xs text-muted-foreground">{t('common.appDescription')}</span>
+        <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground shadow-xs">
+              <Package className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
+              <span className="text-sm font-semibold tracking-tight leading-none">
+                {t('common.appName')}
+              </span>
+              <span className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                {t('common.appDescription')}
+              </span>
             </div>
           </Link>
         </SidebarHeader>
         <SidebarContent>
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
           </div>
         </SidebarContent>
       </Sidebar>
@@ -185,12 +191,18 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">
-        <Link href="/" className="flex items-center gap-2 px-2 py-1">
-          <Package className="h-6 w-6 text-primary shrink-0" aria-hidden="true" />
-          <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-bold leading-tight">{t('common.appName')}</span>
-            <span className="text-xs text-muted-foreground">{t('common.appDescription')}</span>
+      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground shadow-xs">
+            <Package className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
+            <span className="text-sm font-semibold tracking-tight leading-none">
+              {t('common.appName')}
+            </span>
+            <span className="mt-0.5 truncate text-[11px] text-muted-foreground">
+              {t('common.appDescription')}
+            </span>
           </div>
         </Link>
       </SidebarHeader>
@@ -203,9 +215,6 @@ export function AppSidebar() {
           const isModuleActive = currentModuleId === module.id;
           const hasSubNav = moduleNav.length > 0;
 
-          // Get translated module name if possible, or fallback to name from registry
-          // Since registry names might be hardcoded in English/Chinese, it's better to translate them
-          // But for now we use the name from registry. Ideally registry should return translation keys.
           const moduleName = t(`users.modules.${module.id}`) || module.name;
 
           if (hasSubNav) {
@@ -224,9 +233,12 @@ export function AppSidebar() {
                       <SidebarMenuItem>
                         <CollapsibleTrigger asChild>
                           <SidebarMenuButton tooltip={moduleName} isActive={isModuleActive}>
-                            <IconComponent className="h-4 w-4" />
+                            <IconComponent className="h-4 w-4" aria-hidden="true" />
                             <span>{moduleName}</span>
-                            <ChevronRight className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                            <ChevronRight
+                              className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                              aria-hidden="true"
+                            />
                           </SidebarMenuButton>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
@@ -243,7 +255,7 @@ export function AppSidebar() {
                                   }
                                 >
                                   <Link href={item.href} prefetch={false}>
-                                    <item.icon className="h-4 w-4" />
+                                    <item.icon className="h-4 w-4" aria-hidden="true" />
                                     <span>{item.name}</span>
                                   </Link>
                                 </SidebarMenuSubButton>
@@ -267,7 +279,7 @@ export function AppSidebar() {
                   <SidebarMenuItem>
                     <SidebarMenuButton asChild isActive={isModuleActive} tooltip={moduleName}>
                       <Link href={`/${module.id}`} prefetch={false}>
-                        <IconComponent className="h-4 w-4" />
+                        <IconComponent className="h-4 w-4" aria-hidden="true" />
                         <span>{moduleName}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -300,9 +312,12 @@ export function AppSidebar() {
                           pathname === '/cards/settings'
                         }
                       >
-                        <Wrench className="h-4 w-4" />
+                        <Wrench className="h-4 w-4" aria-hidden="true" />
                         <span>{t('sidebar.system')}</span>
-                        <ChevronRight className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                        <ChevronRight
+                          className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                          aria-hidden="true"
+                        />
                       </SidebarMenuButton>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
@@ -310,7 +325,7 @@ export function AppSidebar() {
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={pathname === '/users'}>
                             <Link href="/users" prefetch={false}>
-                              <Users className="h-4 w-4" />
+                              <Users className="h-4 w-4" aria-hidden="true" />
                               <span>{t('users.title')}</span>
                             </Link>
                           </SidebarMenuSubButton>
@@ -318,7 +333,7 @@ export function AppSidebar() {
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={pathname === '/admin/settings'}>
                             <Link href="/admin/settings" prefetch={false}>
-                              <Settings className="h-4 w-4" />
+                              <Settings className="h-4 w-4" aria-hidden="true" />
                               <span>{t('sidebar.configuration')}</span>
                             </Link>
                           </SidebarMenuSubButton>
@@ -326,7 +341,7 @@ export function AppSidebar() {
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={pathname === '/quilts/settings'}>
                             <Link href="/quilts/settings" prefetch={false}>
-                              <Bed className="h-4 w-4" />
+                              <Bed className="h-4 w-4" aria-hidden="true" />
                               <span>{t('sidebar.quiltSettings')}</span>
                             </Link>
                           </SidebarMenuSubButton>
@@ -334,7 +349,7 @@ export function AppSidebar() {
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={pathname === '/cards/settings'}>
                             <Link href="/cards/settings" prefetch={false}>
-                              <CreditCard className="h-4 w-4" />
+                              <CreditCard className="h-4 w-4" aria-hidden="true" />
                               <span>{t('sidebar.cardSettings')}</span>
                             </Link>
                           </SidebarMenuSubButton>
@@ -360,16 +375,19 @@ export function AppSidebar() {
                     className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                     tooltip={session.user.name || t('common.user')}
                   >
-                    <Avatar className="h-8 w-8 rounded-lg border border-border">
+                    <Avatar className="h-8 w-8 rounded-md border border-border">
                       <AvatarImage src={session.user.image || ''} alt={session.user.name || ''} />
-                      <AvatarFallback className="text-xs bg-sidebar-primary text-sidebar-primary-foreground rounded-lg">
+                      <AvatarFallback className="rounded-md bg-sidebar-primary text-xs font-medium text-sidebar-primary-foreground">
                         {session.user.name?.slice(0, 2).toUpperCase() || 'U'}
                       </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                      <span className="truncate font-semibold">{session.user.email}</span>
+                      <span className="truncate font-medium">{session.user.email}</span>
                     </div>
-                    <ChevronRight className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                    <ChevronRight
+                      className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                      aria-hidden="true"
+                    />
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -377,7 +395,7 @@ export function AppSidebar() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton asChild>
                         <Link href="/settings" prefetch={false}>
-                          <Settings className="h-4 w-4" />
+                          <Settings className="h-4 w-4" aria-hidden="true" />
                           <span>{t('sidebar.userSettings')}</span>
                         </Link>
                       </SidebarMenuSubButton>
@@ -402,7 +420,7 @@ export function AppSidebar() {
           <div className="p-2">
             <div className="w-full group-data-[collapsible=icon]:hidden">
               <Link href="/login">
-                <div className="flex items-center gap-2 p-2 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors justify-center">
+                <div className="flex items-center justify-center gap-2 rounded-md border border-border bg-background p-2 text-foreground transition-colors hover:bg-accent">
                   <span className="text-sm font-medium">{t('auth.login')}</span>
                 </div>
               </Link>
@@ -410,7 +428,7 @@ export function AppSidebar() {
             {/* Icon only for collapsed state */}
             <div className="hidden group-data-[collapsible=icon]:flex justify-center">
               <Link href="/login" title={t('auth.login')} aria-label={t('auth.login')}>
-                <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center text-primary">
+                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-foreground">
                   <LogOut className="h-4 w-4 rotate-180" aria-hidden="true" />
                 </div>
               </Link>
@@ -419,17 +437,23 @@ export function AppSidebar() {
         )}
 
         {/* Links & Version - Footer bottom */}
-        <div className="border-t border-sidebar-border px-4 py-3 group-data-[collapsible=icon]:hidden">
-          <div className="flex flex-col items-center gap-2">
-            <div className="flex items-center gap-3">
+        <div className="border-t border-sidebar-border px-3 py-2.5 group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
               <a
                 href="https://github.com/024812/qms"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-foreground transition-colors"
                 title={t('common.github')}
+                aria-label={t('common.github')}
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg
+                  className="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M12 2C6.477 2 2 6.589 2 12.248c0 4.526 2.865 8.367 6.839 9.722.5.096.683-.221.683-.492 0-.243-.009-.887-.014-1.741-2.782.617-3.369-1.37-3.369-1.37-.454-1.176-1.11-1.489-1.11-1.489-.908-.636.069-.623.069-.623 1.004.072 1.532 1.054 1.532 1.054.892 1.565 2.341 1.113 2.91.851.091-.665.349-1.113.635-1.369-2.22-.258-4.555-1.137-4.555-5.061 0-1.118.389-2.033 1.029-2.75-.103-.259-.446-1.3.098-2.711 0 0 .84-.276 2.75 1.05A9.303 9.303 0 0 1 12 6.86a9.27 9.27 0 0 1 2.503.35c1.909-1.326 2.747-1.05 2.747-1.05.546 1.411.203 2.452.1 2.711.64.717 1.027 1.632 1.027 2.75 0 3.934-2.339 4.8-4.566 5.053.359.318.678.944.678 1.903 0 1.374-.012 2.482-.012 2.819 0 .273.18.593.688.491C19.137 20.611 22 16.772 22 12.248 22 6.589 17.523 2 12 2Z" />
                 </svg>
               </a>
@@ -439,13 +463,19 @@ export function AppSidebar() {
                 rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-foreground transition-colors"
                 title={t('common.deployedOnVercel')}
+                aria-label={t('common.deployedOnVercel')}
               >
-                <svg className="h-4 w-4" viewBox="0 0 76 65" fill="currentColor">
+                <svg
+                  className="h-3.5 w-3.5"
+                  viewBox="0 0 76 65"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
                 </svg>
               </a>
             </div>
-            <span className="text-[10px] text-muted-foreground opacity-70">
+            <span className="rounded border border-sidebar-border bg-background/70 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
               v{packageJson.version}
             </span>
           </div>

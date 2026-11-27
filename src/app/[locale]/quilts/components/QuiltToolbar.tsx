@@ -43,10 +43,13 @@ export function QuiltToolbar({
   return (
     <div className="space-y-4">
       {/* Main Toolbar */}
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-3">
         {/* Search */}
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+          <Search
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4"
+            aria-hidden="true"
+          />
           <Input
             type="text"
             placeholder={t('quilts.actions.search')}
@@ -59,38 +62,41 @@ export function QuiltToolbar({
               variant="ghost"
               size="sm"
               onClick={onSearchClear}
+              aria-label={t('common.clear')}
               className="absolute right-1 top-1/2 transform -translate-y-1/2"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
             </Button>
           )}
         </div>
 
         {/* View Mode Toggle */}
-        <div className="flex gap-1 bg-muted/20 p-1 rounded-lg border">
+        <div className="flex gap-1 bg-muted/40 p-1 rounded-md border border-border">
           <Button
             variant={viewMode === 'list' ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => onViewModeChange('list')}
             title={t('quilts.toolbar.tooltips.listView')}
-            className="h-8 w-8 p-0"
+            aria-label={t('quilts.toolbar.tooltips.listView')}
+            className="h-7 w-7 p-0"
           >
-            <List className="w-4 h-4" />
+            <List className="w-4 h-4" aria-hidden="true" />
           </Button>
           <Button
             variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => onViewModeChange('grid')}
             title={t('quilts.toolbar.tooltips.gridView')}
-            className="h-8 w-8 p-0"
+            aria-label={t('quilts.toolbar.tooltips.gridView')}
+            className="h-7 w-7 p-0"
           >
-            <Grid3x3 className="w-4 h-4" />
+            <Grid3x3 className="w-4 h-4" aria-hidden="true" />
           </Button>
         </div>
 
         {/* Add Button */}
-        <Button onClick={onAddQuilt} className="shadow-lg hover:shadow-xl transition-all">
-          <Plus className="w-4 h-4 mr-2" />
+        <Button onClick={onAddQuilt}>
+          <Plus className="w-4 h-4 mr-1.5" aria-hidden="true" />
           {t('quilts.actions.add')}
         </Button>
       </div>

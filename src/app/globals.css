@@ -9,13 +9,20 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
   --font-mono:
-    var(--font-fira-code), var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+    var(--font-fira-code), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   /* Design System Font Families */
-  --font-heading: 'Archivo', var(--font-geist-sans), sans-serif;
-  --font-body: 'Space Grotesk', var(--font-geist-sans), sans-serif;
-  --font-chinese: 'Noto Sans SC', var(--font-geist-sans), sans-serif;
+  --font-heading:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --font-body:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --font-chinese:
+    var(--font-inter), 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,7 +56,7 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* Semantic Colors - Pro Max */
+  /* Semantic Colors */
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -57,10 +64,10 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
 
   /* Spacing Tokens */
   --space-xs: 0.25rem;
@@ -73,201 +80,164 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   accent-color: var(--primary);
   --scrollbar-track: var(--muted);
   --scrollbar-thumb: var(--muted-foreground);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 
-  /* ===== UI/UX Pro Max Design System Colors ===== */
-  /* Theme: Data-Dense Dashboard (Violet/Orange) */
-  /* Style: Minimal, Spacious, Functional */
+  /* ===== Crisp Linear / Vercel High-Contrast Light Palette ===== */
+  --background: #fafafa;
+  --foreground: #09090b;
 
-  /* Background - Light Violet Tint #FAF5FF */
-  --background: #faf5ff;
-  --foreground: #1e293b;
-  /* Dark Slate for text */
-
-  /* Card with subtle elevation */
   --card: #ffffff;
-  --card-foreground: #1e293b;
+  --card-foreground: #09090b;
 
   --popover: #ffffff;
-  --popover-foreground: #1e293b;
+  --popover-foreground: #09090b;
 
-  /* Primary - Violet #7C3AED */
-  --primary: #7c3aed;
+  /* Restrained Indigo Accent (6.29:1 on white) */
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
 
-  /* Secondary - Light Violet #A78BFA with transparency usually */
-  --secondary: #ede9fe;
-  --secondary-foreground: #5b21b6;
+  /* Subtle Zinc Secondary */
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
 
-  /* Muted */
-  --muted: #f3f4f6;
-  --muted-foreground: #475569;
+  /* Muted surfaces & Zinc-600 accessible secondary text */
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
 
-  /* Accent */
-  --accent: #f5f3ff;
-  --accent-foreground: #7c3aed;
+  /* Hover / Active Neutral */
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
 
-  /* CTA - Orange #F97316 */
-  --cta: #f97316;
-  --cta-foreground: #ffffff;
+  /* Primary Action CTA - High-Contrast Monochrome Ink */
+  --cta: #18181b;
+  --cta-foreground: #fafafa;
 
-  /* Destructive red */
-  --destructive: #ef4444;
+  /* Semantic Status */
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  /* Success green */
-  --success: #10b981;
+  --success: #059669;
   --success-foreground: #ffffff;
 
-  /* Warning orange/amber */
-  --warning: #f59e0b;
+  --warning: #d97706;
   --warning-foreground: #ffffff;
 
-  /* Info blue */
-  --info: #3b82f6;
+  --info: #0284c7;
   --info-foreground: #ffffff;
 
-  /* Borders and inputs - Light Border #E2E8F0 */
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #7c3aed;
+  /* Hairline Borders */
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #4f46e5;
 
-  /* Chart colors */
-  --chart-1: #7c3aed;
-  /* Violet */
-  --chart-2: #f97316;
-  /* Orange */
+  /* Chart Palette */
+  --chart-1: #4f46e5;
+  --chart-2: #0ea5e9;
   --chart-3: #10b981;
-  /* Emerald */
   --chart-4: #f59e0b;
-  /* Amber */
-  --chart-5: #3b82f6;
-  /* Blue */
+  --chart-5: #ec4899;
 
-  /* Sidebar */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1e293b;
-  --sidebar-primary: #7c3aed;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f5f3ff;
-  --sidebar-accent-foreground: #7c3aed;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #7c3aed;
+  /* Sidebar Rail */
+  --sidebar: #f4f4f5;
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #18181b;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #e4e4e7;
+  --sidebar-accent-foreground: #09090b;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #4f46e5;
 
   /* Spacing Variables */
   --space-xs: 0.25rem;
-  /* 4px */
   --space-sm: 0.5rem;
-  /* 8px */
   --space-md: 1rem;
-  /* 16px */
   --space-lg: 1.5rem;
-  /* 24px */
   --space-xl: 2rem;
-  /* 32px */
   --space-2xl: 3rem;
-  /* 48px */
   --space-3xl: 4rem;
-  /* 64px */
 
-  /* Shadow Variables */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+  /* Minimal Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 10px 24px -4px rgb(0 0 0 / 0.08);
+  --shadow-xl: 0 20px 32px -8px rgb(0 0 0 / 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-  }
+.light {
+  color-scheme: light;
 }
 
 .dark {
   color-scheme: dark;
-  /* ===== UI/UX Pro Max Dark Mode Colors ===== */
-  /* Maintains proper contrast while using design system palette */
+  /* ===== Crisp Linear / Vercel Obsidian Dark Palette ===== */
+  --background: #09090b;
+  --foreground: #fafafa;
 
-  --background: #0f172a;
-  /* Slate 900 */
-  --foreground: #f8fafc;
-  /* Slate 50 */
+  --card: #111114;
+  --card-foreground: #fafafa;
 
-  --card: #1e293b;
-  /* Slate 800 */
-  --card-foreground: #f8fafc;
+  --popover: #141417;
+  --popover-foreground: #fafafa;
 
-  --popover: #1e293b;
-  --popover-foreground: #f8fafc;
-
-  /* Primary - Violet (lighter for dark mode) */
-  --primary: #8b5cf6;
+  --primary: #6366f1;
   --primary-foreground: #ffffff;
 
-  /* Secondary */
-  --secondary: #1e293b;
-  --secondary-foreground: #a78bfa;
+  --secondary: #1c1c20;
+  --secondary-foreground: #fafafa;
 
-  /* Muted */
-  --muted: #334155;
-  --muted-foreground: #94a3b8;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
 
-  /* Accent */
-  --accent: #2e1065;
-  --accent-foreground: #ddd6fe;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
 
-  /* CTA - Orange */
-  --cta: #fb923c;
-  --cta-foreground: #1e293b;
+  /* High-Contrast Inverted Ink CTA */
+  --cta: #fafafa;
+  --cta-foreground: #09090b;
 
-  /* Destructive */
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  /* Success */
-  --success: #22c55e;
-  --success-foreground: #ffffff;
+  --success: #10b981;
+  --success-foreground: #09090b;
 
-  /* Warning */
-  --warning: #fbbf24;
-  --warning-foreground: #1e293b;
+  --warning: #f59e0b;
+  --warning-foreground: #09090b;
 
-  /* Info */
   --info: #38bdf8;
-  --info-foreground: #1e293b;
+  --info-foreground: #09090b;
 
-  /* Borders and inputs */
-  --border: #334155;
-  --input: #475569;
-  --ring: #8b5cf6;
+  /* Crisp Dark Hairlines */
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #818cf8;
 
-  /* Chart colors */
-  --chart-1: #8b5cf6;
-  --chart-2: #fb923c;
-  --chart-3: #22c55e;
+  /* Chart Palette */
+  --chart-1: #818cf8;
+  --chart-2: #38bdf8;
+  --chart-3: #34d399;
   --chart-4: #fbbf24;
-  --chart-5: #38bdf8;
+  --chart-5: #f472b6;
 
-  /* Sidebar */
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #8b5cf6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #334155;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #334155;
-  --sidebar-ring: #8b5cf6;
+  /* Sidebar Rail */
+  --sidebar: #09090b;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #818cf8;
 
-  /* Shadows (adjusted for dark mode visibility) */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 10px 24px -4px rgb(0 0 0 / 0.55);
+  --shadow-xl: 0 20px 32px -8px rgb(0 0 0 / 0.65);
 }
 
 @layer base {
@@ -292,7 +262,15 @@
   h5,
   h6 {
     font-family: var(--font-heading);
+    letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+
+  table,
+  th,
+  td,
+  [data-slot='badge'] {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Chinese text support */

@@ -130,20 +130,26 @@ export function WeatherForecastWidget({ className }: WeatherForecastProps) {
 
   return (
     <Card className={className}>
-      <CardContent className="pt-6">
-        <div className="flex items-center justify-between mb-4">
+      <CardContent className="pt-1">
+        <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-muted-foreground" />
-            <h3 className="text-lg font-semibold text-foreground">
+            <MapPin className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <h3 className="text-sm font-semibold tracking-tight text-foreground">
               {locale === 'zh' ? '上海 · 未来7天天气' : 'Shanghai · 7-Day Forecast'}
             </h3>
           </div>
-          <Button onClick={fetchForecast} variant="ghost" size="sm" className="h-8 w-8 p-0">
-            <RefreshCw className="w-4 h-4" />
+          <Button
+            onClick={fetchForecast}
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+            aria-label={t('common.refresh')}
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         </div>
 
-        <div className="grid grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
           {forecast.map((day, idx) => {
             const date = new Date(day.date);
             const dayName = date.toLocaleDateString(locale, { weekday: 'short' });
@@ -153,32 +159,36 @@ export function WeatherForecastWidget({ className }: WeatherForecastProps) {
             return (
               <div
                 key={day.date}
-                className={`text-center p-3 rounded-lg transition-all ${
+                className={`rounded-lg border p-3 text-center transition-colors ${
                   isToday
-                    ? 'bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 border-2 border-blue-300 dark:border-blue-700 shadow-md'
-                    : 'bg-muted hover:bg-muted/80'
+                    ? 'border-foreground/25 bg-background ring-1 ring-foreground/10 shadow-xs'
+                    : 'border-border/80 bg-muted/25 hover:bg-muted/50'
                 }`}
               >
-                <div className="text-xs font-medium text-muted-foreground mb-1">
+                <div className="mb-0.5 text-xs font-medium text-foreground">
                   {isToday ? t('common.today') : dayName}
                 </div>
-                <div className="text-xs text-muted-foreground mb-2">{monthDay}</div>
-                <div className="flex justify-center mb-2">
+                <div className="mb-2.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+                  {monthDay}
+                </div>
+                <div className="mb-2.5 flex justify-center">
                   {day.icon ? (
-                    getWeatherIcon(day.icon, 'w-10 h-10')
+                    getWeatherIcon(day.icon, 'w-8 h-8')
                   ) : (
-                    <Cloud className="w-10 h-10 text-muted-foreground" />
+                    <Cloud className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
                   )}
                 </div>
-                <div className="text-sm font-bold text-foreground mb-1">
+                <div className="mb-0.5 text-sm font-semibold tabular-nums text-foreground">
                   {Math.round(day.maxTemp)}°
                 </div>
-                <div className="text-xs text-muted-foreground mb-2">{Math.round(day.minTemp)}°</div>
-                <div className="text-xs text-muted-foreground truncate" title={day.description}>
+                <div className="mb-2 text-xs tabular-nums text-muted-foreground">
+                  {Math.round(day.minTemp)}°
+                </div>
+                <div className="truncate text-[11px] text-muted-foreground" title={day.description}>
                   {day.description}
                 </div>
                 {idx < forecast.length - 1 && (
-                  <div className="flex justify-center mt-2">
+                  <div className="mt-2 flex justify-center">
                     {getTempTrend(day.avgTemp, forecast[idx + 1].avgTemp)}
                   </div>
                 )}
@@ -187,7 +197,7 @@ export function WeatherForecastWidget({ className }: WeatherForecastProps) {
           })}
         </div>
 
-        <div className="mt-4 text-xs text-muted-foreground text-center">
+        <div className="mt-3 text-right text-[11px] text-muted-foreground">
           {locale === 'zh' ? '数据来源：Open-Meteo' : 'Data source: Open-Meteo'}
         </div>
       </CardContent>

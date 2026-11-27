@@ -108,20 +108,20 @@ export function WelcomePage({ initialSession }: { initialSession: AppSession }) 
   };
 
   return (
-    <div className="container mx-auto py-12 px-4 max-w-5xl">
+    <div className="mx-auto max-w-5xl py-8 px-4">
       {/* Header Section */}
-      <div className="mb-12 text-center md:text-left">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl font-heading mb-3">
+      <div className="mb-8 text-center md:text-left">
+        <h1 className="mb-2 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {t('welcome.title')}
         </h1>
-        <p className="text-lg text-muted-foreground flex items-center justify-center md:justify-start gap-2">
+        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground md:justify-start">
           {t('welcome.subtitle')}
         </p>
       </div>
 
       {/* Subscribed Modules */}
       {subscribedModules.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {subscribedModules.map(module => {
             const IconComponent = moduleIcons[module.icon] || Package;
             const colors = moduleColorMap[module.color] || moduleColorMap.blue;
@@ -130,37 +130,42 @@ export function WelcomePage({ initialSession }: { initialSession: AppSession }) 
             return (
               <Card
                 key={module.id}
-                className="group hover:shadow-md transition-all duration-200 border-muted/60"
+                className="group border-border transition-colors duration-150 hover:border-foreground/25"
               >
-                <CardHeader>
-                  <div className="flex items-center gap-3 mb-2">
+                <CardHeader className="pb-2">
+                  <div className="flex items-center gap-3">
                     <div
-                      className={`w-10 h-10 rounded-lg ${colors.bg} flex items-center justify-center`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border/80 ${colors.bg}`}
                     >
-                      <IconComponent className={`w-5 h-5 ${colors.text}`} />
+                      <IconComponent className={`h-4 w-4 ${colors.text}`} aria-hidden="true" />
                     </div>
-                    <div>
-                      <CardTitle className="text-lg font-heading">
+                    <div className="min-w-0">
+                      <CardTitle className="font-heading text-base font-semibold tracking-tight">
                         {t(`users.modules.${module.id}`)}
                       </CardTitle>
-                      <CardDescription className="text-xs">{module.description}</CardDescription>
+                      <CardDescription className="truncate text-xs">
+                        {module.description}
+                      </CardDescription>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  <div className="space-y-1">
+                  <div className="space-y-0.5 border-t border-border/60 pt-3">
                     {navItems.map(item => (
                       <Button
                         key={item.href}
                         variant="ghost"
                         size="sm"
-                        className="w-full justify-start text-muted-foreground hover:text-foreground"
+                        className="h-8 w-full justify-start px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                         asChild
                       >
                         <Link href={item.href}>
-                          <item.icon className="w-4 h-4 mr-2" />
-                          {item.name}
-                          <ArrowRight className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <item.icon className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{item.name}</span>
+                          <ArrowRight
+                            className="ml-auto h-3 w-3 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+                            aria-hidden="true"
+                          />
                         </Link>
                       </Button>
                     ))}
@@ -173,8 +178,11 @@ export function WelcomePage({ initialSession }: { initialSession: AppSession }) 
       ) : (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
-            <Package className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
-            <p className="text-muted-foreground mb-4">{t('welcome.noModules')}</p>
+            <Package
+              className="mx-auto mb-4 h-10 w-10 text-muted-foreground/50"
+              aria-hidden="true"
+            />
+            <p className="mb-4 text-sm text-muted-foreground">{t('welcome.noModules')}</p>
             <Button asChild>
               <Link href="/modules">{t('welcome.subscribeModules')}</Link>
             </Button>

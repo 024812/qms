@@ -5,7 +5,7 @@ import { useDashboardStats } from '@/hooks/useDashboard';
 import { useTranslations, useLocale } from 'next-intl';
 import { DashboardStatsSkeleton, CardSkeleton } from '@/components/ui/skeleton-layouts';
 import { ErrorAlert } from '@/components/ui/error-alert';
-import { Package, Activity, Archive, History, PackageOpen } from 'lucide-react';
+import { Package, Activity, Archive, History, PackageOpen, ArrowUpRight } from 'lucide-react';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { AnimatedList, AnimatedListItem } from '@/components/motion/AnimatedList';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -57,35 +57,29 @@ export function DashboardContent() {
         {/* Weather Forecast at Top */}
         <WeatherForecastWidget />
 
-        {/* Enhanced Stats Grid - 3 Cards */}
-        <AnimatedList className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Enhanced Stats Grid - 3 Crisp Linear KPI Cards */}
+        <AnimatedList className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {/* Total Quilts Card */}
           <AnimatedListItem>
-            <Card className="hover:shadow-md transition-shadow">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Package
-                        className="w-4 h-4 text-blue-600 dark:text-blue-400"
-                        aria-hidden="true"
-                      />
-                      <p className="text-sm font-medium text-muted-foreground">
+            <Card className="hover:border-foreground/25 transition-colors">
+              <CardContent className="pt-1">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-foreground/60" aria-hidden="true" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         {t('dashboard.stats.totalQuilts')}
                       </p>
                     </div>
-                    <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">
+                    <p className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                       {overview.totalQuilts}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground">
                       {t('dashboard.stats.totalQuiltsLabel')}
                     </p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-950/60 flex items-center justify-center">
-                    <Package
-                      className="w-6 h-6 text-blue-600 dark:text-blue-400"
-                      aria-hidden="true"
-                    />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground">
+                    <Package className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
               </CardContent>
@@ -94,31 +88,25 @@ export function DashboardContent() {
 
           {/* In Use Card */}
           <AnimatedListItem>
-            <Card className="hover:shadow-md transition-shadow">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Activity
-                        className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
-                        aria-hidden="true"
-                      />
-                      <p className="text-sm font-medium text-muted-foreground">
+            <Card className="hover:border-foreground/25 transition-colors">
+              <CardContent className="pt-1">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         {t('dashboard.stats.inUse')}
                       </p>
                     </div>
-                    <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">
+                    <p className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                       {overview.inUseCount}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground">
                       {t('dashboard.stats.inUseLabel')}
                     </p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center">
-                    <Activity
-                      className="w-6 h-6 text-emerald-600 dark:text-emerald-400"
-                      aria-hidden="true"
-                    />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <Activity className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
               </CardContent>
@@ -127,31 +115,25 @@ export function DashboardContent() {
 
           {/* Storage Card */}
           <AnimatedListItem>
-            <Card className="hover:shadow-md transition-shadow">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Archive
-                        className="w-4 h-4 text-orange-600 dark:text-orange-400"
-                        aria-hidden="true"
-                      />
-                      <p className="text-sm font-medium text-muted-foreground">
+            <Card className="hover:border-foreground/25 transition-colors">
+              <CardContent className="pt-1">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         {t('dashboard.stats.storage')}
                       </p>
                     </div>
-                    <p className="text-3xl font-bold text-orange-600 dark:text-orange-400 mt-2">
+                    <p className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                       {overview.storageCount}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground">
                       {t('dashboard.stats.storageLabel')}
                     </p>
                   </div>
-                  <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-950/60 flex items-center justify-center">
-                    <Archive
-                      className="w-6 h-6 text-orange-600 dark:text-orange-400"
-                      aria-hidden="true"
-                    />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground">
+                    <Archive className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
               </CardContent>
@@ -160,31 +142,33 @@ export function DashboardContent() {
         </AnimatedList>
 
         {/* Tabbed Content Section */}
-        <Card>
-          <Tabs defaultValue="current" className="w-full">
-            <TabsList className="w-full justify-start">
-              <TabsTrigger value="current" className="flex items-center gap-2">
-                <Activity className="w-4 h-4" />
-                <span>{t('dashboard.tabs.currentUse')}</span>
-                {inUseQuilts.length > 0 && (
-                  <span className="ml-1 px-2 py-0.5 bg-primary/10 text-primary text-xs font-medium rounded-full">
-                    {inUseQuilts.length}
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="history" className="flex items-center gap-2">
-                <History className="w-4 h-4" />
-                <span>{t('dashboard.tabs.historicalUse')}</span>
-                {historicalUsage.length > 0 && (
-                  <span className="ml-1 px-2 py-0.5 bg-primary/10 text-primary text-xs font-medium rounded-full">
-                    {historicalUsage.length}
-                  </span>
-                )}
-              </TabsTrigger>
-            </TabsList>
+        <Card className="py-0 gap-0 overflow-hidden">
+          <Tabs defaultValue="current" className="w-full gap-0">
+            <div className="border-b border-border bg-muted/30 px-4 py-2.5">
+              <TabsList className="justify-start">
+                <TabsTrigger value="current" className="flex items-center gap-2">
+                  <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('dashboard.tabs.currentUse')}</span>
+                  {inUseQuilts.length > 0 && (
+                    <span className="ml-0.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground">
+                      {inUseQuilts.length}
+                    </span>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="history" className="flex items-center gap-2">
+                  <History className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('dashboard.tabs.historicalUse')}</span>
+                  {historicalUsage.length > 0 && (
+                    <span className="ml-0.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-foreground">
+                      {historicalUsage.length}
+                    </span>
+                  )}
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
             <TabsContent value="current" className="mt-0">
-              <CardContent className="divide-y divide-border p-0">
+              <CardContent className="divide-y divide-border/70 p-0">
                 {inUseQuilts.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -199,35 +183,39 @@ export function DashboardContent() {
                       key={quilt.id}
                       href={`/quilts?search=${encodeURIComponent(quilt.name)}`}
                       prefetch={false}
-                      className="block px-6 py-3 hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      className="group block px-6 py-3.5 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
                       <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                          <Package
-                            className="w-5 h-5 text-success flex-shrink-0"
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
                             aria-hidden="true"
                           />
                           <span className="font-medium text-foreground truncate">{quilt.name}</span>
-                          <span className="text-sm text-muted-foreground shrink-0">
+                          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
                             #{quilt.itemNumber}
                           </span>
                           <span
-                            className={`px-2 py-0.5 text-xs font-medium rounded shrink-0 ${
+                            className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                               quilt.season === 'WINTER'
-                                ? 'bg-info/10 text-info'
+                                ? 'border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300'
                                 : quilt.season === 'SUMMER'
-                                  ? 'bg-warning/10 text-warning'
-                                  : 'bg-success/10 text-success'
+                                  ? 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                  : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                             }`}
                           >
                             {t(`season.${quilt.season}`)}
                           </span>
-                          <span className="text-sm text-muted-foreground truncate">
+                          <span className="text-xs text-muted-foreground truncate tabular-nums">
                             {quilt.fillMaterial} · {quilt.weightGrams}g · {quilt.location}
                           </span>
                         </div>
-                        <span className="text-sm text-primary font-medium shrink-0">
+                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                           {t('pages.viewDetails')}
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
                         </span>
                       </div>
                     </Link>
@@ -237,7 +225,7 @@ export function DashboardContent() {
             </TabsContent>
 
             <TabsContent value="history" className="mt-0">
-              <CardContent className="divide-y divide-border p-0">
+              <CardContent className="divide-y divide-border/70 p-0">
                 {historicalUsage.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
@@ -252,40 +240,50 @@ export function DashboardContent() {
                       key={record.id}
                       href={`/quilts?search=${encodeURIComponent(record.quiltName)}`}
                       prefetch={false}
-                      className="block px-6 py-3 table-row-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      className="group block px-6 py-3.5 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold text-accent-foreground w-12 text-center">
-                          {record.year}
-                        </span>
-                        <span className="font-medium text-foreground">{record.quiltName}</span>
-                        <span className="text-sm text-muted-foreground">#{record.itemNumber}</span>
-                        <span
-                          className={`px-2 py-0.5 text-xs font-medium rounded ${
-                            record.season === 'WINTER'
-                              ? 'bg-info/10 text-info'
-                              : record.season === 'SUMMER'
-                                ? 'bg-warning/10 text-warning'
-                                : 'bg-success/10 text-success'
-                          }`}
-                        >
-                          {t(`season.${record.season}`)}
-                        </span>
-                        <span className="text-sm text-muted-foreground">
-                          {new Date(record.startDate).toLocaleDateString(locale, {
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                          {record.endDate && (
-                            <>
-                              {' → '}
-                              {new Date(record.endDate).toLocaleDateString(locale, {
-                                month: 'short',
-                                day: 'numeric',
-                              })}
-                            </>
-                          )}
-                        </span>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <span className="w-11 shrink-0 rounded border border-border bg-muted/50 py-0.5 text-center font-mono text-xs font-medium tabular-nums text-foreground">
+                            {record.year}
+                          </span>
+                          <span className="font-medium text-foreground truncate">
+                            {record.quiltName}
+                          </span>
+                          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                            #{record.itemNumber}
+                          </span>
+                          <span
+                            className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                              record.season === 'WINTER'
+                                ? 'border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                                : record.season === 'SUMMER'
+                                  ? 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                  : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                            }`}
+                          >
+                            {t(`season.${record.season}`)}
+                          </span>
+                          <span className="text-xs text-muted-foreground truncate tabular-nums">
+                            {new Date(record.startDate).toLocaleDateString(locale, {
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                            {record.endDate && (
+                              <>
+                                {' → '}
+                                {new Date(record.endDate).toLocaleDateString(locale, {
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
+                              </>
+                            )}
+                          </span>
+                        </div>
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors"
+                          aria-hidden="true"
+                        />
                       </div>
                     </Link>
                   ))

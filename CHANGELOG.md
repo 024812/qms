@@ -7,7 +7,11 @@ and this project uses npm-compatible date-based semantic versions in `YYYY.M.D` 
 
 ## [Unreleased]
 
+## [2026.11.27] - 2026-11-27
+
 ### Review & Modernization (2026-11-27)
+
+- **Version Bump.** Bumped the date-based release version to `2026.11.27` across `package.json`, `package-lock.json`, root READMEs, and active documentation.
 
 - **Dependency & Security Refresh.** Upgraded `next` (`^16.4.6`), `eslint-config-next` (`^16.4.6`), `react` / `react-dom` (`^19.3.1`), `better-auth` (`^1.7.28`), `zod` (`^4.6.7`), `next-intl` (`^4.16.2`), `drizzle-orm` (`^0.45.4`), `@neondatabase/serverless` (`^1.2.1`), `@tanstack/react-query` (`^5.108.4`), `@radix-ui/*`, `lucide-react` (`^1.81.0`), `openai` (`^7.65.0`), `react-hook-form` (`^7.92.0`), `@hookform/resolvers` (`^7.0.9`), `framer-motion` (`^14.14.0`), `recharts` (`^3.11.1`), `react-day-picker` (`^10.0.2`), `read-excel-file` (`^9.3.20`), `vitest` / `@vitest/ui` (`^5.1.2`), `vite` (`^8.4.0`), `tailwindcss` / `@tailwindcss/postcss` (`^4.3.5`), and updated transitive overrides (`source-map-js`, `minimatch` under `@typescript-eslint/typescript-estree`) to resolve all npm audit vulnerabilities. Kept `eslint` at `^9.39.5` and `typescript` at `6.0.3` due to upstream `eslint-config-next` / `typescript-eslint` peer constraints.
 - **Next.js 16 & Schema Hardening.** Enabled `partialPrefetching: true` alongside `cacheComponents: true` and set `images.dangerouslyAllowSVG: false` in `next.config.ts`; replaced `z.ZodIssueCode.custom` with `'custom'` (`src/lib/validations/quilt.ts`, `src/app/actions/users.ts`) and replaced module-load-frozen date/year checks with lazy `.refine(...)` predicates (`src/lib/validations/quilt.ts`, `src/app/api/agent/tools/route.ts`).

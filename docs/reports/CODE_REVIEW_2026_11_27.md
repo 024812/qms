@@ -1,7 +1,7 @@
 # QMS Full-Stack Code Review Report (2026-11-27)
 
 - **Review Date**: `2026-11-27`
-- **Project**: QMS (家庭物品管理系统, `qms-app@2026.9.11`)
+- **Project**: QMS (家庭物品管理系统, `qms-app@2026.11.27`)
 - **Isolated Verification Environment**: `C:\temp\qms-review-20261127` (preserving the OneDrive exclusion rule)
 - **Standards Referenced**:
   - Official framework best practices via **Context7 MCP** (Next.js 16.4 `cacheComponents` / `partialPrefetching` / `proxy.ts`, React 19.3, Better Auth 1.7, Drizzle ORM 0.45, Zod v4, next-intl 4.16)

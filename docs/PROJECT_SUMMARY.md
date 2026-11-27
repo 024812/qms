@@ -1,6 +1,6 @@
 # QMS Project Summary
 
-当前版本：`2026.9.11`
+当前版本：`2026.11.27`
 
 ## 当前定位
 
@@ -60,6 +60,12 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 已成功写入的 `idempotencyKey` 会记录到 `agent_idempotency_keys`，重复请求可以安全重放。
 - Agent API keys 存为数据库哈希，继承创建者的角色和模块权限，不暴露通用数据库访问能力。
 - 每次 Agent 调用都绑定 API key 所属 `userId`；审计日志的 `userId` 和 metadata 中的 `actorUserId` 用于追踪责任主体。该绑定用于权限继承和审计，不改变家庭业务数据共享模型。
+
+## 2026.11.27 升级与加固重点
+
+- 完成全栈依赖升级与零漏洞治理（Next.js `16.4.6`、React `19.3.1`、Better Auth `1.7.28`、Drizzle ORM `0.45.4`、Zod `4.6.7`、next-intl `4.16.2`、`npm audit` 0 漏洞），启用 `partialPrefetching` 与延迟日期 schema 校验。
+- 强化 `/cards` 子页面服务端模块授权、全量设置导出、CSV 公式注入转义、限流器、`GET /api/nba/stats` 校验及 `cards`/`quilts`/`usage` DAL 行锁事务与提交后缓存失效。
+- 升级本地 `.agent/skills/ui-ux-pro-max` 至 `v2.15.0` 并联合 `Modern Web Guidance` 完成 UI、深色模式、无障碍（skip link、`aria-sort` 表格排序、表单输入属性、`prefers-reduced-motion`）、ES2023 `toSorted()` 与双语键改造（`34` 个测试文件 / `369` 项测试通过）。
 
 ## 2026.9.11 收口重点
 

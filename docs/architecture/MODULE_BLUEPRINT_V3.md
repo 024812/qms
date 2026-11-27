@@ -2,9 +2,9 @@
 
 > 状态：`active`
 >
-> 发布日期：`2026-09-11`
+> 发布日期：`2026-11-27`
 >
-> 适用基线：QMS `2026.9.11`，Next.js 16 App Router、React 19、Drizzle ORM、Better Auth、Zod 4。
+> 适用基线：QMS `2026.11.27`，Next.js 16.4 App Router、React 19.3、Drizzle ORM 0.45、Better Auth 1.7、Zod 4.6。
 >
 > 本文是新增子模块的唯一当前蓝图。`MODULE_BLUEPRINT_V2.md` 保留作迁移历史，不再作为新模块模板。
 
@@ -359,6 +359,8 @@ npm run build
 - Next.js、Better Auth、Drizzle、Zod 的 breaking changes 和官方迁移说明。
 - `npm ci`、lint、type-check、test、build 的完整结果。
 - lockfile 的审计结果和生产运行时兼容性。
+
+最新基线验证记录（2026-11-27，版本 `2026.11.27`，隔离副本 `C:\temp\qms-review-20261127`）：共 `833` 个依赖包且 `npm audit --json` 为 `0` 漏洞；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**34 个测试文件 / 369 个测试**、`build`（`✓ Compiled successfully` + `Finished TypeScript` + `117/117` 静态页）均通过，并完成 `ui-ux-pro-max`（`v2.15.0`）与 `Modern Web Guidance` 联合审查。
 
 本次基线验证记录（2026-09-19，隔离副本 `C:\temp\qms-review-20260918`）：`npm install` 成功（654 个包）且 `npm audit --omit=optional` 为 `0 vulnerabilities`；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**31 个测试文件 / 356 个测试**、`build`（`✓ Compiled successfully` + `117/117` 静态页）均通过。`src/__tests__` 已恢复纳入 `tsc --noEmit`。Server Actions 已经达成 100% 杜绝直接 import `@/db`，数据访问与迁移逻辑严格下沉 DAL。
 

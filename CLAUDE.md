@@ -5,9 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev              # Next.js dev server (Turbopack available via dev:turbo)
+npm run dev              # Next.js dev server (Turbopack default in Next.js 16)
 npm run build            # Production build (validates env vars first)
-npm run lint             # ESLint with --fix
+npm run lint             # ESLint check
+npm run lint:fix         # ESLint with --fix
 npm run lint:check       # ESLint without fixing (use for CI / release checks)
 npm run type-check       # tsc --noEmit
 npm test                 # vitest run (all tests, single pass)

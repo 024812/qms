@@ -16,7 +16,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { deleteCardAction } from '@/app/actions/cards';
-import { useToast } from '@/hooks/useToast';
+import { toast } from '@/lib/toast';
+import { useTranslations } from 'next-intl';
 import type { CardItem } from '@/modules/cards/schema';
 
 interface CardDetailActionsProps {
@@ -26,7 +27,7 @@ interface CardDetailActionsProps {
 export function CardDetailActions({ card }: CardDetailActionsProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const router = useRouter();
-  const { success, error } = useToast();
+  const t = useTranslations();
 
   const handleDelete = async () => {
     try {
@@ -36,11 +37,14 @@ export function CardDetailActions({ card }: CardDetailActionsProps) {
         throw new Error(result.error.message);
       }
 
-      success('Success', 'Card deleted successfully');
+      toast.success(t('common.success'), t('actions.deletedSuccessfully'));
       router.push('/cards');
     } catch (err) {
       console.error(err);
-      error('Error', 'Failed to delete card');
+      toast.error(
+        t('common.error'),
+        err instanceof Error ? err.message : t('actions.failedToDelete')
+      );
     }
   };
 
@@ -49,8 +53,8 @@ export function CardDetailActions({ card }: CardDetailActionsProps) {
       {/* Edit - Navigate to dedicated edit page */}
       <Button variant="outline" size="sm" asChild>
         <Link href={`/cards/${card.id}/edit`}>
-          <Pencil className="w-4 h-4 mr-2" />
-          Edit
+          <Pencil className="w-4 h-4 mr-2" aria-hidden="true" />
+          {t('common.edit')}
         </Link>
       </Button>
 
@@ -58,25 +62,24 @@ export function CardDetailActions({ card }: CardDetailActionsProps) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogTrigger asChild>
           <Button variant="destructive" size="sm">
-            <Trash2 className="w-4 h-4 mr-2" />
-            Delete
+            <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" />
+            {t('common.delete')}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('actions.confirmDelete')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the card &quot;{card.year}{' '}
-              {card.brand} {card.playerName}&quot;.
+              {`${card.year} ${card.brand} ${card.playerName}`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

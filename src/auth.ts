@@ -9,6 +9,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { users } from '@/db/schema';
+import { normalizeModuleIds } from '@/modules/module-ids';
 
 type UserRole = 'admin' | 'member';
 
@@ -31,7 +32,7 @@ function normalizeRole(value: unknown): UserRole {
 }
 
 function normalizeModules(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter(item => typeof item === 'string') : [];
+  return normalizeModuleIds(value);
 }
 
 async function findAppUserForSession(user: { id: string; email: string }) {

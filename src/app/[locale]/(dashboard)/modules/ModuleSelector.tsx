@@ -10,19 +10,39 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from '@/i18n/routing';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getAllModules } from '@/modules/registry';
 import { toggleModuleSubscription, getUserActiveModules } from '@/app/actions/modules';
-import { useToast } from '@/hooks/useToast';
-import { Loader2, Check, Plus } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
+import { toast } from '@/lib/toast';
+import {
+  Bed,
+  Check,
+  CreditCard,
+  Disc3,
+  Gem,
+  Info,
+  Loader2,
+  Map,
+  Package,
+  Plus,
+  Wine,
+  type LucideIcon,
+} from 'lucide-react';
+
+const MODULE_ICONS: Record<string, LucideIcon> = {
+  Bed,
+  CreditCard,
+  Disc3,
+  Gem,
+  Map,
+  Wine,
+};
 
 function getModuleIcon(iconName: string): LucideIcon {
-  const candidate = LucideIcons[iconName as keyof typeof LucideIcons];
-  return typeof candidate === 'function' ? (candidate as LucideIcon) : LucideIcons.Package;
+  return MODULE_ICONS[iconName] ?? Package;
 }
 
 const MODULE_COLOR_CLASSES: Record<string, { bg: string; text: string }> = {
@@ -48,7 +68,7 @@ const MODULE_COLOR_CLASSES: Record<string, { bg: string; text: string }> = {
 };
 
 export function ModuleSelector() {
-  const { success, error: showError } = useToast();
+  const router = useRouter();
   const t = useTranslations('modules');
   const tu = useTranslations('users');
   const [activeModules, setActiveModules] = useState<string[]>([]);
@@ -59,21 +79,24 @@ export function ModuleSelector() {
 
   // Load user's active modules
   useEffect(() => {
+    let active = true;
     async function loadActiveModules() {
       try {
         const modules = await getUserActiveModules();
-        setActiveModules(modules);
+        if (active) setActiveModules(modules);
       } catch (error) {
         console.error('Failed to load active modules:', error);
-        showError(t('loadErrorTitle'), t('loadErrorDescription'));
+        if (active) toast.error(t('loadErrorTitle'), t('loadErrorDescription'));
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
-    loadActiveModules();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void loadActiveModules();
+    return () => {
+      active = false;
+    };
+  }, [t]);
 
   const handleToggleModule = async (moduleId: string) => {
     setTogglingModule(moduleId);
@@ -84,24 +107,21 @@ export function ModuleSelector() {
       if (result.success) {
         // Update local state
         if (result.subscribed) {
-          setActiveModules([...activeModules, moduleId]);
+          setActiveModules(prev => (prev.includes(moduleId) ? prev : [...prev, moduleId]));
         } else {
-          setActiveModules(activeModules.filter(m => m !== moduleId));
+          setActiveModules(prev => prev.filter(m => m !== moduleId));
         }
 
-        success(
+        toast.success(
           result.subscribed ? t('subscribeSuccess') : t('unsubscribeSuccess'),
           result.message
         );
 
-        // Refresh the page to update session and sidebar
-        setTimeout(() => {
-          window.location.reload();
-        }, 500);
+        router.refresh();
       }
     } catch (err) {
       console.error('Failed to toggle module:', err);
-      showError(
+      toast.error(
         t('operationFailed'),
         err instanceof Error ? err.message : t('updateErrorDescription')
       );
@@ -186,8 +206,8 @@ export function ModuleSelector() {
       <Card className="bg-muted/50">
         <CardContent className="pt-6">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-              <LucideIcons.Info className="w-4 h-4 text-primary" />
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+              <Info className="w-4 h-4 text-primary" aria-hidden="true" />
             </div>
             <div className="flex-1">
               <h3 className="font-medium mb-1">{t('aboutTitle')}</h3>

@@ -8,6 +8,7 @@
  */
 
 import { z } from 'zod';
+import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 
 // ============================================================================
 // Enum Definitions
@@ -166,9 +167,9 @@ export const mapAttributesSchema = z.object({
   notes: z.string().max(2000, 'Notes too long').optional().nullable(),
 
   // Images
-  mainImage: z.string().optional().nullable(),
+  mainImage: imageReferenceSchema.optional().or(z.literal('')).nullable(),
 
-  attachmentImages: z.array(z.string()).optional().nullable(),
+  attachmentImages: attachmentImagesSchema.optional().nullable(),
 });
 
 /**
@@ -184,7 +185,7 @@ export type MapAttributes = z.infer<typeof mapAttributesSchema>;
  * Complete Map Schema representing a map record
  */
 export const MapSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   itemNumber: z.number().int().positive(),
   name: z.string(),
   mapType: MapTypeSchema,
@@ -358,19 +359,17 @@ export function mapItemToMap(item: MapItem): Map {
 /**
  * Schema for creating a new map
  */
-export const CreateMapInputSchema = mapAttributesSchema.strict();
+export const CreateMapInputSchema = z.strictObject(mapAttributesSchema.shape);
 
 export type CreateMapInput = z.infer<typeof CreateMapInputSchema>;
 
 /**
  * Schema for updating an existing map
  */
-export const UpdateMapInputSchema = mapAttributesSchema
-  .partial()
-  .extend({
-    id: z.string().uuid(),
-  })
-  .strict();
+export const UpdateMapInputSchema = z.strictObject({
+  ...mapAttributesSchema.partial().shape,
+  id: z.uuid(),
+});
 
 export type UpdateMapInput = z.infer<typeof UpdateMapInputSchema>;
 

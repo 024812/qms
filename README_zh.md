@@ -4,7 +4,7 @@
 
 QMS 是一个模块化的家庭物品管理系统，基于 Next.js 16、React 19、Better Auth、Neon Serverless PostgreSQL、Drizzle ORM 和 Vercel 构建。
 
-当前版本：`2026.11.27`
+当前版本：`2026.12.4`
 
 ## 当前标准
 
@@ -77,17 +77,17 @@ Settings、dashboard、users、admin、analytics、reports、authentication 等�
 
 下列版本为 **`package-lock.json` 实际解析版本**（括号内为 `package.json` 声明的 caret 范围）。按 `docs/architecture/MODULE_BLUEPRINT_V3.md` §15，依赖版本以 `package.json` + `package-lock.json` 为准，本列表仅作速览。
 
-- Next.js `16.4.6`（`^16.4.6`）
+- Next.js `16.5.0`（`^16.5.0`）
 - React / React DOM `19.3.1`（`^19.3.1`）
 - TypeScript `6.0.3`
-- next-intl `4.16.2`（`^4.16.2`）
-- Better Auth `1.7.28`（`^1.7.28`）
-- Neon Serverless PostgreSQL（`@neondatabase/serverless` `1.2.1`）
+- next-intl `4.16.3`（`^4.16.3`）
+- Better Auth `1.7.29`（`^1.7.29`）
+- Neon Serverless PostgreSQL（`@neondatabase/serverless` `1.2.2`）
 - Drizzle ORM `0.45.4`（`^0.45.4`）
 - Zod `4.6.7`（`^4.6.7`）
 - Tailwind CSS `4.3.5`（`^4.3.5`）
 - TanStack React Query `5.108.4`（`^5.108.4`）
-- lucide-react `1.81.0`（`^1.81.0`）
+- lucide-react `1.87.0`（`^1.87.0`）
 - Vercel 部署
 
 ## 仓库结构
@@ -206,7 +206,6 @@ npm run dev
 ```bash
 # 开发
 npm run dev
-npm run dev:turbo
 
 # 质量
 npm run lint

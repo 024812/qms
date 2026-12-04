@@ -7,18 +7,20 @@
  * Requirements: 1.4 (Update configuration to use proxy matcher patterns)
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/auth', () => ({ auth: vi.fn() }));
+vi.mock('@/i18n/routing', () => ({ routing: { locales: ['zh', 'en'], defaultLocale: 'zh' } }));
+vi.mock('next-intl/middleware', () => ({ default: vi.fn(() => vi.fn()) }));
+
+import { config as proxyConfig } from '@/proxy';
 
 /**
- * Helper function to test if a path matches the proxy matcher pattern
- *
- * The matcher pattern from proxy.ts:
- * '/((?!api/|_next/static|_next/image|_next/data|favicon\\.ico|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|html)$).*)'
+ * Helper function to test if a path matches the live matcher pattern exported by src/proxy.ts
  */
 function shouldProxyRun(pathname: string): boolean {
-  // Negative lookahead pattern - excludes these paths
-  const excludePattern =
-    /^\/(?!api\/|_next\/static|_next\/image|_next\/data|favicon\.ico|manifest\.json|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|html)$).*/;
+  const matcher = proxyConfig.matcher[0];
+  const excludePattern = new RegExp(`^${matcher}$`);
   return excludePattern.test(pathname);
 }
 
@@ -160,6 +162,14 @@ describe('Proxy Matcher Patterns', () => {
 
     it('should not run for HTML files', () => {
       expect(shouldProxyRun('/clear-cache.html')).toBe(false);
+    });
+
+    it('should not run for service worker sw.js', () => {
+      expect(shouldProxyRun('/sw.js')).toBe(false);
+    });
+
+    it('should not run for AGENT_API.md', () => {
+      expect(shouldProxyRun('/AGENT_API.md')).toBe(false);
     });
   });
 

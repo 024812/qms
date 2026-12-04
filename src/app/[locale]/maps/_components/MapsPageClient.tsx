@@ -266,90 +266,91 @@ export function MapsPageClient({
       ) : (
         <>
           {/* Selection Controls */}
-          <div className="mb-4 flex gap-2">
-            <button onClick={selectAll} className="text-sm text-blue-600 hover:underline">
+          <div className="mb-4 flex gap-3">
+            <button
+              type="button"
+              onClick={selectAll}
+              className="text-sm text-primary hover:underline"
+            >
               {t('actions.selectAll')}
             </button>
             {selectedMapIds.size > 0 && (
-              <button onClick={clearSelection} className="text-sm text-gray-600 hover:underline">
+              <button
+                type="button"
+                onClick={clearSelection}
+                className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+              >
                 {t('actions.clearSelection')}
               </button>
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {initialData.maps.map(map => (
               <div
                 key={map.id}
-                className={`relative cursor-pointer rounded-lg border p-4 transition-shadow hover:shadow-md ${
+                className={`relative rounded-lg border bg-card transition-colors hover:border-foreground/25 ${
                   selectedMapIds.has(map.id)
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20'
-                    : 'border-gray-200'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border'
                 }`}
-                onClick={() => router.push(`/maps/${map.id}`)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    router.push(`/maps/${map.id}`);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
               >
-                <button
-                  type="button"
-                  className="absolute right-3 top-3 z-10 p-1 bg-transparent border-0"
-                  onClick={event => {
-                    event.stopPropagation();
-                    toggleMapSelection(map.id);
-                  }}
-                  aria-label={map.name}
-                >
+                <div className="absolute right-3 top-3 z-20">
                   <input
                     type="checkbox"
                     checked={selectedMapIds.has(map.id)}
-                    onChange={() => {}}
-                    className="h-4 w-4 cursor-pointer rounded border-gray-300 pointer-events-none"
-                    tabIndex={-1}
+                    onChange={() => toggleMapSelection(map.id)}
+                    aria-label={map.name}
+                    className="h-4 w-4 cursor-pointer rounded border-border accent-primary"
                   />
-                </button>
-
-                {/* Image */}
-                {map.mainImage && (
-                  <div className="mb-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={map.mainImage}
-                      alt={map.name}
-                      className="h-48 w-full rounded object-cover"
-                    />
-                  </div>
-                )}
-
-                {/* Item Number */}
-                <div className="mb-1 text-sm text-muted-foreground">#{map.itemNumber}</div>
-
-                {/* Name */}
-                <h3 className="mb-2 line-clamp-2 text-lg font-semibold">{map.name}</h3>
-
-                {/* Details */}
-                <div className="space-y-1 text-sm text-muted-foreground">
-                  {map.region && (
-                    <div>
-                      {t('fields.region.label')}: {map.region}
-                    </div>
-                  )}
-                  {map.publishedYear && (
-                    <div>
-                      {t('fields.publishedYear.label')}: {map.publishedYear}
-                    </div>
-                  )}
-                  {map.publisher && (
-                    <div className="line-clamp-1">
-                      {t('fields.publisher.label')}: {map.publisher}
-                    </div>
-                  )}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => router.push(`/maps/${map.id}`)}
+                  className="block w-full p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                >
+                  {/* Image */}
+                  {map.mainImage && (
+                    <div className="mb-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={map.mainImage}
+                        alt={map.name}
+                        className="h-48 w-full rounded object-cover"
+                      />
+                    </div>
+                  )}
+
+                  {/* Item Number */}
+                  <div className="mb-1 text-xs font-mono tabular-nums text-muted-foreground">
+                    #{map.itemNumber}
+                  </div>
+
+                  {/* Name */}
+                  <h2 className="mb-2 line-clamp-2 text-base font-semibold text-foreground pr-6">
+                    {map.name}
+                  </h2>
+
+                  {/* Details */}
+                  <div className="space-y-1 text-sm text-muted-foreground">
+                    {map.region && (
+                      <div>
+                        {t('fields.region.label')}: {map.region}
+                      </div>
+                    )}
+                    {map.publishedYear && (
+                      <div className="tabular-nums">
+                        {t('fields.publishedYear.label')}: {map.publishedYear}
+                      </div>
+                    )}
+                    {map.publisher && (
+                      <div className="line-clamp-1">
+                        {t('fields.publisher.label')}: {map.publisher}
+                      </div>
+                    )}
+                  </div>
+                </button>
 
                 {/* Location */}
                 {map.location && (

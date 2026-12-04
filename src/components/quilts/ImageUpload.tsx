@@ -200,7 +200,7 @@ export function ImageUpload({
                     backgroundColor: 'transparent',
                   }}
                 >
-                  <span className="text-white opacity-0 group-hover:opacity-100 text-xs bg-black bg-opacity-50 px-2 py-1 rounded">
+                  <span className="text-white opacity-0 group-hover:opacity-100 text-xs bg-black/50 px-2 py-1 rounded">
                     {t('quilts.dialogs.imageUpload.dragHint')}
                   </span>
                 </div>

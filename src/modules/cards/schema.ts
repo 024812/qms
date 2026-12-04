@@ -162,7 +162,7 @@ export type CardAttributes = z.infer<typeof cardAttributesSchema>;
  * Complete Card Schema representing a card record
  */
 export const CardSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   itemNumber: z.number().int().positive(),
   playerName: z.string(),
   sport: SportTypeSchema,
@@ -341,8 +341,8 @@ export function cardItemToCard(item: CardItem): Card {
  * Value history record for tracking card value over time
  */
 export const ValueHistorySchema = z.object({
-  id: z.string().uuid(),
-  cardId: z.string().uuid(),
+  id: z.uuid(),
+  cardId: z.uuid(),
   value: z.number().min(0),
   source: z.string().max(100).optional(),
   recordedAt: z.date(),

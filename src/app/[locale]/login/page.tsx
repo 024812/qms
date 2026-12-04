@@ -11,6 +11,8 @@ import { redirect } from '@/i18n/routing';
 import { auth } from '@/auth';
 import { getTranslations } from 'next-intl/server';
 import { LoginForm } from './LoginForm';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { connection } from 'next/server';
 
 export default async function LoginPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -29,7 +31,11 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
   const t = await getTranslations({ locale, namespace: 'auth' });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
+    <div className="relative min-h-dvh flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
+      <div className="absolute right-4 top-4 flex items-center gap-1">
+        <LanguageSwitcher />
+        <ThemeToggle />
+      </div>
       <div className="max-w-md w-full space-y-6">
         <div className="text-center">
           <div className="mx-auto w-11 h-11 bg-foreground text-background rounded-lg flex items-center justify-center mb-4 shadow-xs">

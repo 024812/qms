@@ -7,21 +7,16 @@ import { QueryProvider } from '@/components/providers/QueryProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { ConditionalLayout } from '@/components/layout/ConditionalLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { Toaster as SonnerToaster } from 'sonner';
+import { ThemedToaster } from '@/components/providers/ThemedToaster';
 import { GlobalErrorHandler } from '@/components/GlobalErrorHandler';
 import { ServiceWorkerRegistration } from '@/components/mobile/ServiceWorkerRegistration';
-import { NextIntlClientProvider } from 'next-intl';
+import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const firaCode = Fira_Code({ subsets: ['latin'], variable: '--font-fira-code' });
-type AppLocale = (typeof routing.locales)[number];
-
-function isValidLocale(locale: string): locale is AppLocale {
-  return routing.locales.includes(locale as AppLocale);
-}
 
 export const metadata: Metadata = {
   title: 'QMS - 家庭物品管理系统',
@@ -58,13 +53,13 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
 
-  // Enable static rendering
-  setRequestLocale(locale);
-
-  // Ensure that the incoming `locale` is valid
-  if (!isValidLocale(locale)) {
+  // Validate locale before enabling static rendering
+  if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
+
+  // Enable static rendering
+  setRequestLocale(locale);
 
   // Providing all messages to the client
   // side is the easiest way to get started
@@ -86,7 +81,7 @@ export default async function LocaleLayout({
                   <Suspense fallback={null}>
                     <ConditionalLayout>{children}</ConditionalLayout>
                   </Suspense>
-                  <SonnerToaster position="top-right" richColors closeButton />
+                  <ThemedToaster />
                 </QueryProvider>
               </NextIntlClientProvider>
             </SessionProvider>

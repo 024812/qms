@@ -7,6 +7,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import { toast } from 'sonner';
 
 import '@/lib/validations/init';
@@ -19,6 +20,14 @@ function isApiError(error: unknown): error is ApiError {
   return error instanceof Error;
 }
 
+function getToastLabels() {
+  const isEnglish =
+    typeof document !== 'undefined' && document.documentElement.lang.toLowerCase().startsWith('en');
+  return isEnglish
+    ? { queryError: 'Request failed', mutationError: 'Operation failed' }
+    : { queryError: '请求失败', mutationError: '操作失败' };
+}
+
 function createQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({
@@ -27,7 +36,7 @@ function createQueryClient() {
           return;
         }
 
-        toast.error('请求失败', { description: error.message });
+        toast.error(getToastLabels().queryError, { description: error.message });
       },
     }),
     mutationCache: new MutationCache({
@@ -36,7 +45,7 @@ function createQueryClient() {
           return;
         }
 
-        toast.error('操作失败', { description: error.message });
+        toast.error(getToastLabels().mutationError, { description: error.message });
       },
     }),
     defaultOptions: {
@@ -54,13 +63,8 @@ function createQueryClient() {
         refetchOnReconnect: true,
       },
       mutations: {
-        retry: (failureCount, error) => {
-          if (isApiError(error) && (error.status === 401 || error.status === 403)) {
-            return false;
-          }
-
-          return failureCount < 1;
-        },
+        // Never auto-retry non-idempotent mutations (prevents duplicate creates/updates).
+        retry: false,
       },
     },
   });
@@ -81,5 +85,6 @@ function getQueryClient() {
 }
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
+  useLocale();
   return <QueryClientProvider client={getQueryClient()}>{children}</QueryClientProvider>;
 }

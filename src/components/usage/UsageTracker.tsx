@@ -40,7 +40,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useToastContext } from '@/hooks/useToast';
+import { toast } from '@/lib/toast';
 
 const startUsageSchema = z.object({
   usageType: z.enum(['REGULAR', 'GUEST', 'SPECIAL_OCCASION', 'SEASONAL_ROTATION']),
@@ -77,7 +77,6 @@ export function UsageTracker({ quilt, onUsageChange }: UsageTrackerProps) {
   const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const toast = useToastContext();
 
   const dateLocale = locale === 'zh' ? 'zh-CN' : 'en-US';
 

@@ -312,73 +312,6 @@ export function QuiltsPageClient({
     );
   }
 
-  if (quilts.length === 0) {
-    return (
-      <div className="space-y-6">
-        <QuiltToolbar
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          onSearchClear={() => setSearchTerm('')}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          isSelectMode={isSelectMode}
-          onSelectModeToggle={() => setIsSelectMode(!isSelectMode)}
-          selectedCount={selectedIds.size}
-          onBatchDelete={handleBatchDelete}
-          onAddQuilt={handleAddQuilt}
-          filters={filters}
-          onFiltersChange={setFilters}
-          availableColors={availableColors}
-          availableMaterials={availableMaterials}
-        />
-        <EmptyState
-          icon={PackageOpen}
-          title={t('pages.noQuilts')}
-          description={t('pages.noQuiltsDescription')}
-          action={{
-            label: t('quilts.actions.add'),
-            onClick: handleAddQuilt,
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (filteredQuilts.length === 0) {
-    return (
-      <div className="space-y-6">
-        <QuiltToolbar
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          onSearchClear={() => setSearchTerm('')}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          isSelectMode={isSelectMode}
-          onSelectModeToggle={() => setIsSelectMode(!isSelectMode)}
-          selectedCount={selectedIds.size}
-          onBatchDelete={handleBatchDelete}
-          onAddQuilt={handleAddQuilt}
-          filters={filters}
-          onFiltersChange={setFilters}
-          availableColors={availableColors}
-          availableMaterials={availableMaterials}
-        />
-        <EmptyState
-          icon={SearchX}
-          title={t('pages.noResults')}
-          description={t('pages.noResultsDescription')}
-          action={{
-            label: t('common.clearFilters'),
-            onClick: () => {
-              setSearchTerm('');
-              setFilters({ seasons: [], statuses: [], colors: [], materials: [] });
-            },
-          }}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <QuiltToolbar
@@ -398,7 +331,30 @@ export function QuiltsPageClient({
         availableMaterials={availableMaterials}
       />
 
-      {viewMode === 'list' ? (
+      {quilts.length === 0 ? (
+        <EmptyState
+          icon={PackageOpen}
+          title={t('pages.noQuilts')}
+          description={t('pages.noQuiltsDescription')}
+          action={{
+            label: t('quilts.actions.add'),
+            onClick: handleAddQuilt,
+          }}
+        />
+      ) : filteredQuilts.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title={t('pages.noResults')}
+          description={t('pages.noResultsDescription')}
+          action={{
+            label: t('common.clearFilters'),
+            onClick: () => {
+              setSearchTerm('');
+              setFilters({ seasons: [], statuses: [], colors: [], materials: [] });
+            },
+          }}
+        />
+      ) : viewMode === 'list' ? (
         <QuiltListView
           quilts={filteredQuilts}
           searchTerm={searchTerm}

@@ -86,7 +86,6 @@ docs/
 
 ```bash
 npm run dev
-npm run dev:turbo
 npm run build
 npm run db:generate
 npm run db:migrate

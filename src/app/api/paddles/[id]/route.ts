@@ -11,15 +11,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  let body: unknown;
   try {
-    const { id } = await params;
-    const body = await request.json();
-    const result = await updatePaddleAction({ id, ...body });
-    return actionResultToApiResponse(result);
-  } catch (error) {
-    console.error('[API] PATCH /api/paddles/[id] error:', error);
-    return createBadRequestResponse('Invalid JSON body');
+    body = await request.json();
+  } catch {
+    return createBadRequestResponse('Request body must be valid JSON');
   }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return createBadRequestResponse('Request body must be a JSON object');
+  }
+
+  const result = await updatePaddleAction({ ...(body as Record<string, unknown>), id });
+  return actionResultToApiResponse(result);
 }
 
 export async function DELETE(

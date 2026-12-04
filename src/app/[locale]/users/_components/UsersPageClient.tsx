@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2, Pencil, Plus, Shield, Trash2, User, Users } from 'lucide-react';
 
-import { useToast } from '@/hooks/useToast';
+import { toast } from '@/lib/toast';
 import { useCreateUser, useDeleteUser, useUpdateUser, useUsers } from '@/hooks/useUsers';
 import { getAllModules } from '@/modules/registry';
 import type { UserModule, UserSummary } from '@/lib/data/users';
@@ -73,7 +73,6 @@ export function UsersPageClient({ currentUserId, initialUsers }: UsersPageClient
   const t = useTranslations();
   const locale = useLocale();
   const dateLocale = locale === 'zh' ? 'zh-CN' : 'en-US';
-  const { success, error } = useToast();
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -143,11 +142,11 @@ export function UsersPageClient({ currentUserId, initialUsers }: UsersPageClient
   const submitCreate = async () => {
     try {
       await createUser.mutateAsync(formData);
-      success(t('common.success'), t('actions.createdSuccessfully'));
+      toast.success(t('common.success'), t('actions.createdSuccessfully'));
       setCreateDialogOpen(false);
       resetForm();
     } catch (caughtError) {
-      error(
+      toast.error(
         t('common.error'),
         caughtError instanceof Error ? caughtError.message : t('actions.failedToCreate')
       );
@@ -164,11 +163,11 @@ export function UsersPageClient({ currentUserId, initialUsers }: UsersPageClient
         id: selectedUser.id,
         ...formData,
       });
-      success(t('common.success'), t('actions.updatedSuccessfully'));
+      toast.success(t('common.success'), t('actions.updatedSuccessfully'));
       setEditDialogOpen(false);
       resetForm();
     } catch (caughtError) {
-      error(
+      toast.error(
         t('common.error'),
         caughtError instanceof Error ? caughtError.message : t('actions.failedToUpdate')
       );
@@ -182,11 +181,11 @@ export function UsersPageClient({ currentUserId, initialUsers }: UsersPageClient
 
     try {
       await deleteUser.mutateAsync({ id: selectedUser.id });
-      success(t('common.success'), t('actions.deletedSuccessfully'));
+      toast.success(t('common.success'), t('actions.deletedSuccessfully'));
       setDeleteDialogOpen(false);
       resetForm();
     } catch (caughtError) {
-      error(
+      toast.error(
         t('common.error'),
         caughtError instanceof Error ? caughtError.message : t('actions.failedToDelete')
       );
@@ -194,18 +193,17 @@ export function UsersPageClient({ currentUserId, initialUsers }: UsersPageClient
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="mb-2 text-3xl font-bold">{t('users.title')}</h1>
-            <p className="text-muted-foreground">{t('users.subtitle')}</p>
-          </div>
-          <Button onClick={handleCreate}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('users.add')}
-          </Button>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('users.title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('users.subtitle')}</p>
         </div>
+        <Button onClick={handleCreate}>
+          <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t('users.add')}
+        </Button>
+      </div>
 
         <Card>
           <CardHeader>
@@ -280,17 +278,23 @@ export function UsersPageClient({ currentUserId, initialUsers }: UsersPageClient
                         {new Date(user.createdAt).toLocaleDateString(dateLocale)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="sm" onClick={() => handleEdit(user)}>
-                            <Pencil className="h-4 w-4" />
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEdit(user)}
+                            aria-label={`${t('common.edit')} ${user.name}`}
+                          >
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDelete(user)}
                             disabled={user.id === currentUserId}
+                            aria-label={`${t('common.delete')} ${user.name}`}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </Button>
                         </div>
                       </TableCell>
@@ -524,7 +528,6 @@ export function UsersPageClient({ currentUserId, initialUsers }: UsersPageClient
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </div>
     </div>
   );
 }

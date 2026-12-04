@@ -81,7 +81,8 @@ export function WeatherForecastWidget({ className }: WeatherForecastProps) {
       return <Cloud className={`${size} text-muted-foreground`} />;
     if (iconCode.includes('09') || iconCode.includes('10'))
       return <CloudRain className={`${size} text-blue-500`} />;
-    if (iconCode.includes('13')) return <Snowflake className={`${size} text-blue-200`} />;
+    if (iconCode.includes('13'))
+      return <Snowflake className={`${size} text-sky-500 dark:text-sky-300`} aria-hidden="true" />;
     return <Cloud className={`${size} text-muted-foreground`} />;
   };
 
@@ -100,7 +101,7 @@ export function WeatherForecastWidget({ className }: WeatherForecastProps) {
             <Skeleton className="h-6 w-32" />
             <Skeleton className="h-8 w-8 rounded" />
           </div>
-          <div className="grid grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
             {loadingKeys.map(key => (
               <Skeleton key={key} className="h-32 w-full" />
             ))}
@@ -115,7 +116,7 @@ export function WeatherForecastWidget({ className }: WeatherForecastProps) {
       <Card className={className}>
         <CardContent className="pt-6">
           <div className="text-center py-4">
-            <p className="text-red-600 mb-4">{error}</p>
+            <p className="text-destructive mb-4 text-sm">{error}</p>
             <Button onClick={fetchForecast} variant="outline" size="sm">
               <RefreshCw className="w-4 h-4 mr-2" />
               {t('common.retry')}

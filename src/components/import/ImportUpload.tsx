@@ -3,7 +3,7 @@
 import React, { useCallback, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/useToast';
+import { toast } from '@/lib/toast';
 import { useTranslations } from 'next-intl';
 import { Upload, FileSpreadsheet, AlertCircle, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,6 @@ interface ImportUploadProps {
 export function ImportUpload({ onFileUpload }: ImportUploadProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const { success, error } = useToast();
   const t = useTranslations('reports.import');
 
   const handleFileRead = useCallback(
@@ -31,22 +30,22 @@ export function ImportUpload({ onFileUpload }: ImportUploadProps) {
           );
 
           onFileUpload(file.name, base64);
-          success(t('toast.successTitle'), t('toast.successDesc', { name: file.name }));
+          toast.success(t('toast.successTitle'), t('toast.successDesc', { name: file.name }));
         } catch {
-          error(t('toast.failedTitle'), t('toast.failedProcess'));
+          toast.error(t('toast.failedTitle'), t('toast.failedProcess'));
         } finally {
           setIsUploading(false);
         }
       };
 
       reader.onerror = () => {
-        error(t('toast.failedTitle'), t('toast.failedRead'));
+        toast.error(t('toast.failedTitle'), t('toast.failedRead'));
         setIsUploading(false);
       };
 
       reader.readAsArrayBuffer(file);
     },
-    [onFileUpload, success, error, t]
+    [onFileUpload, t]
   );
 
   const handleFileSelect = useCallback(
@@ -57,19 +56,19 @@ export function ImportUpload({ onFileUpload }: ImportUploadProps) {
 
       // Validate file type
       if (!file.name.toLowerCase().endsWith('.xlsx')) {
-        error(t('toast.invalidTypeTitle'), t('toast.invalidTypeDesc'));
+        toast.error(t('toast.invalidTypeTitle'), t('toast.invalidTypeDesc'));
         return;
       }
 
       // Keep the encoded request below platform body limits.
       if (file.size > 2 * 1024 * 1024) {
-        error(t('toast.tooLargeTitle'), t('toast.tooLargeDesc'));
+        toast.error(t('toast.tooLargeTitle'), t('toast.tooLargeDesc'));
         return;
       }
 
       handleFileRead(file);
     },
-    [handleFileRead, error, t]
+    [handleFileRead, t]
   );
 
   const handleDrop = useCallback(

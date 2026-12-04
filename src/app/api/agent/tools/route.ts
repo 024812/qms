@@ -749,12 +749,17 @@ export async function POST(request: NextRequest) {
 
   const idempotencyReservation = await reserveIdempotencyKey(authResult.agent.id, toolRequest);
   if (idempotencyReservation.kind === 'response') {
+    const isReplaySuccess = idempotencyReservation.response.status < 400;
     await recordAgentAudit({
       agent: authResult.agent,
       toolName: toolRequest.tool,
-      action: 'replay',
-      success: true,
-      metadata: { idempotencyKey: toolRequest.idempotencyKey, input: parseAuditInput(toolRequest) },
+      action: isReplaySuccess ? 'replay' : 'conflict',
+      success: isReplaySuccess,
+      metadata: {
+        idempotencyKey: toolRequest.idempotencyKey,
+        status: idempotencyReservation.response.status,
+        input: parseAuditInput(toolRequest),
+      },
     });
 
     return idempotencyReservation.response;
@@ -970,6 +975,13 @@ async function callTool(request: z.infer<typeof toolSchema>, agent: AgentIdentit
       return { spirit: await updateSpirit(id, changes) };
     }
     case 'settings.read': {
+      const hasAdminSettingsScope =
+        agent.scopes.includes('*') || agent.scopes.includes('admin:settings');
+
+      if (!hasAdminSettingsScope) {
+        return { settings: await getAppSettings() };
+      }
+
       const [settings, databaseStats, systemInfo] = await Promise.all([
         getAppSettings(),
         getDatabaseStats(),

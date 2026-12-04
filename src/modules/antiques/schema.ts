@@ -9,6 +9,7 @@
  */
 
 import { z } from 'zod';
+import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 
 // ============================================================================
 // Enum Definitions
@@ -184,9 +185,9 @@ export const antiqueAttributesSchema = z.object({
   notes: z.string().max(2000, 'Notes too long').optional().nullable(),
 
   // Images
-  mainImage: z.string().url('Invalid image URL').optional().or(z.literal('')).nullable(),
+  mainImage: imageReferenceSchema.optional().or(z.literal('')).nullable(),
 
-  attachmentImages: z.array(z.string().url('Invalid image URL')).optional().default([]),
+  attachmentImages: attachmentImagesSchema.optional().default([]),
 });
 
 /**
@@ -197,19 +198,17 @@ export type AntiqueAttributes = z.infer<typeof antiqueAttributesSchema>;
 /**
  * Create antique input schema
  */
-export const createAntiqueSchema = antiqueAttributesSchema.strict();
+export const createAntiqueSchema = z.strictObject(antiqueAttributesSchema.shape);
 
 export type CreateAntiqueInput = z.infer<typeof createAntiqueSchema>;
 
 /**
  * Update antique input schema (all fields optional except constraints)
  */
-export const updateAntiqueSchema = antiqueAttributesSchema
-  .partial()
-  .extend({
-    id: z.string().uuid('Invalid antique ID'),
-  })
-  .strict();
+export const updateAntiqueSchema = z.strictObject({
+  ...antiqueAttributesSchema.partial().shape,
+  id: z.uuid('Invalid antique ID'),
+});
 
 export type UpdateAntiqueInput = z.infer<typeof updateAntiqueSchema>;
 

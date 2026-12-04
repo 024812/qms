@@ -93,11 +93,11 @@
 
       <h3>Quick Actions:</h3>
 
-      <button onclick="clearAllCaches()">🗑️ Clear All Caches</button>
+      <button type="button" id="btn-clear-caches">Clear All Caches</button>
 
-      <button onclick="unregisterServiceWorker()">⚙️ Unregister Service Worker</button>
+      <button type="button" id="btn-unregister-sw">Unregister Service Worker</button>
 
-      <button onclick="clearAndReload()" class="danger">🔄 Clear Everything &amp; Reload</button>
+      <button type="button" id="btn-clear-reload" class="danger">Clear Everything &amp; Reload</button>
 
       <div id="status" class="status"></div>
 
@@ -185,9 +185,15 @@
             window.location.href = '/';
           }, 2000);
         } catch (error) {
-          showStatus(`❌ Error: ${error.message}`, 'error');
+          showStatus(`Error: ${error.message}`, 'error');
         }
       }
+
+      document.getElementById('btn-clear-caches')?.addEventListener('click', clearAllCaches);
+      document
+        .getElementById('btn-unregister-sw')
+        ?.addEventListener('click', unregisterServiceWorker);
+      document.getElementById('btn-clear-reload')?.addEventListener('click', clearAndReload);
     </script>
   </body>
 </html>

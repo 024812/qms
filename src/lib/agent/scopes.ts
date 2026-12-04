@@ -43,8 +43,9 @@ export const MODULE_IMPLIED_SCOPES: Partial<Record<RegisteredModuleId, SystemAge
  * modules they subscribe to.
  *
  * `read:settings` covers app-level preferences (app name, double-click action)
- * plus aggregate counters and runtime metadata — values already visible to any
- * signed-in user in the UI — so `settings.read` is deliberately not admin-only.
+ * visible to any signed-in user. Admin-restricted operational metrics
+ * (`databaseStats`, `systemInfo`) are only included in `settings.read` when
+ * the caller also holds `admin:settings` or `*`.
  */
 export const BASE_AGENT_SCOPES: SystemAgentScope[] = ['read:settings'];
 

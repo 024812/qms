@@ -4,13 +4,12 @@ import { betterAuthInstance } from '@/auth';
 import { migrateLegacyUserToBetterAuth } from '@/lib/data/users';
 import type { LoginActionState, RegisterResult } from './auth.types';
 import { headers } from 'next/headers';
-import { redirect } from 'next/navigation';
-import { isRedirectError } from 'next/dist/client/components/redirect-error';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
 import { normalizeInternalRedirect } from '@/lib/redirect-validation';
 
 const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.email('Invalid email address'),
   // Existing credentials may predate the current password creation policy.
   password: z.string().min(1, 'Password is required'),
 });
@@ -62,9 +61,7 @@ export async function loginUser(
 
     redirect(callbackUrl);
   } catch (error) {
-    if (isRedirectError(error)) {
-      throw error;
-    }
+    unstable_rethrow(error);
 
     const migrated = await migrateLegacyUserToBetterAuth(normalizedEmail, password).catch(error => {
       if (process.env.NODE_ENV === 'development') {
@@ -85,9 +82,7 @@ export async function loginUser(
 
         redirect(callbackUrl);
       } catch (retryError) {
-        if (isRedirectError(retryError)) {
-          throw retryError;
-        }
+        unstable_rethrow(retryError);
       }
     }
 

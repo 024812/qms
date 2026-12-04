@@ -59,7 +59,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
   return applyQuiltCompatibilityHeaders(
     actionResultToApiResponse(
-      await updateQuiltAction({ id, ...(body as Record<string, unknown>) }),
+      await updateQuiltAction({ ...(body as Record<string, unknown>), id }),
       {
         mapData: quilt => ({ quilt }),
       }

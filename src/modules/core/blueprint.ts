@@ -1,9 +1,4 @@
-export interface ModuleCacheTags {
-  root: string;
-  list: string;
-  item: (id: string) => string;
-  slice: (dimension: string, value: string) => string;
-}
+export { createModuleCacheTags, type ModuleCacheTags } from './cache-tags';
 
 export interface ModuleQueryKeys {
   root: readonly ['module', string];
@@ -72,15 +67,6 @@ export interface ModuleBlueprint {
   keep: string[];
   legacy: ModuleLegacyTarget[];
   migrationSteps: string[];
-}
-
-export function createModuleCacheTags(moduleId: string): ModuleCacheTags {
-  return {
-    root: `module:${moduleId}`,
-    list: `module:${moduleId}:list`,
-    item: (id: string) => `module:${moduleId}:item:${id}`,
-    slice: (dimension: string, value: string) => `module:${moduleId}:${dimension}:${value}`,
-  };
 }
 
 export function createModuleQueryKeys(moduleId: string): ModuleQueryKeys {

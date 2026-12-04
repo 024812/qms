@@ -132,13 +132,17 @@ export function UsageStatistics({ usagePeriods, quiltName }: UsageStatisticsProp
         {} as Record<string, number>
       );
 
-    // Usage frequency (periods per month)
-    const firstUsage =
-      usagePeriods.length > 0
-        ? new Date(Math.min(...usagePeriods.map(p => new Date(p.startDate).getTime())))
-        : new Date();
-    const monthsSinceFirst = (Date.now() - firstUsage.getTime()) / (1000 * 60 * 60 * 24 * 30);
-    const usageFrequency = monthsSinceFirst > 0 ? usagePeriods.length / monthsSinceFirst : 0;
+    // Usage frequency (periods per month) anchored on the latest recorded period timestamp (pure)
+    const periodTimes = usagePeriods.flatMap(p => {
+      const start = new Date(p.startDate).getTime();
+      const end = p.endDate ? new Date(p.endDate).getTime() : start;
+      return [start, end];
+    });
+    const earliestTime = periodTimes.length > 0 ? Math.min(...periodTimes) : 0;
+    const latestTime = periodTimes.length > 0 ? Math.max(...periodTimes) : 0;
+    const firstUsage = new Date(earliestTime);
+    const monthsSpan = Math.max(1, (latestTime - earliestTime) / (1000 * 60 * 60 * 24 * 30));
+    const usageFrequency = usagePeriods.length > 0 ? usagePeriods.length / monthsSpan : 0;
 
     return {
       totalPeriods: usagePeriods.length,
@@ -405,25 +409,33 @@ export function UsageStatistics({ usagePeriods, quiltName }: UsageStatisticsProp
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="text-center p-3 border rounded-lg">
-              <div className="text-2xl font-bold text-gray-900">{stats.minDuration}</div>
-              <div className="text-xs text-gray-600">{t('shortestUse')}</div>
-              <div className="text-xs text-gray-500">{t('days')}</div>
+            <div className="text-center p-3 border border-border bg-card rounded-lg">
+              <div className="text-2xl font-semibold tabular-nums text-foreground">
+                {stats.minDuration}
+              </div>
+              <div className="text-xs text-muted-foreground">{t('shortestUse')}</div>
+              <div className="text-xs text-muted-foreground/80">{t('days')}</div>
             </div>
-            <div className="text-center p-3 border rounded-lg">
-              <div className="text-2xl font-bold text-gray-900">{stats.maxDuration}</div>
-              <div className="text-xs text-gray-600">{t('longestUse')}</div>
-              <div className="text-xs text-gray-500">{t('days')}</div>
+            <div className="text-center p-3 border border-border bg-card rounded-lg">
+              <div className="text-2xl font-semibold tabular-nums text-foreground">
+                {stats.maxDuration}
+              </div>
+              <div className="text-xs text-muted-foreground">{t('longestUse')}</div>
+              <div className="text-xs text-muted-foreground/80">{t('days')}</div>
             </div>
-            <div className="text-center p-3 border rounded-lg">
-              <div className="text-2xl font-bold text-gray-900">{stats.avgDuration}</div>
-              <div className="text-xs text-gray-600">{t('avgUse')}</div>
-              <div className="text-xs text-gray-500">{t('days')}</div>
+            <div className="text-center p-3 border border-border bg-card rounded-lg">
+              <div className="text-2xl font-semibold tabular-nums text-foreground">
+                {stats.avgDuration}
+              </div>
+              <div className="text-xs text-muted-foreground">{t('avgUse')}</div>
+              <div className="text-xs text-muted-foreground/80">{t('days')}</div>
             </div>
-            <div className="text-center p-3 border rounded-lg">
-              <div className="text-2xl font-bold text-gray-900">{stats.completedPeriods}</div>
-              <div className="text-xs text-gray-600">{t('completedPeriods')}</div>
-              <div className="text-xs text-gray-500">{t('periods')}</div>
+            <div className="text-center p-3 border border-border bg-card rounded-lg">
+              <div className="text-2xl font-semibold tabular-nums text-foreground">
+                {stats.completedPeriods}
+              </div>
+              <div className="text-xs text-muted-foreground">{t('completedPeriods')}</div>
+              <div className="text-xs text-muted-foreground/80">{t('periods')}</div>
             </div>
           </div>
         </CardContent>

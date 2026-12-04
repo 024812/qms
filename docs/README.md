@@ -2,7 +2,7 @@
 
 This directory contains both active documentation and historical implementation records. Each document is marked `active` or `historical`; historical reports describe a past state and must not override the current code, package versions, or V3 blueprint.
 
-Current release: `2026.11.27`
+Current release: `2026.12.4`
 
 ## Start Here
 
@@ -30,7 +30,8 @@ Current release: `2026.11.27`
 
 ## Reports
 
-- [Project review 2026-11-27](reports/CODE_REVIEW_2026_11_27.md) - latest review, dependency upgrades & CVE cleanup, Context7 stack alignment, security/DAL fixes, `ui-ux-pro-max` visual/a11y/dark-mode fixes, and verification results.
+- [Project review 2026-12-04](reports/CODE_REVIEW_2026_12_04.md) - latest review (`2026.12.4`), critical `cross-spawn` CVE fix & Next.js `16.5.0` refresh, Context7 stack alignment (Drizzle 0.45 array syntax, Zod v4, React Compiler rules, `next-intl` v4), security/DAL hardening, and Tailwind v4 / dark-mode / UI modernization.
+- [Project review 2026-11-27](reports/CODE_REVIEW_2026_11_27.md) - historical review (`2026.11.27`), dependency upgrades & CVE cleanup, Context7 stack alignment, security/DAL fixes, and visual/a11y/dark-mode fixes.
 - [Project review 2026-09-25](reports/CODE_REVIEW_2026_09_25.md) - historical review, dependency compatibility, fixes, verification and remaining findings.
 
 - [Security audit](reports/SECURITY_AUDIT_SUMMARY.md) - active current report, dated `2026-07-17`.

@@ -6,6 +6,7 @@
  */
 
 import { z } from 'zod';
+import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 
 // ============================================================================
 // Enums
@@ -47,7 +48,7 @@ export type BottleStatus = z.infer<typeof BottleStatusSchema>;
  * Complete spirit schema (matches database row)
  */
 export const SpiritSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   itemNumber: z.number().int().positive(),
   name: z.string().min(1, '名称不能为空').max(200, '名称不能超过 200 个字符'),
   spiritType: SpiritTypeSchema,
@@ -91,7 +92,7 @@ export type Spirit = z.infer<typeof SpiritSchema>;
 /**
  * Schema for creating a new spirit
  */
-export const createSpiritSchema = z.object({
+export const createSpiritSchema = z.strictObject({
   name: z.string().min(1, '名称不能为空').max(200, '名称不能超过 200 个字符'),
   spiritType: SpiritTypeSchema,
   subType: z.string().max(100, '子类型不能超过 100 个字符').nullable().optional(),
@@ -119,16 +120,16 @@ export const createSpiritSchema = z.object({
   location: z.string().max(200, '位置不能超过 200 个字符').nullable().optional(),
   tastingNotes: z.string().max(2000, '品鉴笔记不能超过 2000 个字符').nullable().optional(),
   notes: z.string().max(1000, '备注不能超过 1000 个字符').nullable().optional(),
-  mainImage: z.string().nullable().optional(),
-  attachmentImages: z.array(z.string()).nullable().optional(),
-}).strict();
+  mainImage: imageReferenceSchema.or(z.literal('')).nullable().optional(),
+  attachmentImages: attachmentImagesSchema.nullable().optional(),
+});
 
 export type CreateSpiritInput = z.infer<typeof createSpiritSchema>;
 
 /**
  * Schema for updating an existing spirit
  */
-export const updateSpiritSchema = createSpiritSchema.partial().strict();
+export const updateSpiritSchema = z.strictObject(createSpiritSchema.partial().shape);
 
 export type UpdateSpiritInput = z.infer<typeof updateSpiritSchema>;
 

@@ -4,7 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/useToast';
+import { toast } from '@/lib/toast';
 import { FileSpreadsheet, AlertTriangle, CheckCircle, Eye, Upload, Loader2 } from 'lucide-react';
 import {
   Table,
@@ -69,30 +69,6 @@ export function ImportPreview({
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
-  const { success, error } = useToast();
-
-  // Preview import using fetch API
-  const fetchPreview = useCallback(async () => {
-    try {
-      const response = await fetch('/api/import/preview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileName, fileData }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Preview failed');
-      }
-
-      const payload = await response.json();
-      setPreview(payload.data.preview);
-      onPreviewComplete(payload.data.preview);
-    } catch (err) {
-      error('Preview failed', err instanceof Error ? err.message : 'Unknown error');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fileName, fileData, onPreviewComplete, error]);
 
   // Confirm import using fetch API
   const confirmImport = useCallback(async () => {
@@ -109,18 +85,53 @@ export function ImportPreview({
       }
 
       const payload = await response.json();
-      success('Import completed', `Successfully imported ${payload.data.result.imported} quilts`);
+      toast.success(
+        'Import completed',
+        `Successfully imported ${payload.data.result.imported} quilts`
+      );
       onImportComplete(payload.data.result as ImportResults);
     } catch (err) {
-      error('Import failed', err instanceof Error ? err.message : 'Unknown error');
+      toast.error('Import failed', err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setIsImporting(false);
     }
-  }, [fileName, fileData, onImportComplete, success, error]);
+  }, [fileName, fileData, onImportComplete]);
 
   useEffect(() => {
-    fetchPreview();
-  }, [fetchPreview]);
+    const controller = new AbortController();
+
+    async function loadPreview() {
+      try {
+        const response = await fetch('/api/import/preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName, fileData }),
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error('Preview failed');
+        }
+
+        const payload = await response.json();
+        if (!controller.signal.aborted) {
+          setPreview(payload.data.preview);
+          onPreviewComplete(payload.data.preview);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          toast.error('Preview failed', err instanceof Error ? err.message : 'Unknown error');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadPreview();
+    return () => controller.abort();
+  }, [fileName, fileData, onPreviewComplete]);
 
   const handleConfirmImport = () => {
     confirmImport();
@@ -131,9 +142,9 @@ export function ImportPreview({
       <Card>
         <CardContent className="flex items-center justify-center py-12">
           <div className="text-center space-y-4">
-            <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" aria-hidden="true" />
             <p className="text-lg font-medium">Analyzing Excel file...</p>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               Please wait while we process your file and generate a preview
             </p>
           </div>
@@ -147,9 +158,9 @@ export function ImportPreview({
       <Card>
         <CardContent className="flex items-center justify-center py-12">
           <div className="text-center space-y-4">
-            <AlertTriangle className="h-8 w-8 mx-auto text-red-600" />
+            <AlertTriangle className="h-8 w-8 mx-auto text-destructive" aria-hidden="true" />
             <p className="text-lg font-medium">Failed to preview file</p>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               There was an error processing your Excel file. Please check the file format and try
               again.
             </p>

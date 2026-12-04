@@ -1,6 +1,6 @@
 # QMS Project Summary
 
-当前版本：`2026.11.27`
+当前版本：`2026.12.4`
 
 ## 当前定位
 
@@ -60,6 +60,12 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 已成功写入的 `idempotencyKey` 会记录到 `agent_idempotency_keys`，重复请求可以安全重放。
 - Agent API keys 存为数据库哈希，继承创建者的角色和模块权限，不暴露通用数据库访问能力。
 - 每次 Agent 调用都绑定 API key 所属 `userId`；审计日志的 `userId` 和 metadata 中的 `actorUserId` 用于追踪责任主体。该绑定用于权限继承和审计，不改变家庭业务数据共享模型。
+
+## 2026.12.4 升级与加固重点
+
+- 消除 `cross-spawn` 严重漏洞（`GHSA-ghv9-86vm-4v8m`），升级 15 个依赖至最新稳定版（Next.js `16.5.0`、Better Auth `1.7.29`、next-intl `4.16.3`、`@neondatabase/serverless` `1.2.2`、`lucide-react` `1.87.0` 等，`npm audit` 0 漏洞），移除未使用依赖与过时 `dev:turbo`。
+- 修复 Agent `settings.read` 权限泄露、4 处 REST 路由 ID 覆盖、Azure OpenAI SSRF、4 个收藏模块图片校验缺失、`/sw.js` 被 proxy 重定向、`getDashboardStatsAction` 缺少 `quilts` 权限、`createUsageRecord` 并发冲突锁及 `clear-cache.html` CSP 拦截；迁移全部 19 张 Drizzle 表至数组索引语法与 Zod v4 顶层校验器，重新启用 4 条 React Compiler ESLint 规则。
+- 清理 `globals.css` 82 个冲突/废弃工具类、恢复 JS 加载前暗色 token、移除失效 `mobile.css` 与 `useToast` 并接入主题同步 `<ThemedToaster />`、修复空态 `<QuiltDialog />` 与 render 内 `next/dynamic`、统一 `CardImageUpload` / `UnifiedCardDashboard` / `cards/overview` / `MapDetail` / `MapsPageClient` / `AppBreadcrumb` / `LoginPage` 视觉与无障碍，补齐 `[locale]/{loading,error,not-found}.tsx`（`35` 个测试文件 / `376` 项测试、`117/117` 页面构建通过）。
 
 ## 2026.11.27 升级与加固重点
 

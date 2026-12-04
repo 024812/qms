@@ -7,6 +7,7 @@ import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
 import { CreditCard, DollarSign, TrendingUp, ShoppingCart } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MonthlyChart } from '@/components/cards/MonthlyChart';
 import { RecentActivityList } from '@/components/cards/RecentActivityList';
 
@@ -53,74 +54,100 @@ export default async function CardOverviewPage({ params }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('subtitle')}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {/* Collection Cost */}
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
-          <div className="p-6 flex flex-row items-center justify-between space-y-0 pb-2">
-            <h3 className="tracking-tight text-sm font-medium">{t('collectionCost')}</h3>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="p-6 pt-0">
-            <div className="text-2xl font-bold">{formatCurrency(stats.collectionCost)}</div>
-            <p className="text-xs text-muted-foreground">{t('collectionCostDesc')}</p>
-          </div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {t('collectionCost')}
+            </CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-semibold tabular-nums">
+              {formatCurrency(stats.collectionCost)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t('collectionCostDesc')}</p>
+          </CardContent>
+        </Card>
 
         {/* Total Historical Spend */}
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
-          <div className="p-6 flex flex-row items-center justify-between space-y-0 pb-2">
-            <h3 className="tracking-tight text-sm font-medium">{t('totalSpend')}</h3>
-            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="p-6 pt-0">
-            <div className="text-2xl font-bold">{formatCurrency(stats.totalSpend)}</div>
-            <p className="text-xs text-muted-foreground">{t('totalSpendDesc')}</p>
-          </div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {t('totalSpend')}
+            </CardTitle>
+            <ShoppingCart className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-semibold tabular-nums">
+              {formatCurrency(stats.totalSpend)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t('totalSpendDesc')}</p>
+          </CardContent>
+        </Card>
 
         {/* Total Sold Amount */}
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
-          <div className="p-6 flex flex-row items-center justify-between space-y-0 pb-2">
-            <h3 className="tracking-tight text-sm font-medium">{t('totalSales')}</h3>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="p-6 pt-0">
-            <div className="text-2xl font-bold">{formatCurrency(stats.totalSold)}</div>
-            <p className="text-xs text-muted-foreground">{t('totalSalesDesc')}</p>
-          </div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {t('totalSales')}
+            </CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-semibold tabular-nums">
+              {formatCurrency(stats.totalSold)}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t('totalSalesDesc')}</p>
+          </CardContent>
+        </Card>
 
         {/* Realized P&L */}
-        <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
-          <div className="p-6 flex flex-row items-center justify-between space-y-0 pb-2">
-            <h3 className="tracking-tight text-sm font-medium">{t('realizedPnL')}</h3>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="p-6 pt-0">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {t('realizedPnL')}
+            </CardTitle>
+            <CreditCard className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </CardHeader>
+          <CardContent>
             <div
-              className={`text-2xl font-bold ${stats.totalProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}
+              className={`text-2xl font-semibold tabular-nums ${
+                stats.totalProfit >= 0
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-rose-600 dark:text-rose-400'
+              }`}
             >
               {formatCurrency(stats.totalProfit)}
             </div>
-            <p className="text-xs text-muted-foreground">{t('realizedPnLDesc')}</p>
-          </div>
-        </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t('realizedPnLDesc')}</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Monthly Chart & Recent Activity */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border bg-card p-6">
-          <h3 className="font-semibold mb-4">{t('monthlyBuySell')}</h3>
-          <MonthlyChart data={monthlyData} />
-        </div>
-        <div className="rounded-xl border bg-card p-6">
-          <h3 className="font-semibold mb-4">{t('recentActivity')}</h3>
-          <RecentActivityList activities={recentActivities} />
-        </div>
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">{t('monthlyBuySell')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <MonthlyChart data={monthlyData} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">{t('recentActivity')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RecentActivityList activities={recentActivities} />
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

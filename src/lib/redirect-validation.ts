@@ -19,11 +19,14 @@ export function normalizeInternalRedirect(value: unknown, fallback: string): str
     !decoded ||
     /[\u0000-\u001f\u007f\\]/.test(value) ||
     /[\u0000-\u001f\u007f\\]/.test(decoded) ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
     !decoded.startsWith('/') ||
     decoded.startsWith('//') ||
+    /^[a-z][a-z\d+.-]*:/i.test(value) ||
     /^[a-z][a-z\d+.-]*:/i.test(decoded)
   ) {
     return fallback;
   }
-  return decoded;
+  return value;
 }

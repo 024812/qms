@@ -88,11 +88,12 @@ export function ImageViewerDialog({
             className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
             onClick={handleZoomOut}
             disabled={zoom <= MIN_ZOOM}
+            aria-label="Zoom out"
           >
-            <ZoomOut className="h-4 w-4" />
+            <ZoomOut className="h-4 w-4" aria-hidden="true" />
           </Button>
 
-          <span className="text-xs text-white/70 min-w-[3rem] text-center font-mono select-none">
+          <span className="text-xs text-white/70 min-w-[3rem] text-center font-mono tabular-nums select-none">
             {Math.round(zoom * 100)}%
           </span>
 
@@ -102,8 +103,9 @@ export function ImageViewerDialog({
             className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
             onClick={handleZoomIn}
             disabled={zoom >= MAX_ZOOM}
+            aria-label="Zoom in"
           >
-            <ZoomIn className="h-4 w-4" />
+            <ZoomIn className="h-4 w-4" aria-hidden="true" />
           </Button>
 
           <div className="w-px h-5 bg-white/20 mx-1" />
@@ -113,8 +115,9 @@ export function ImageViewerDialog({
             size="icon"
             className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
             onClick={handleRotateLeft}
+            aria-label="Rotate counterclockwise"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </Button>
 
           <Button
@@ -122,8 +125,9 @@ export function ImageViewerDialog({
             size="icon"
             className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
             onClick={handleRotateRight}
+            aria-label="Rotate clockwise"
           >
-            <RotateCw className="h-4 w-4" />
+            <RotateCw className="h-4 w-4" aria-hidden="true" />
           </Button>
 
           <div className="w-px h-5 bg-white/20 mx-1" />
@@ -134,8 +138,9 @@ export function ImageViewerDialog({
             className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
             onClick={handleReset}
             title="Reset"
+            aria-label="Reset zoom and rotation"
           >
-            <RotateCcwIcon className="h-4 w-4" />
+            <RotateCcwIcon className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
 
@@ -145,8 +150,9 @@ export function ImageViewerDialog({
           size="icon"
           className="absolute top-3 right-3 z-50 h-8 w-8 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
           onClick={() => handleOpenChange(false)}
+          aria-label="Close image viewer"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </Button>
 
         {/* Image container */}

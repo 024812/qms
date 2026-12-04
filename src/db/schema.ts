@@ -212,9 +212,7 @@ export const users = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    emailIdx: index('users_email_idx').on(table.email),
-  })
+  table => [index('users_email_idx').on(table.email)]
 );
 
 export const authUser = pgTable(
@@ -228,9 +226,7 @@ export const authUser = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    emailIdx: index('auth_user_email_idx').on(table.email),
-  })
+  table => [index('auth_user_email_idx').on(table.email)]
 );
 
 export const authSession = pgTable(
@@ -247,10 +243,10 @@ export const authSession = pgTable(
       .notNull()
       .references(() => authUser.id, { onDelete: 'cascade' }),
   },
-  table => ({
-    tokenIdx: index('auth_session_token_idx').on(table.token),
-    userIdx: index('auth_session_user_idx').on(table.userId),
-  })
+  table => [
+    index('auth_session_token_idx').on(table.token),
+    index('auth_session_user_idx').on(table.userId),
+  ]
 );
 
 export const authAccount = pgTable(
@@ -272,13 +268,10 @@ export const authAccount = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    userIdx: index('auth_account_user_idx').on(table.userId),
-    providerAccountIdx: uniqueIndex('auth_account_provider_account_idx').on(
-      table.providerId,
-      table.accountId
-    ),
-  })
+  table => [
+    index('auth_account_user_idx').on(table.userId),
+    uniqueIndex('auth_account_provider_account_idx').on(table.providerId, table.accountId),
+  ]
 );
 
 export const authVerification = pgTable(
@@ -291,9 +284,7 @@ export const authVerification = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    identifierIdx: index('auth_verification_identifier_idx').on(table.identifier),
-  })
+  table => [index('auth_verification_identifier_idx').on(table.identifier)]
 );
 
 export const userApiKeys = pgTable(
@@ -312,10 +303,10 @@ export const userApiKeys = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     revokedAt: timestamp('revoked_at'),
   },
-  table => ({
-    userIdx: index('user_api_keys_user_idx').on(table.userId),
-    keyHashIdx: uniqueIndex('user_api_keys_key_hash_idx').on(table.keyHash),
-  })
+  table => [
+    index('user_api_keys_user_idx').on(table.userId),
+    uniqueIndex('user_api_keys_key_hash_idx').on(table.keyHash),
+  ]
 );
 
 /**
@@ -363,11 +354,11 @@ export const quilts = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    statusIdx: index('quilts_status_idx').on(table.currentStatus),
-    seasonIdx: index('quilts_season_idx').on(table.season),
-    itemNumberIdx: index('quilts_item_number_idx').on(table.itemNumber),
-  })
+  table => [
+    index('quilts_status_idx').on(table.currentStatus),
+    index('quilts_season_idx').on(table.season),
+    index('quilts_item_number_idx').on(table.itemNumber),
+  ]
 );
 
 /**
@@ -391,14 +382,14 @@ export const usageRecords = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    quiltIdx: index('usage_records_quilt_idx').on(table.quiltId),
-    activeQuiltUniqueIdx: uniqueIndex('usage_records_active_quilt_unique_idx')
+  table => [
+    index('usage_records_quilt_idx').on(table.quiltId),
+    uniqueIndex('usage_records_active_quilt_unique_idx')
       .on(table.quiltId)
       .where(sql`${table.endDate} IS NULL`),
-    startDateIdx: index('usage_records_start_date_idx').on(table.startDate),
-    endDateIdx: index('usage_records_end_date_idx').on(table.endDate),
-  })
+    index('usage_records_start_date_idx').on(table.startDate),
+    index('usage_records_end_date_idx').on(table.endDate),
+  ]
 );
 
 /**
@@ -422,11 +413,11 @@ export const maintenanceRecords = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    quiltIdx: index('maintenance_records_quilt_idx').on(table.quiltId),
-    performedAtIdx: index('maintenance_records_performed_at_idx').on(table.performedAt),
-    nextDueDateIdx: index('maintenance_records_next_due_date_idx').on(table.nextDueDate),
-  })
+  table => [
+    index('maintenance_records_quilt_idx').on(table.quiltId),
+    index('maintenance_records_performed_at_idx').on(table.performedAt),
+    index('maintenance_records_next_due_date_idx').on(table.nextDueDate),
+  ]
 );
 
 /**
@@ -491,12 +482,12 @@ export const antiques = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  table => ({
-    statusIdx: index('antiques_status_idx').on(table.status),
-    categoryIdx: index('antiques_category_idx').on(table.category),
-    eraIdx: index('antiques_era_idx').on(table.era),
-    itemNumberIdx: index('antiques_item_number_idx').on(table.itemNumber),
-  })
+  table => [
+    index('antiques_status_idx').on(table.status),
+    index('antiques_category_idx').on(table.category),
+    index('antiques_era_idx').on(table.era),
+    index('antiques_item_number_idx').on(table.itemNumber),
+  ]
 );
 
 /**
@@ -561,13 +552,13 @@ export const maps = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  table => ({
-    statusIdx: index('maps_status_idx').on(table.status),
-    mapTypeIdx: index('maps_map_type_idx').on(table.mapType),
-    publishedYearIdx: index('maps_published_year_idx').on(table.publishedYear),
-    regionIdx: index('maps_region_idx').on(table.region),
-    itemNumberIdx: index('maps_item_number_idx').on(table.itemNumber),
-  })
+  table => [
+    index('maps_status_idx').on(table.status),
+    index('maps_map_type_idx').on(table.mapType),
+    index('maps_published_year_idx').on(table.publishedYear),
+    index('maps_region_idx').on(table.region),
+    index('maps_item_number_idx').on(table.itemNumber),
+  ]
 );
 
 /**
@@ -638,15 +629,15 @@ export const cards = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  table => ({
-    userIdx: index('cards_user_idx').on(table.userId),
-    sportIdx: index('cards_sport_idx').on(table.sport),
-    gradeIdx: index('cards_grade_idx').on(table.grade),
-    valueIdx: index('cards_value_idx').on(table.currentValue),
-    statusIdx: index('cards_status_idx').on(table.status),
-    sportGradeIdx: index('cards_sport_grade_idx').on(table.sport, table.grade),
-    itemNumberIdx: index('cards_item_number_idx').on(table.itemNumber),
-  })
+  table => [
+    index('cards_user_idx').on(table.userId),
+    index('cards_sport_idx').on(table.sport),
+    index('cards_grade_idx').on(table.grade),
+    index('cards_value_idx').on(table.currentValue),
+    index('cards_status_idx').on(table.status),
+    index('cards_sport_grade_idx').on(table.sport, table.grade),
+    index('cards_item_number_idx').on(table.itemNumber),
+  ]
 );
 
 /**
@@ -704,11 +695,11 @@ export const paddles = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  table => ({
-    statusIdx: index('paddles_status_idx').on(table.status),
-    bladeBrandIdx: index('paddles_blade_brand_idx').on(table.bladeBrand),
-    itemNumberIdx: index('paddles_item_number_idx').on(table.itemNumber),
-  })
+  table => [
+    index('paddles_status_idx').on(table.status),
+    index('paddles_blade_brand_idx').on(table.bladeBrand),
+    index('paddles_item_number_idx').on(table.itemNumber),
+  ]
 );
 
 /**
@@ -772,13 +763,13 @@ export const spirits = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  table => ({
-    statusIdx: index('spirits_status_idx').on(table.status),
-    spiritTypeIdx: index('spirits_spirit_type_idx').on(table.spiritType),
-    vintageIdx: index('spirits_vintage_idx').on(table.vintage),
-    brandIdx: index('spirits_brand_idx').on(table.brand),
-    itemNumberIdx: index('spirits_item_number_idx').on(table.itemNumber),
-  })
+  table => [
+    index('spirits_status_idx').on(table.status),
+    index('spirits_spirit_type_idx').on(table.spiritType),
+    index('spirits_vintage_idx').on(table.vintage),
+    index('spirits_brand_idx').on(table.brand),
+    index('spirits_item_number_idx').on(table.itemNumber),
+  ]
 );
 
 /**
@@ -800,13 +791,13 @@ export const auditLogs = pgTable(
     userAgent: text('user_agent'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
-  table => ({
-    userIdx: index('audit_logs_user_idx').on(table.userId),
-    eventTypeIdx: index('audit_logs_event_type_idx').on(table.eventType),
-    successIdx: index('audit_logs_success_idx').on(table.success),
-    createdAtIdx: index('audit_logs_created_at_idx').on(table.createdAt),
-    resourceIdx: index('audit_logs_resource_idx').on(table.resource),
-  })
+  table => [
+    index('audit_logs_user_idx').on(table.userId),
+    index('audit_logs_event_type_idx').on(table.eventType),
+    index('audit_logs_success_idx').on(table.success),
+    index('audit_logs_created_at_idx').on(table.createdAt),
+    index('audit_logs_resource_idx').on(table.resource),
+  ]
 );
 
 export const agentIdempotencyKeys = pgTable(
@@ -823,14 +814,11 @@ export const agentIdempotencyKeys = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    agentKeyIdx: uniqueIndex('agent_idempotency_keys_agent_key_idx').on(
-      table.agentId,
-      table.idempotencyKey
-    ),
-    agentIdx: index('agent_idempotency_keys_agent_idx').on(table.agentId),
-    createdAtIdx: index('agent_idempotency_keys_created_at_idx').on(table.createdAt),
-  })
+  table => [
+    uniqueIndex('agent_idempotency_keys_agent_key_idx').on(table.agentId, table.idempotencyKey),
+    index('agent_idempotency_keys_agent_idx').on(table.agentId),
+    index('agent_idempotency_keys_created_at_idx').on(table.createdAt),
+  ]
 );
 
 /**
@@ -879,13 +867,13 @@ export const notifications = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
   },
-  table => ({
-    typeIdx: index('idx_notifications_type').on(table.type),
-    priorityIdx: index('idx_notifications_priority').on(table.priority),
-    isReadIdx: index('idx_notifications_is_read').on(table.isRead),
-    quiltIdIdx: index('idx_notifications_quilt_id').on(table.quiltId),
-    createdAtIdx: index('idx_notifications_created_at').on(table.createdAt),
-  })
+  table => [
+    index('idx_notifications_type').on(table.type),
+    index('idx_notifications_priority').on(table.priority),
+    index('idx_notifications_is_read').on(table.isRead),
+    index('idx_notifications_quilt_id').on(table.quiltId),
+    index('idx_notifications_created_at').on(table.createdAt),
+  ]
 );
 
 /**
@@ -905,9 +893,7 @@ export const seasonalRecommendations = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow(),
   },
-  table => ({
-    seasonIdx: index('seasonal_recommendations_season_idx').on(table.season),
-  })
+  table => [index('seasonal_recommendations_season_idx').on(table.season)]
 );
 
 /**
@@ -930,10 +916,10 @@ export const analysisCache = pgTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
     expiresAt: timestamp('expires_at').notNull(),
   },
-  table => ({
-    cacheKeyIdx: index('analysis_cache_key_idx').on(table.cacheKey),
-    expiresAtIdx: index('analysis_cache_expires_idx').on(table.expiresAt),
-  })
+  table => [
+    index('analysis_cache_key_idx').on(table.cacheKey),
+    index('analysis_cache_expires_idx').on(table.expiresAt),
+  ]
 );
 
 // Type exports for use in application code
@@ -954,6 +940,15 @@ export type NewCard = typeof cards.$inferInsert;
 
 export type Antique = typeof antiques.$inferSelect;
 export type NewAntique = typeof antiques.$inferInsert;
+
+export type MapRecord = typeof maps.$inferSelect;
+export type NewMapRecord = typeof maps.$inferInsert;
+
+export type Paddle = typeof paddles.$inferSelect;
+export type NewPaddle = typeof paddles.$inferInsert;
+
+export type Spirit = typeof spirits.$inferSelect;
+export type NewSpirit = typeof spirits.$inferInsert;
 
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type NewAuditLog = typeof auditLogs.$inferInsert;

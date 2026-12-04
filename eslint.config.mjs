@@ -75,12 +75,9 @@ const eslintConfig = defineConfig([
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
 
-      // Disable problematic React Compiler rules for now
-      'react-hooks/purity': 'off',
-      'react-hooks/refs': 'off',
-      'react-hooks/incompatible-library': 'off',
+      // React Compiler rules: purity, refs, static-components & incompatible-library are now active;
+      // only set-state-in-effect remains disabled pending dialog form-reset refactors.
       'react-hooks/set-state-in-effect': 'off',
-      'react-hooks/static-components': 'off',
 
       // Import/Export rules (relaxed for now)
       'import/no-duplicates': 'error',

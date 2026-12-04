@@ -6,6 +6,7 @@
  */
 
 import { z } from 'zod';
+import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 
 // ============================================================================
 // Enum Definitions
@@ -134,9 +135,9 @@ export const paddleAttributesSchema = z.object({
   notes: z.string().max(2000, 'Notes too long').optional().nullable(),
 
   // Images
-  mainImage: z.string().url('Invalid image URL').optional().nullable(),
+  mainImage: imageReferenceSchema.optional().or(z.literal('')).nullable(),
 
-  attachmentImages: z.array(z.string().url('Invalid image URL')).optional().nullable(),
+  attachmentImages: attachmentImagesSchema.optional().nullable(),
 });
 
 export type PaddleAttributes = z.infer<typeof paddleAttributesSchema>;
@@ -148,19 +149,19 @@ export type PaddleAttributes = z.infer<typeof paddleAttributesSchema>;
 /**
  * Schema for creating a new paddle
  */
-export const createPaddleSchema = paddleAttributesSchema.omit({ itemNumber: true }).strict();
+export const createPaddleSchema = z.strictObject(
+  paddleAttributesSchema.omit({ itemNumber: true }).shape
+);
 
 export type CreatePaddleInput = z.infer<typeof createPaddleSchema>;
 
 /**
  * Schema for updating an existing paddle
  */
-export const updatePaddleSchema = paddleAttributesSchema
-  .partial()
-  .extend({
-    id: z.string().uuid('Invalid paddle ID'),
-  })
-  .strict();
+export const updatePaddleSchema = z.strictObject({
+  ...paddleAttributesSchema.partial().shape,
+  id: z.uuid('Invalid paddle ID'),
+});
 
 export type UpdatePaddleInput = z.infer<typeof updatePaddleSchema>;
 

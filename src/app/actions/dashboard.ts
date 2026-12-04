@@ -3,11 +3,13 @@
 import { auth } from '@/auth';
 import { unauthorizedErrorResult, type ActionResult } from '@/lib/api/action-result';
 import { getDashboardStats } from '@/lib/data/stats';
+import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
 import type { DashboardStatsView } from '@/lib/types/dashboard';
 
-async function requireAuthenticatedUser() {
+async function requireQuiltsDashboardUser() {
   const session = await auth();
-  return session?.user?.id ? session : null;
+  requireModuleAccess(session, 'quilts');
+  return session;
 }
 
 function buildDashboardStatsView(): Promise<DashboardStatsView> {
@@ -48,17 +50,17 @@ function buildDashboardStatsView(): Promise<DashboardStatsView> {
 
 export async function getDashboardStatsAction(): Promise<ActionResult<DashboardStatsView>> {
   try {
-    const session = await requireAuthenticatedUser();
-
-    if (!session) {
-      return unauthorizedErrorResult();
-    }
+    await requireQuiltsDashboardUser();
 
     return {
       success: true,
       data: await buildDashboardStatsView(),
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof ModuleAccessError) {
+      return unauthorizedErrorResult(error.message);
+    }
+
     return {
       success: false,
       error: {

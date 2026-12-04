@@ -2300,6 +2300,8 @@
       "dark": "深色",
       "system": "跟随系统"
     },
-    "skipToContent": "跳到主内容"
+    "skipToContent": "跳到主内容",
+    "show": "显示",
+    "hide": "隐藏"
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from '@/i18n/routing';
+import { Link, usePathname } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import {
   Breadcrumb,
@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Home } from 'lucide-react';
 import React from 'react';
+
+const NON_ROUTABLE_SEGMENTS = new Set(['admin']);
 
 // 路由到面包屑名称的映射
 const getRouteNames = (t: (key: string) => string): Record<string, string> => ({
@@ -60,7 +62,7 @@ export function AppBreadcrumb() {
       name = looksLikeId ? t('common.viewDetails') : segment;
     }
 
-    return { href, name, isLast };
+    return { href, name, isLast, isNonRoutable: NON_ROUTABLE_SEGMENTS.has(segment) };
   });
 
   return (
@@ -68,9 +70,11 @@ export function AppBreadcrumb() {
       <BreadcrumbList className="text-xs">
         {/* 首页链接 */}
         <BreadcrumbItem>
-          <BreadcrumbLink href="/" className="flex items-center gap-1 hover:text-foreground">
-            <Home className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="sr-only">{t('navigation.dashboard')}</span>
+          <BreadcrumbLink asChild className="flex items-center gap-1 hover:text-foreground">
+            <Link href="/">
+              <Home className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="sr-only">{t('navigation.dashboard')}</span>
+            </Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
 
@@ -80,9 +84,11 @@ export function AppBreadcrumb() {
             <BreadcrumbItem>
               {item.isLast ? (
                 <BreadcrumbPage className="font-medium text-foreground">{item.name}</BreadcrumbPage>
+              ) : item.isNonRoutable ? (
+                <span className="text-muted-foreground">{item.name}</span>
               ) : (
-                <BreadcrumbLink href={item.href} className="hover:text-foreground">
-                  {item.name}
+                <BreadcrumbLink asChild className="hover:text-foreground">
+                  <Link href={item.href}>{item.name}</Link>
                 </BreadcrumbLink>
               )}
             </BreadcrumbItem>

@@ -10,7 +10,9 @@ export async function proxy(req: NextRequest) {
 
   if (
     pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
+    pathname === '/api' ||
+    pathname.startsWith('/api/') ||
+    pathname === '/sw.js' ||
     pathname === '/AGENT_API.md'
   ) {
     return NextResponse.next();
@@ -68,6 +70,6 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api/|_next/static|_next/image|_next/data|favicon\\.ico|manifest\\.json|AGENT_API\\.md|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|html)$).*)',
+    '/((?!api/|_next/static|_next/image|_next/data|favicon\\.ico|manifest\\.json|sw\\.js|AGENT_API\\.md|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|html)$).*)',
   ],
 };

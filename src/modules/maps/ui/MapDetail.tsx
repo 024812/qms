@@ -224,10 +224,14 @@ export function MapDetail({ item }: MapDetailProps) {
             )}
             {valueChange && (
               <div>
-                <dt className="text-sm font-medium text-gray-500">{t('labels.valueChange')}</dt>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('labels.valueChange')}
+                </dt>
                 <dd
-                  className={`mt-1 text-sm font-medium ${
-                    valueChange.change >= 0 ? 'text-green-600' : 'text-red-600'
+                  className={`mt-1 text-sm font-medium tabular-nums ${
+                    valueChange.change >= 0
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
                   {valueChange.change >= 0 ? '+' : ''}
@@ -245,13 +249,17 @@ export function MapDetail({ item }: MapDetailProps) {
         <h2 className="text-xl font-semibold mb-3">{t('sections.storage')}</h2>
         <dl className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-sm font-medium text-gray-500">{t('fields.status.label')}</dt>
-            <dd className="mt-1 text-sm text-gray-900">{t(`enums.status.${item.status}`)}</dd>
+            <dt className="text-sm font-medium text-muted-foreground">
+              {t('fields.status.label')}
+            </dt>
+            <dd className="mt-1 text-sm text-foreground">{t(`enums.status.${item.status}`)}</dd>
           </div>
           {item.location && (
             <div>
-              <dt className="text-sm font-medium text-gray-500">{t('fields.location.label')}</dt>
-              <dd className="mt-1 text-sm text-gray-900">{item.location}</dd>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.location.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{item.location}</dd>
             </div>
           )}
         </dl>
@@ -261,14 +269,14 @@ export function MapDetail({ item }: MapDetailProps) {
       {item.notes && (
         <div>
           <h2 className="text-xl font-semibold mb-3">{t('sections.notes')}</h2>
-          <p className="text-sm text-gray-900 whitespace-pre-wrap">{item.notes}</p>
+          <p className="text-sm text-foreground whitespace-pre-wrap">{item.notes}</p>
         </div>
       )}
 
       {/* Metadata */}
       <div className="border-t pt-4">
         <h2 className="text-xl font-semibold mb-3">{t('sections.metadata')}</h2>
-        <dl className="grid grid-cols-2 gap-4 text-xs text-gray-500">
+        <dl className="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
           <div>
             <dt className="font-medium">{tc('createdAt')}</dt>
             <dd className="mt-1">{new Date(item.createdAt).toLocaleString(dateLocale)}</dd>

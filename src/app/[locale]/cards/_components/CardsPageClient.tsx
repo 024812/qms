@@ -21,6 +21,7 @@ interface CardsPageClientProps {
 
 export function CardsPageClient({ initialData }: CardsPageClientProps) {
   const t = useTranslations('cards');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -133,7 +134,7 @@ export function CardsPageClient({ initialData }: CardsPageClientProps) {
 
       {cards.length > 0 && (
         <div className="flex items-center justify-end gap-2 border-t py-4">
-          <span className="mr-6 text-sm text-muted-foreground">
+          <span className="mr-6 text-sm tabular-nums text-muted-foreground">
             {t('pagination.page', { current: currentPage, total: totalPages })}
           </span>
           <Button
@@ -141,16 +142,18 @@ export function CardsPageClient({ initialData }: CardsPageClientProps) {
             size="sm"
             onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
             disabled={currentPage === 1}
+            aria-label={tCommon('pagination.prev')}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
             disabled={currentPage === totalPages}
+            aria-label={tCommon('pagination.next')}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       )}

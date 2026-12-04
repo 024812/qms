@@ -7,6 +7,9 @@ describe('normalizeInternalRedirect', () => {
     expect(normalizeInternalRedirect('/zh/quilts?status=active', '/')).toBe(
       '/zh/quilts?status=active'
     );
+    expect(normalizeInternalRedirect('/zh/quilts?search=a%26b%3D1', '/')).toBe(
+      '/zh/quilts?search=a%26b%3D1'
+    );
   });
 
   it.each([

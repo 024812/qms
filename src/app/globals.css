@@ -1,8 +1,7 @@
-/* Local system font stack — avoid external Google Fonts requests blocked by CSP */
+/* Self-hosted Inter & Fira Code loaded via next/font/google in src/app/[locale]/layout.tsx */
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '../styles/mobile.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -40,6 +39,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   /* Design System CTA Color */
   --color-cta: var(--cta);
   --color-cta-foreground: var(--cta-foreground);
@@ -68,15 +68,6 @@
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 6px);
-
-  /* Spacing Tokens */
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-  --space-2xl: 3rem;
-  --space-3xl: 4rem;
 }
 
 :root {
@@ -152,15 +143,6 @@
   --sidebar-border: #e4e4e7;
   --sidebar-ring: #4f46e5;
 
-  /* Spacing Variables */
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-  --space-2xl: 3rem;
-  --space-3xl: 4rem;
-
   /* Minimal Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
   --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.06);
@@ -170,6 +152,57 @@
 
 .light {
   color-scheme: light;
+}
+
+/* Pre-JS / no-JS OS dark mode parity so color-scheme: light dark never mismatches light tokens */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --background: #09090b;
+    --foreground: #fafafa;
+    --card: #111114;
+    --card-foreground: #fafafa;
+    --popover: #141417;
+    --popover-foreground: #fafafa;
+    --primary: #6366f1;
+    --primary-foreground: #ffffff;
+    --secondary: #1c1c20;
+    --secondary-foreground: #fafafa;
+    --muted: #18181b;
+    --muted-foreground: #a1a1aa;
+    --accent: #27272a;
+    --accent-foreground: #fafafa;
+    --cta: #fafafa;
+    --cta-foreground: #09090b;
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
+    --success: #10b981;
+    --success-foreground: #09090b;
+    --warning: #f59e0b;
+    --warning-foreground: #09090b;
+    --info: #38bdf8;
+    --info-foreground: #09090b;
+    --border: #27272a;
+    --input: #27272a;
+    --ring: #818cf8;
+    --chart-1: #818cf8;
+    --chart-2: #38bdf8;
+    --chart-3: #34d399;
+    --chart-4: #fbbf24;
+    --chart-5: #f472b6;
+    --sidebar: #09090b;
+    --sidebar-foreground: #e4e4e7;
+    --sidebar-primary: #fafafa;
+    --sidebar-primary-foreground: #09090b;
+    --sidebar-accent: #18181b;
+    --sidebar-accent-foreground: #fafafa;
+    --sidebar-border: #27272a;
+    --sidebar-ring: #818cf8;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.45);
+    --shadow-lg: 0 10px 24px -4px rgb(0 0 0 / 0.55);
+    --shadow-xl: 0 20px 32px -8px rgb(0 0 0 / 0.65);
+  }
 }
 
 .dark {
@@ -281,630 +314,51 @@
   }
 }
 
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+@utility animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in oklab, var(--muted) 72%, var(--foreground)) 50%,
+    var(--muted) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
 /* Reduce spatial/looping motion while preserving subtle color/state transitions */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
 
-  .animate-slide-in-up,
-  .animate-slide-in-down,
-  .animate-slide-in-left,
-  .animate-slide-in-right,
-  .animate-scale-in,
-  .animate-shimmer,
-  .animate-pulse-slow,
-  .animate-spin-slow {
+  .animate-shimmer {
     animation: none;
-    transform: none;
-  }
-
-  .button-press:active,
-  .hover-lift:hover,
-  .hover-scale:hover {
-    transform: none;
   }
 }
 
-@layer utilities {
-  /* ===== Spacing Utilities ===== */
-  .space-xs > * + * {
-    margin-top: 0.25rem;
+/* Legacy WebKit scrollbar fallback scoped strictly to browsers lacking scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
   }
 
-  .space-sm > * + * {
-    margin-top: 0.5rem;
+  :root::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
   }
 
-  .space-md > * + * {
-    margin-top: 1rem;
-  }
-
-  .space-lg > * + * {
-    margin-top: 1.5rem;
-  }
-
-  .space-xl > * + * {
-    margin-top: 2rem;
-  }
-
-  .space-2xl > * + * {
-    margin-top: 3rem;
-  }
-
-  .space-3xl > * + * {
-    margin-top: 4rem;
-  }
-
-  /* Padding utilities */
-  .p-xs {
-    padding: 0.25rem;
-  }
-
-  .p-sm {
-    padding: 0.5rem;
-  }
-
-  .p-md {
-    padding: 1rem;
-  }
-
-  .p-lg {
-    padding: 1.5rem;
-  }
-
-  .p-xl {
-    padding: 2rem;
-  }
-
-  .p-2xl {
-    padding: 3rem;
-  }
-
-  .p-3xl {
-    padding: 4rem;
-  }
-
-  /* Margin utilities */
-  .m-xs {
-    margin: 0.25rem;
-  }
-
-  .m-sm {
-    margin: 0.5rem;
-  }
-
-  .m-md {
-    margin: 1rem;
-  }
-
-  .m-lg {
-    margin: 1.5rem;
-  }
-
-  .m-xl {
-    margin: 2rem;
-  }
-
-  .m-2xl {
-    margin: 3rem;
-  }
-
-  .m-3xl {
-    margin: 4rem;
-  }
-
-  /* Gap utilities */
-  .gap-xs {
-    gap: 0.25rem;
-  }
-
-  .gap-sm {
-    gap: 0.5rem;
-  }
-
-  .gap-md {
-    gap: 1rem;
-  }
-
-  .gap-lg {
-    gap: 1.5rem;
-  }
-
-  .gap-xl {
-    gap: 2rem;
-  }
-
-  .gap-2xl {
-    gap: 3rem;
-  }
-
-  .gap-3xl {
-    gap: 4rem;
-  }
-
-  /* ===== Border Radius Utilities ===== */
-  .rounded-xs {
-    border-radius: 0.25rem;
-  }
-
-  .rounded-sm {
-    border-radius: 0.375rem;
-  }
-
-  .rounded-base {
-    border-radius: 0.5rem;
-  }
-
-  .rounded-lg {
-    border-radius: 0.75rem;
-  }
-
-  .rounded-xl {
-    border-radius: 1rem;
-  }
-
-  .rounded-2xl {
-    border-radius: 1.5rem;
-  }
-
-  /* ===== Shadow Utilities ===== */
-  .shadow-xs {
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  }
-
-  .shadow-sm {
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  }
-
-  .shadow-base {
-    box-shadow:
-      0 4px 6px -1px rgb(0 0 0 / 0.1),
-      0 2px 4px -2px rgb(0 0 0 / 0.1);
-  }
-
-  .shadow-lg {
-    box-shadow:
-      0 10px 15px -3px rgb(0 0 0 / 0.1),
-      0 4px 6px -4px rgb(0 0 0 / 0.1);
-  }
-
-  .shadow-xl {
-    box-shadow:
-      0 20px 25px -5px rgb(0 0 0 / 0.1),
-      0 8px 10px -6px rgb(0 0 0 / 0.1);
-  }
-
-  .shadow-2xl {
-    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
-  }
-
-  .shadow-inner {
-    box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
-  }
-
-  /* Shadow hover effects */
-  .shadow-hover-sm {
-    transition: box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .shadow-hover-sm:hover {
-    box-shadow:
-      0 4px 6px -1px rgb(0 0 0 / 0.1),
-      0 2px 4px -2px rgb(0 0 0 / 0.1);
-  }
-
-  .shadow-hover-md {
-    transition: box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .shadow-hover-md:hover {
-    box-shadow:
-      0 10px 15px -3px rgb(0 0 0 / 0.1),
-      0 4px 6px -4px rgb(0 0 0 / 0.1);
-  }
-
-  .shadow-hover-lg {
-    transition: box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .shadow-hover-lg:hover {
-    box-shadow:
-      0 20px 25px -5px rgb(0 0 0 / 0.1),
-      0 8px 10px -6px rgb(0 0 0 / 0.1);
-  }
-
-  /* ===== Transition Utilities ===== */
-  .transition-fast {
-    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-base {
-    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-slow {
-    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-slower {
-    transition: all 500ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Specific property transitions */
-  .transition-colors-fast {
-    transition-property: color, background-color, border-color;
-    transition-duration: 150ms;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-colors-base {
-    transition-property: color, background-color, border-color;
-    transition-duration: 200ms;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-transform-fast {
-    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-transform-base {
-    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-opacity-fast {
-    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .transition-opacity-base {
-    transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Legacy smooth transition */
-  .transition-smooth {
-    transition: all 200ms ease-in-out;
-  }
-
-  /* ===== Animation Utilities ===== */
-  /* Fade animations */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes fadeOut {
-    from {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 0;
-    }
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .animate-fade-out {
-    animation: fadeOut 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Slide animations */
-  @keyframes slideInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slideInDown {
-    from {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slideInLeft {
-    from {
-      opacity: 0;
-      transform: translateX(-20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes slideInRight {
-    from {
-      opacity: 0;
-      transform: translateX(20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  .animate-slide-in-up {
-    animation: slideInUp 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .animate-slide-in-down {
-    animation: slideInDown 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .animate-slide-in-left {
-    animation: slideInLeft 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .animate-slide-in-right {
-    animation: slideInRight 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Scale animations */
-  @keyframes scaleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Shimmer animation for skeletons */
-  @keyframes shimmer {
-    0% {
-      background-position: -1000px 0;
-    }
-
-    100% {
-      background-position: 1000px 0;
-    }
-  }
-
-  .animate-shimmer {
-    background: linear-gradient(
-      90deg,
-      var(--muted) 0%,
-      var(--muted-foreground) 50%,
-      var(--muted) 100%
-    );
-    background-size: 1000px 100%;
-    animation: shimmer 2s infinite;
-  }
-
-  /* Pulse animation */
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-
-    50% {
-      opacity: 0.5;
-    }
-  }
-
-  .animate-pulse-slow {
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  /* Spin animation */
-  @keyframes spin {
-    from {
-      transform: rotate(0deg);
-    }
-
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  .animate-spin-slow {
-    animation: spin 2s linear infinite;
-  }
-
-  /* ===== Interaction Utilities ===== */
-  /* Button press effect */
-  .button-press {
-    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .button-press:active {
-    transform: scale(0.95);
-  }
-
-  /* Hover lift effect */
-  .hover-lift {
-    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .hover-lift:hover {
-    transform: translateY(-2px);
-  }
-
-  /* Hover scale effect */
-  .hover-scale {
-    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .hover-scale:hover {
-    transform: scale(1.05);
-  }
-
-  /* Focus ring */
-  .focus-ring {
-    outline: none;
-    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .focus-ring:focus {
-    outline: none;
-    box-shadow:
-      0 0 0 2px var(--background),
-      0 0 0 4px var(--primary);
-  }
-
-  /* ===== Card Utilities ===== */
-  .card-elevated {
-    background-color: var(--card);
-    border: 0;
-    box-shadow:
-      0 4px 6px -1px rgb(0 0 0 / 0.1),
-      0 2px 4px -2px rgb(0 0 0 / 0.1);
-    transition: box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .card-elevated:hover {
-    box-shadow:
-      0 10px 15px -3px rgb(0 0 0 / 0.1),
-      0 4px 6px -4px rgb(0 0 0 / 0.1);
-  }
-
-  .card-interactive {
-    background-color: var(--card);
-    border: 1px solid var(--border);
-    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: pointer;
-  }
-
-  .card-interactive:hover {
-    border-color: var(--primary);
-    box-shadow:
-      0 4px 6px -1px rgb(0 0 0 / 0.1),
-      0 2px 4px -2px rgb(0 0 0 / 0.1);
-  }
-
-  .card-gradient {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-    border: 1px solid var(--border);
-  }
-
-  /* ===== Table Utilities ===== */
-  .table-row-hover {
-    transition-property: color, background-color, border-color;
-    transition-duration: 150ms;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .table-row-hover:hover {
-    background-color: var(--accent);
-  }
-
-  .table-row-zebra:nth-child(even) {
-    background-color: color-mix(in oklab, var(--muted) 45%, transparent);
-  }
-
-  /* ===== Text Utilities ===== */
-  .text-gradient {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* ===== Layout Utilities ===== */
-  .container-narrow {
-    max-width: 768px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .container-wide {
-    max-width: 1280px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  /* ===== Scrollbar Utilities ===== */
-  .scrollbar-thin {
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-    scrollbar-width: thin;
-  }
-
-  @supports not (scrollbar-color: auto) {
-    .scrollbar-thin {
-      scrollbar-width: auto;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar-track {
-      background: var(--muted);
-      border-radius: 4px;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar-thumb {
-      background: var(--muted-foreground);
-      border-radius: 4px;
-    }
-
-    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-      background: var(--foreground);
-    }
-  }
-
-  /* Hide scrollbar but keep functionality */
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* ===== Backdrop Utilities ===== */
-  .backdrop-blur-sm {
-    backdrop-filter: blur(4px);
-  }
-
-  .backdrop-blur-md {
-    backdrop-filter: blur(8px);
-  }
-
-  .backdrop-blur-lg {
-    backdrop-filter: blur(16px);
-  }
-
-  /* ===== Glass Morphism ===== */
-  .glass {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .dark .glass {
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  :root::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   BarChart,
   Bar,
@@ -21,6 +21,7 @@ interface MonthlyChartProps {
 
 export function MonthlyChart({ data }: MonthlyChartProps) {
   const t = useTranslations('cards.overview');
+  const locale = useLocale();
   const tooltipFormatter: TooltipProps<ValueType, NameType>['formatter'] = (value, name) => {
     const numericValue =
       typeof value === 'number'
@@ -38,7 +39,7 @@ export function MonthlyChart({ data }: MonthlyChartProps) {
   const formatMonth = (month: string) => {
     const [year, m] = month.split('-');
     const date = new Date(Number(year), Number(m) - 1);
-    return date.toLocaleDateString('en-US', { month: 'short' });
+    return date.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { month: 'short' });
   };
 
   const chartData = data.map(item => ({
@@ -71,15 +72,16 @@ export function MonthlyChart({ data }: MonthlyChartProps) {
             formatter={tooltipFormatter}
             labelFormatter={label => label}
             contentStyle={{
-              backgroundColor: 'hsl(var(--card))',
-              border: '1px solid hsl(var(--border))',
+              backgroundColor: 'var(--card)',
+              color: 'var(--card-foreground)',
+              border: '1px solid var(--border)',
               borderRadius: '8px',
               fontSize: '13px',
             }}
           />
           <Legend formatter={(value: string) => (value === 'bought' ? t('bought') : t('sold'))} />
-          <Bar dataKey="bought" fill="hsl(221, 83%, 53%)" radius={[4, 4, 0, 0]} maxBarSize={32} />
-          <Bar dataKey="sold" fill="hsl(142, 71%, 45%)" radius={[4, 4, 0, 0]} maxBarSize={32} />
+          <Bar dataKey="bought" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={32} />
+          <Bar dataKey="sold" fill="var(--chart-3)" radius={[4, 4, 0, 0]} maxBarSize={32} />
         </BarChart>
       </ResponsiveContainer>
     </div>

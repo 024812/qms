@@ -12,7 +12,6 @@ import { z } from 'zod';
 const envSchema = z.object({
   // Database (Required)
   DATABASE_URL: z
-    .string()
     .url('DATABASE_URL must be a valid URL')
     .startsWith('postgresql://', 'DATABASE_URL must be a PostgreSQL connection string'),
 
@@ -23,8 +22,8 @@ const envSchema = z.object({
     .describe('Generate with: openssl rand -base64 32'),
 
   // Authentication URLs (Optional but recommended for production)
-  BETTER_AUTH_URL: z.string().url().optional(),
-  NEXT_PUBLIC_BETTER_AUTH_URL: z.string().url().optional(),
+  BETTER_AUTH_URL: z.url().optional(),
+  NEXT_PUBLIC_BETTER_AUTH_URL: z.url().optional(),
 
   // Legacy auth fallback
   AUTH_SECRET: z.string().optional(),
@@ -34,19 +33,19 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 
   // Redis (Optional - for rate limiting)
-  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_URL: z.url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
-  REDIS_URL: z.string().url().optional(),
+  REDIS_URL: z.url().optional(),
 
   // Vercel (Auto-populated)
   VERCEL_URL: z.string().optional(),
 
   // Error Webhook (Optional)
-  WEBHOOK_ERROR_URL: z.string().url().optional(),
+  WEBHOOK_ERROR_URL: z.url().optional(),
 
   // AI Services (Optional - for cards module)
   AZURE_OPENAI_API_KEY: z.string().optional(),
-  AZURE_OPENAI_ENDPOINT: z.string().url().optional(),
+  AZURE_OPENAI_ENDPOINT: z.url().optional(),
   AZURE_OPENAI_DEPLOYMENT: z.string().default('gpt-4o'),
   PERPLEXITY_API_KEY: z.string().optional(),
 

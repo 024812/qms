@@ -342,10 +342,10 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 font-sans selection:bg-cyan-500/20">
+    <div className="bg-background text-foreground font-sans">
       <div className="w-full space-y-6">
         {/* === HEADER === */}
-        <header className="sticky top-4 z-50 rounded-2xl border border-border/80 bg-card/85 backdrop-blur-xl px-6 py-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <header className="sticky top-16 z-30 rounded-lg border border-border bg-card/90 backdrop-blur-md px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
@@ -374,7 +374,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
                   {t('currentValue')}
                 </span>
-                <span className="text-lg font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-lg font-mono font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                   ${maxPrice?.toLocaleString()}
                 </span>
               </div>
@@ -438,9 +438,9 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
                 onClick={handleSubmit}
                 disabled={loading || !hasUnsavedChanges}
                 className={cn(
-                  'rounded-full px-6 font-medium transition-all duration-300 shadow-sm',
+                  'px-5 font-medium transition-colors',
                   hasUnsavedChanges
-                    ? 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-500/20'
+                    ? 'bg-cta text-cta-foreground hover:bg-cta/90'
                     : 'bg-muted text-muted-foreground hover:bg-muted/80'
                 )}
               >
@@ -532,19 +532,19 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
             </div>
 
             {/* 2. FORM FIELDS PANEL (4 cols) */}
-            <div className="lg:col-span-3 space-y-6 flex flex-col">
+            <div className="lg:col-span-3 space-y-5 flex flex-col">
               {/* Value & Cost Section - Top Priority */}
-              <GlassPanel className="p-6 border-t-4 border-t-emerald-500">
+              <GlassPanel className="p-5">
                 <SectionValueCost />
               </GlassPanel>
 
               {/* Player & Team Section */}
-              <GlassPanel className="p-6 border-t-4 border-t-cyan-500">
+              <GlassPanel className="p-5">
                 <SectionPlayerTeam />
               </GlassPanel>
 
               {/* Features & Notes Section */}
-              <GlassPanel className="p-6 border-t-4 border-t-amber-500">
+              <GlassPanel className="p-5">
                 <div className="space-y-6">
                   <SectionFeatures />
                   <div className="h-px bg-border" />
@@ -553,7 +553,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
               </GlassPanel>
 
               {/* Grading & Certification Section */}
-              <GlassPanel className="p-6 border-t-4 border-t-indigo-500">
+              <GlassPanel className="p-5">
                 <SectionGradingCert />
               </GlassPanel>
             </div>

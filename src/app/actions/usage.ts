@@ -20,6 +20,7 @@ import { UsageTypeSchema } from '@/lib/validations/quilt';
 import type { UsageRecord } from '@/lib/database/types';
 import type { UsageRecordWithQuilt } from '@/lib/data/usage';
 import {
+  conflictErrorResult,
   internalErrorResult,
   notFoundErrorResult,
   unauthorizedErrorResult,
@@ -27,6 +28,7 @@ import {
   zodFieldErrors,
   type ActionResult,
 } from '@/lib/api/action-result';
+import { ConflictError } from '@/lib/data/errors';
 
 interface UsageFilters {
   quiltId?: string;
@@ -364,7 +366,10 @@ export async function createUsageRecordAction(input: {
       success: true,
       data: record,
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof ConflictError) {
+      return conflictErrorResult(error.message);
+    }
     return internalErrorResult('Failed to create usage record');
   }
 }

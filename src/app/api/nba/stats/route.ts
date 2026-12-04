@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { apiLogger } from '@/lib/logger';
-import { requireApiSession } from '@/lib/api/route-auth';
+import { requireApiModule } from '@/lib/api/route-auth';
 import { rateLimiters, withRateLimit } from '@/lib/rate-limit';
 
 function getCurrentNbaSeason(now: Date = new Date()): string {
@@ -32,7 +32,7 @@ interface NbaStatsPayload {
 
 export async function GET(request: NextRequest) {
   return withRateLimit(request, rateLimiters.api, async () => {
-    const authResult = await requireApiSession();
+    const authResult = await requireApiModule('cards');
     if (!authResult.ok) return authResult.response;
 
     const { searchParams } = new URL(request.url);
@@ -65,7 +65,10 @@ export async function GET(request: NextRequest) {
         'x-nba-stats-token': 'true',
       };
 
-      const res = await fetch(`${endpoint}?${params}`, { headers });
+      const res = await fetch(`${endpoint}?${params}`, {
+        headers,
+        signal: AbortSignal.timeout(10_000),
+      });
 
       if (!res.ok) {
         throw new Error(`NBA API Error: ${res.status} ${res.statusText}`);

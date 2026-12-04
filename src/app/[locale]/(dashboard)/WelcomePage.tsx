@@ -130,7 +130,7 @@ export function WelcomePage({ initialSession }: { initialSession: AppSession }) 
             return (
               <Card
                 key={module.id}
-                className="group border-border transition-colors duration-150 hover:border-foreground/25"
+                className="border-border transition-colors duration-150 hover:border-foreground/25"
               >
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-3">
@@ -156,14 +156,14 @@ export function WelcomePage({ initialSession }: { initialSession: AppSession }) 
                         key={item.href}
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-full justify-start px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                        className="group/link h-8 w-full justify-start px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                         asChild
                       >
                         <Link href={item.href}>
                           <item.icon className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
                           <span>{item.name}</span>
                           <ArrowRight
-                            className="ml-auto h-3 w-3 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+                            className="ml-auto h-3 w-3 opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:opacity-100"
                             aria-hidden="true"
                           />
                         </Link>

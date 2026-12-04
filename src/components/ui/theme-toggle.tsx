@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Moon, Sun, Monitor } from 'lucide-react';
+import { Check, Moon, Sun, Monitor } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,15 +13,16 @@ import {
 
 import { useTranslations } from 'next-intl';
 
+const emptySubscribe = () => () => {};
+
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const t = useTranslations('common');
-
-  // 避免 hydration mismatch
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     return (
@@ -62,27 +63,21 @@ export function ThemeToggle() {
           <Sun className="mr-2 h-4 w-4" aria-hidden="true" />
           <span>{t('theme.light')}</span>
           {theme === 'light' && (
-            <span className="ml-auto text-primary" aria-hidden="true">
-              ✓
-            </span>
+            <Check className="ml-auto h-3.5 w-3.5 text-primary" aria-hidden="true" />
           )}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme('dark')}>
           <Moon className="mr-2 h-4 w-4" aria-hidden="true" />
           <span>{t('theme.dark')}</span>
           {theme === 'dark' && (
-            <span className="ml-auto text-primary" aria-hidden="true">
-              ✓
-            </span>
+            <Check className="ml-auto h-3.5 w-3.5 text-primary" aria-hidden="true" />
           )}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme('system')}>
           <Monitor className="mr-2 h-4 w-4" aria-hidden="true" />
           <span>{t('theme.system')}</span>
           {theme === 'system' && (
-            <span className="ml-auto text-primary" aria-hidden="true">
-              ✓
-            </span>
+            <Check className="ml-auto h-3.5 w-3.5 text-primary" aria-hidden="true" />
           )}
         </DropdownMenuItem>
       </DropdownMenuContent>

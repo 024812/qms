@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { Camera, Upload, X, RefreshCw, Eye } from 'lucide-react';
+import { Camera, X, RefreshCw, Eye } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 import { compressAndEncodeImage, validateImageFile } from '@/lib/image-utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -23,6 +23,7 @@ export function CardImageUpload({
   onBackImageChange,
 }: CardImageUploadProps) {
   const t = useTranslations('cards.upload');
+  const shouldReduceMotion = useReducedMotion();
   const [isUploadingFront, setIsUploadingFront] = useState(false);
   const [isUploadingBack, setIsUploadingBack] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -77,13 +78,14 @@ export function CardImageUpload({
     };
 
     return (
-      <div className="relative w-full h-full rounded-xl overflow-hidden group">
+      <div className="relative w-full h-full rounded-lg overflow-hidden group">
         {image ? (
           <>
             {/* Image Preview */}
             <motion.img
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.15 }}
               src={image}
               alt={label}
               className="w-full h-full object-cover"
@@ -99,9 +101,9 @@ export function CardImageUpload({
                   setViewerImage(image);
                   setViewerOpen(true);
                 }}
-                className="bg-transparent border-white/20 text-white hover:bg-white/20"
+                className="bg-black/40 border-white/25 text-white hover:bg-white/20 hover:text-white"
               >
-                <Eye className="w-4 h-4 mr-2" />
+                <Eye className="w-4 h-4 mr-2" aria-hidden="true" />
                 {t('view')}
               </Button>
               <Button
@@ -109,9 +111,9 @@ export function CardImageUpload({
                 variant="outline"
                 size="sm"
                 onClick={() => inputRef.current?.click()}
-                className="bg-transparent border-white/20 text-white hover:bg-white/20"
+                className="bg-black/40 border-white/25 text-white hover:bg-white/20 hover:text-white"
               >
-                <RefreshCw className="w-4 h-4 mr-2" />
+                <RefreshCw className="w-4 h-4 mr-2" aria-hidden="true" />
                 {t('change')}
               </Button>
               <Button
@@ -119,34 +121,32 @@ export function CardImageUpload({
                 variant="destructive"
                 size="sm"
                 onClick={() => setImage('')}
-                className="bg-red-500/20 text-red-400 border-red-500/50 hover:bg-red-500/40"
               >
-                <X className="w-4 h-4 mr-2" />
+                <X className="w-4 h-4 mr-2" aria-hidden="true" />
                 {t('remove')}
               </Button>
             </div>
           </>
         ) : (
-          <div
-            role="button"
-            tabIndex={0}
-            className="w-full h-full flex flex-col items-center justify-center border-2 border-dashed border-white/10 rounded-xl bg-white/5 hover:bg-white/10 hover:border-cyan-500/50 transition-all cursor-pointer group-hover:shadow-[0_0_15px_-3px_rgba(6,182,212,0.3)] focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+          <button
+            type="button"
+            className="w-full h-full flex flex-col items-center justify-center border border-dashed border-border rounded-lg bg-muted/40 hover:bg-muted/70 hover:border-primary/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => inputRef.current?.click()}
             onKeyDown={handleKeyDown}
           >
-            <div className="relative">
-              <div className="absolute inset-0 bg-cyan-500/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              {isUploading ? (
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-400 relative z-10" />
-              ) : (
-                <Camera className="w-10 h-10 text-slate-400 group-hover:text-cyan-400 transition-colors relative z-10" />
-              )}
-            </div>
+            {isUploading ? (
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-muted-foreground/30 border-t-primary" />
+            ) : (
+              <Camera
+                className="w-8 h-8 text-muted-foreground group-hover:text-foreground transition-colors"
+                aria-hidden="true"
+              />
+            )}
 
-            <p className="mt-3 text-xs font-medium text-slate-400 group-hover:text-cyan-300 pointer-events-none">
+            <span className="mt-3 text-xs font-medium text-muted-foreground group-hover:text-foreground">
               {isUploading ? t('uploading') : label}
-            </p>
-          </div>
+            </span>
+          </button>
         )}
       </div>
     );
@@ -155,22 +155,16 @@ export function CardImageUpload({
   return (
     <div className="w-full h-full flex flex-col">
       <Tabs defaultValue="front" className="w-full h-full flex flex-col">
-        <TabsList className="grid w-full grid-cols-2 bg-black/40 border border-white/10 mb-2 p-1 rounded-lg">
-          <TabsTrigger
-            value="front"
-            className="data-[state=active]:bg-cyan-950/50 data-[state=active]:text-cyan-400 data-[state=active]:border-cyan-900/50 text-xs"
-          >
+        <TabsList className="grid w-full grid-cols-2 bg-muted border border-border mb-2 p-1 rounded-md">
+          <TabsTrigger value="front" className="text-xs">
             {t('frontLabel')}
           </TabsTrigger>
-          <TabsTrigger
-            value="back"
-            className="data-[state=active]:bg-violet-950/50 data-[state=active]:text-violet-400 data-[state=active]:border-violet-900/50 text-xs"
-          >
+          <TabsTrigger value="back" className="text-xs">
             {t('backLabel')}
           </TabsTrigger>
         </TabsList>
 
-        <div className="flex-1 relative min-h-0 bg-zinc-900/50 rounded-xl border border-white/5 p-1">
+        <div className="flex-1 relative min-h-0 bg-card rounded-lg border border-border p-1">
           <TabsContent value="front" className="h-full m-0 data-[state=active]:flex flex-col">
             {renderUploadArea(
               frontImage,
@@ -209,23 +203,11 @@ export function CardImageUpload({
         </div>
       </Tabs>
 
-      {/* Mobile/Desktop Hint */}
-      <div className="mt-2 flex justify-between px-1">
-        <p className="text-[10px] text-slate-500 flex items-center gap-1">
-          <Camera className="w-3 h-3" />
-          Mobile Cam Ready
-        </p>
-        <p className="text-[10px] text-slate-500 flex items-center gap-1">
-          <Upload className="w-3 h-3" />
-          Drag & Drop
-        </p>
-      </div>
-
       <ImageViewerDialog
         open={viewerOpen}
         onOpenChange={setViewerOpen}
         imageSrc={viewerImage}
-        alt="Card Image"
+        alt={t('frontLabel')}
       />
     </div>
   );

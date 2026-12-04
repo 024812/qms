@@ -2300,6 +2300,8 @@
       "dark": "Dark",
       "system": "System"
     },
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "show": "Show",
+    "hide": "Hide"
   }
 }

@@ -30,7 +30,7 @@ const createUserSchema = z.object({
   email: z
     .string()
     .trim()
-    .email('Invalid email address')
+    .pipe(z.email('Invalid email address'))
     .transform(value => value.toLowerCase()),
   password: z.string().min(12, 'Password must be at least 12 characters'),
   role: z.enum(['admin', 'member']).default('member'),
@@ -44,7 +44,7 @@ const updateUserSchema = z
     email: z
       .string()
       .trim()
-      .email('Invalid email address')
+      .pipe(z.email('Invalid email address'))
       .transform(value => value.toLowerCase())
       .optional(),
     password: z.string().optional(),

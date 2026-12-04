@@ -376,9 +376,9 @@ export function AnalyticsPageClient({
                           {item.count} {isZh ? '次' : 'uses'}
                         </span>
                       </div>
-                      <div className="h-3 w-full rounded-full bg-muted">
+                      <div className="h-2.5 w-full rounded-full bg-muted">
                         <div
-                          className="h-3 rounded-full bg-gradient-to-r from-blue-500 to-purple-500"
+                          className="h-2.5 rounded-full bg-primary transition-all"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>

@@ -2,7 +2,7 @@
 
 QMS is a modular family item management system built with Next.js 16, React 19, Better Auth, Neon Serverless PostgreSQL, Drizzle ORM, and Vercel.
 
-Current release: `2026.11.27`
+Current release: `2026.12.4`
 
 ## What Is Standardized
 
@@ -75,17 +75,17 @@ Supported modules: `quilts`, `cards`, `paddles`, `antiques`, `maps`, `spirits`.
 
 Versions below are the **actual resolved versions from `package-lock.json`** (the declared caret range is shown in parentheses). Per `docs/architecture/MODULE_BLUEPRINT_V3.md` §15, `package.json` + `package-lock.json` are the source of truth for dependency versions — not this list.
 
-- Next.js `16.4.6` (`^16.4.6`)
+- Next.js `16.5.0` (`^16.5.0`)
 - React / React DOM `19.3.1` (`^19.3.1`)
 - TypeScript `6.0.3`
-- next-intl `4.16.2` (`^4.16.2`)
-- Better Auth `1.7.28` (`^1.7.28`)
-- Neon Serverless PostgreSQL (`@neondatabase/serverless` `1.2.1`)
+- next-intl `4.16.3` (`^4.16.3`)
+- Better Auth `1.7.29` (`^1.7.29`)
+- Neon Serverless PostgreSQL (`@neondatabase/serverless` `1.2.2`)
 - Drizzle ORM `0.45.4` (`^0.45.4`)
 - Zod `4.6.7` (`^4.6.7`)
 - Tailwind CSS `4.3.5` (`^4.3.5`)
 - TanStack React Query `5.108.4` (`^5.108.4`)
-- lucide-react `1.81.0` (`^1.81.0`)
+- lucide-react `1.87.0` (`^1.87.0`)
 - Vercel deployment
 
 ## Repository Layout
@@ -210,7 +210,6 @@ Database migrations target Neon Postgres. Keep the real Neon `DATABASE_URL` in `
 ```bash
 # development
 npm run dev
-npm run dev:turbo
 
 # quality
 npm run lint

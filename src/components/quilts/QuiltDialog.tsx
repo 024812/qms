@@ -33,6 +33,22 @@ import {
   getQuiltImagePayload,
 } from '@/lib/quilts/images';
 
+function ImageUploadLoading() {
+  const t = useTranslations();
+  return (
+    <div className="text-sm text-muted-foreground">{t('quilts.dialogs.imageUpload.loading')}</div>
+  );
+}
+
+// Hoisted to module scope so ImageUpload retains identity across renders (React Compiler safe).
+const ImageUpload = dynamic(
+  () => import('./ImageUpload').then(mod => ({ default: mod.ImageUpload })),
+  {
+    ssr: false,
+    loading: () => <ImageUploadLoading />,
+  }
+);
+
 interface QuiltDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -61,17 +77,6 @@ export function QuiltDialog({ open, onOpenChange, quilt, onSave }: QuiltDialogPr
   });
   const [images, setImages] = useState<string[]>([]);
   const [originalImages, setOriginalImages] = useState<string[]>([]);
-
-  // Dynamically import ImageUpload to avoid SSR issues
-  const ImageUpload = dynamic(
-    () => import('./ImageUpload').then(mod => ({ default: mod.ImageUpload })),
-    {
-      ssr: false,
-      loading: () => (
-        <div className="text-sm text-gray-500">{t('quilts.dialogs.imageUpload.loading')}</div>
-      ),
-    }
-  );
 
   // Generate preview name based on form data
   const generatePreviewName = () => {
@@ -250,7 +255,7 @@ export function QuiltDialog({ open, onOpenChange, quilt, onSave }: QuiltDialogPr
                 value={formData.season}
                 onValueChange={value => handleInputChange('season', value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="season">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

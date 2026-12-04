@@ -163,10 +163,24 @@ export class AICardService {
     }
 
     // 2. Fallback to Env Vars if DB is missing, invalid, or failed
-    const isDbEndpointValid =
-      endpoint &&
-      !endpoint.includes('&') &&
-      (endpoint.startsWith('http') || endpoint.includes('api.azure.com'));
+    const isAllowedAzureEndpoint = (value: string | undefined): value is string => {
+      if (!value || value.includes('&')) return false;
+      try {
+        const parsed = new URL(value);
+        if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
+        const host = parsed.hostname.toLowerCase();
+        return (
+          (host.endsWith('.openai.azure.com') && host.length > '.openai.azure.com'.length) ||
+          (host.endsWith('.cognitiveservices.azure.com') &&
+            host.length > '.cognitiveservices.azure.com'.length) ||
+          (host.endsWith('.services.ai.azure.com') && host.length > '.services.ai.azure.com'.length)
+        );
+      } catch {
+        return false;
+      }
+    };
+
+    const isDbEndpointValid = isAllowedAzureEndpoint(endpoint);
 
     if (!apiKey || !isDbEndpointValid) {
       if (process.env.AZURE_OPENAI_API_KEY) apiKey = process.env.AZURE_OPENAI_API_KEY;
@@ -174,37 +188,27 @@ export class AICardService {
       if (process.env.AZURE_OPENAI_DEPLOYMENT) deployment = process.env.AZURE_OPENAI_DEPLOYMENT;
     }
 
-    if (!apiKey || !endpoint) {
+    const safeDeployment =
+      deployment && /^[A-Za-z0-9._-]{1,128}$/.test(deployment) ? deployment : 'gpt-5-mini';
+
+    if (!apiKey || !isAllowedAzureEndpoint(endpoint)) {
       // console.warn('AI Service: No valid config found (checked DB and Env), using mock mode.');
       return { client: null, deployment: 'gpt-5-mini' };
     }
 
     // 3. Strict URL Validation & Normalization
-    let effectiveEndpoint = endpoint;
-    try {
-      // Strip /api/projects... if present
-      if (endpoint.includes('/api/projects')) {
-        const url = new URL(endpoint);
-        effectiveEndpoint = url.origin;
-      } else {
-        // Just validate it parses as URL
-        new URL(endpoint);
-      }
-    } catch (e) {
-      console.error(`AI Service: Invalid Endpoint URL: "${endpoint}"`, e);
-      // Fail gracefully to mock instead of crashing
-      return { client: null, deployment: 'gpt-5-mini' };
-    }
+    const parsedEndpoint = new URL(endpoint);
+    const effectiveEndpoint = parsedEndpoint.origin;
 
     try {
       this.client = new OpenAI({
         apiKey: apiKey,
-        baseURL: `${effectiveEndpoint}/openai/deployments/${deployment}`,
+        baseURL: `${effectiveEndpoint}/openai/deployments/${encodeURIComponent(safeDeployment)}`,
         defaultQuery: { 'api-version': '2024-06-01' },
         defaultHeaders: { 'api-key': apiKey },
       });
 
-      this.deployment = deployment || 'gpt-5-mini';
+      this.deployment = safeDeployment;
       this.lastConfigFetch = now;
 
       return { client: this.client, deployment: this.deployment };

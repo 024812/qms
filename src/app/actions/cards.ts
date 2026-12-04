@@ -34,10 +34,42 @@ import {
 } from '@/lib/api/action-result';
 import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 
+const ALLOWED_AZURE_OPENAI_HOST_SUFFIXES = [
+  '.openai.azure.com',
+  '.cognitiveservices.azure.com',
+  '.services.ai.azure.com',
+] as const;
+
+function isAllowedAzureOpenAIEndpoint(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+      return false;
+    }
+    const hostname = parsed.hostname.toLowerCase();
+    return ALLOWED_AZURE_OPENAI_HOST_SUFFIXES.some(
+      suffix => hostname.endsWith(suffix) && hostname.length > suffix.length
+    );
+  } catch {
+    return false;
+  }
+}
+
 const updateCardSettingsSchema = z.object({
   azureOpenAIApiKey: z.string().optional(),
-  azureOpenAIEndpoint: z.string().url().optional().or(z.literal('')),
-  azureOpenAIDeployment: z.string().optional(),
+  azureOpenAIEndpoint: z
+    .url('Invalid Azure OpenAI endpoint URL')
+    .refine(
+      isAllowedAzureOpenAIEndpoint,
+      'Azure OpenAI endpoint must be an HTTPS Azure AI/OpenAI URL'
+    )
+    .optional()
+    .or(z.literal('')),
+  azureOpenAIDeployment: z
+    .string()
+    .regex(/^[A-Za-z0-9._-]{1,128}$/, 'Invalid Azure OpenAI deployment name')
+    .optional()
+    .or(z.literal('')),
   ebayAppId: z.string().optional(),
   ebayCertId: z.string().optional(),
   ebayDevId: z.string().optional(),

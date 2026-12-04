@@ -24,6 +24,7 @@ export function ChangePasswordDialog() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const t = useTranslations('settings.password');
+  const tCommon = useTranslations('common');
 
   const [formData, setFormData] = useState({
     currentPassword: '',
@@ -59,7 +60,10 @@ export function ChangePasswordDialog() {
         handleClose();
       }
     } catch (error) {
-      toast.error(t('changeFailed'), error instanceof Error ? error.message : t('common.tryAgain'));
+      toast.error(
+        t('changeFailed'),
+        error instanceof Error ? error.message : tCommon('pleaseTryAgain')
+      );
     }
   };
 
@@ -98,9 +102,15 @@ export function ChangePasswordDialog() {
               <button
                 type="button"
                 onClick={() => setShowCurrent(!showCurrent)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                aria-label={showCurrent ? tCommon('hide') : tCommon('show')}
+                aria-pressed={showCurrent}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
-                {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showCurrent ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
@@ -121,9 +131,15 @@ export function ChangePasswordDialog() {
               <button
                 type="button"
                 onClick={() => setShowNew(!showNew)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                aria-label={showNew ? tCommon('hide') : tCommon('show')}
+                aria-pressed={showNew}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
-                {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showNew ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
@@ -144,9 +160,15 @@ export function ChangePasswordDialog() {
               <button
                 type="button"
                 onClick={() => setShowConfirm(!showConfirm)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                aria-label={showConfirm ? tCommon('hide') : tCommon('show')}
+                aria-pressed={showConfirm}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
-                {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showConfirm ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>

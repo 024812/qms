@@ -43,8 +43,9 @@ function describe(action: ModuleSubscriptionAction, subscribed: boolean): string
 /**
  * Subscribe to a module.
  *
- * Adds the module to the user's UI/data access list. This is deliberately not an Agent
- * write grant; Agent write authorization is reserved for admins.
+ * Adds the module to the user's `activeModules` list in this family-shared system.
+ * Note: user-owned Agent API keys derive `read:<id>` / `write:<id>` scopes from
+ * `activeModules` (see `src/lib/agent/scopes.ts`); `admin:settings` remains admin-only.
  */
 export async function subscribeToModule(moduleId: string) {
   const userId = await requireUserId();

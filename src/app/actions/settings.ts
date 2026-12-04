@@ -146,9 +146,8 @@ export async function changePasswordAction(
     const session = await requireAuthenticatedUser();
     if (!session) return unauthorizedErrorResult();
 
-    const validationResult = changePasswordSchema.safeParse(
-      sanitizeApiInput(input as unknown as Record<string, unknown>)
-    );
+    // Do not pass raw passwords through sanitizeApiInput (which trims whitespace).
+    const validationResult = changePasswordSchema.safeParse(input);
 
     if (!validationResult.success) {
       return validationErrorResult(

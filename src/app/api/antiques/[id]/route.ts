@@ -50,7 +50,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   }
 
   return actionResultToApiResponse(
-    await updateAntiqueAction({ id, ...(body as Record<string, unknown>) }),
+    await updateAntiqueAction({ ...(body as Record<string, unknown>), id }),
     {
       mapData: antique => ({ antique }),
     }

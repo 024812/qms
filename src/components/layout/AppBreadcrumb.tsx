@@ -10,14 +10,13 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
-import { Home } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import React from 'react';
 
 const NON_ROUTABLE_SEGMENTS = new Set(['admin']);
 
-// 路由到面包屑名称的映射
 const getRouteNames = (t: (key: string) => string): Record<string, string> => ({
-  '': t('navigation.dashboard'),
+  '': t('sidebar.overview'),
   quilts: t('navigation.quilts'),
   usage: t('navigation.usage'),
   analytics: t('navigation.analytics'),
@@ -41,20 +40,21 @@ export function AppBreadcrumb() {
   const t = useTranslations();
   const routeNames = getRouteNames(t);
 
-  // 解析路径段
   const segments = pathname.split('/').filter(Boolean);
 
-  // 如果是首页，不显示面包屑
   if (segments.length === 0) {
-    return null;
+    return (
+      <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+        <LayoutGrid className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <span>{t('sidebar.overview')}</span>
+      </div>
+    );
   }
 
-  // 构建面包屑项
   const breadcrumbItems = segments.map((segment, index) => {
     const href = '/' + segments.slice(0, index + 1).join('/');
     const isLast = index === segments.length - 1;
 
-    // 获取显示名称；若为纯数字或长 ID（如 UUID/CUID）则显示详情文案
     let name = routeNames[segment];
     if (!name) {
       const looksLikeId =
@@ -67,27 +67,40 @@ export function AppBreadcrumb() {
 
   return (
     <Breadcrumb>
-      <BreadcrumbList className="text-xs">
-        {/* 首页链接 */}
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild className="flex items-center gap-1 hover:text-foreground">
+      <BreadcrumbList className="flex-nowrap gap-1.5 text-xs">
+        <BreadcrumbItem className="hidden sm:inline-flex">
+          <BreadcrumbLink
+            asChild
+            className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
             <Link href="/">
-              <Home className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="sr-only">{t('navigation.dashboard')}</span>
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="sr-only">{t('sidebar.overview')}</span>
             </Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
 
-        {breadcrumbItems.map(item => (
+        {breadcrumbItems.map((item, idx) => (
           <React.Fragment key={item.href}>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
+            <BreadcrumbSeparator
+              className={
+                idx === 0
+                  ? 'hidden text-muted-foreground/50 sm:inline-flex'
+                  : 'text-muted-foreground/50'
+              }
+            />
+            <BreadcrumbItem className={!item.isLast ? 'hidden sm:inline-flex' : 'min-w-0'}>
               {item.isLast ? (
-                <BreadcrumbPage className="font-medium text-foreground">{item.name}</BreadcrumbPage>
+                <BreadcrumbPage className="truncate rounded-md bg-muted/60 px-2 py-0.5 font-medium text-foreground dark:bg-white/[0.05]">
+                  {item.name}
+                </BreadcrumbPage>
               ) : item.isNonRoutable ? (
-                <span className="text-muted-foreground">{item.name}</span>
+                <span className="px-1 text-muted-foreground">{item.name}</span>
               ) : (
-                <BreadcrumbLink asChild className="hover:text-foreground">
+                <BreadcrumbLink
+                  asChild
+                  className="rounded-md px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
                   <Link href={item.href}>{item.name}</Link>
                 </BreadcrumbLink>
               )}

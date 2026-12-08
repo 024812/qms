@@ -28,9 +28,16 @@
     "registering": "注册中...",
     "registerSuccess": "注册成功！正在跳转...",
     "loginHeading": "登录账户",
-    "adminManagedAccount": "新账户由管理员创建"
+    "adminManagedAccount": "新账户由管理员创建",
+    "brandTagline": "工作台安全登录",
+    "protectedBy": "端到端会话安全保护"
   },
   "sidebar": {
+    "workspace": "工作台",
+    "collections": "收藏模块",
+    "overview": "总览首页",
+    "manageModules": "模块订阅",
+    "quickSearch": "快速搜索...",
     "system": "系统管理",
     "configuration": "系统配置",
     "quiltSettings": "被子管理设置",
@@ -1860,7 +1867,10 @@
       "light": "浅色",
       "dark": "深色",
       "system": "跟随系统"
-    }
+    },
+    "footerNavigate": "上下选择",
+    "footerSelect": "回车打开",
+    "footerClose": "关闭"
   },
   "notifications": {
     "title": "通知历史",
@@ -2216,6 +2226,13 @@
     "commandPaletteTriggerCompact": "搜索"
   },
   "welcome": {
+    "badge": "智能工作台",
+    "greeting": "欢迎回来，{name}",
+    "activeModulesCount": "已启用 {count} 个模块",
+    "quickSearchPrompt": "快速跳转任意模块、藏品或主题命令...",
+    "sectionCollections": "已启用模块",
+    "manageModulesLink": "管理模块订阅",
+    "openModule": "进入",
     "title": "欢迎来到 QMS",
     "subtitle": "简单、智能的收藏管理系统。",
     "actions": {
@@ -2302,6 +2319,9 @@
     },
     "skipToContent": "跳到主内容",
     "show": "显示",
-    "hide": "隐藏"
+    "hide": "隐藏",
+    "user": "用户",
+    "github": "GitHub 仓库",
+    "deployedOnVercel": "部署于 Vercel"
   }
 }

@@ -28,9 +28,16 @@
     "registering": "Registering...",
     "registerSuccess": "Registered successfully! Redirecting...",
     "loginHeading": "Sign in to your account",
-    "adminManagedAccount": "New accounts are created by an administrator"
+    "adminManagedAccount": "New accounts are created by an administrator",
+    "brandTagline": "Workspace Authentication",
+    "protectedBy": "End-to-end session protection"
   },
   "sidebar": {
+    "workspace": "Workspace",
+    "collections": "Collections",
+    "overview": "Overview",
+    "manageModules": "Manage Modules",
+    "quickSearch": "Quick search...",
     "system": "System Management",
     "configuration": "Configuration",
     "quiltSettings": "Quilt Settings",
@@ -1860,7 +1867,10 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System"
-    }
+    },
+    "footerNavigate": "Navigate",
+    "footerSelect": "Open",
+    "footerClose": "Close"
   },
   "notifications": {
     "title": "Notification History",
@@ -2216,6 +2226,13 @@
     "commandPaletteTriggerCompact": "Search"
   },
   "welcome": {
+    "badge": "Workspace Command Center",
+    "greeting": "Welcome back, {name}",
+    "activeModulesCount": "{count} active modules",
+    "quickSearchPrompt": "Jump to any module, item, or theme command...",
+    "sectionCollections": "Your Collections",
+    "manageModulesLink": "Configure Modules",
+    "openModule": "Open",
     "title": "Welcome to QMS",
     "subtitle": "Simple, intelligent collection management.",
     "actions": {
@@ -2302,6 +2319,9 @@
     },
     "skipToContent": "Skip to main content",
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "user": "User",
+    "github": "GitHub Repository",
+    "deployedOnVercel": "Deployed on Vercel"
   }
 }

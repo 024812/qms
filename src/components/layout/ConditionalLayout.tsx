@@ -11,7 +11,7 @@ import { CommandPalette } from '@/components/CommandPalette';
  * Conditional Layout Wrapper
  *
  * Excludes the application shell for the public login page.
- * Dashboard pages use the shared sidebar/header shell from this component.
+ * Authenticated routes render inside an elevated Linear/Raycast inset canvas.
  */
 export function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -24,23 +24,26 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
     return <main id="main-content">{children}</main>;
   }
 
-  // For pages not in the (dashboard) route group, provide the layout
-  // (dashboard) route group has its own layout.tsx
   return (
     <SidebarProvider>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-primary focus:text-primary-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
       >
         {t('skipToContent')}
       </a>
       <AppSidebar />
       <SidebarInset>
+        {/* Subtle ambient indigo radial spotlight across top of inset canvas */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-64 ambient-glow"
+        />
         <AppHeader />
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1440px] flex-1 p-4 focus:outline-none md:p-6 md:px-8"
+          className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 p-4 focus:outline-none md:p-6 md:px-8"
         >
           {children}
         </main>

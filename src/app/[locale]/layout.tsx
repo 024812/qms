@@ -29,10 +29,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
+  colorScheme: 'dark light',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+    { media: '(prefers-color-scheme: light)', color: '#f2f3f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#07080b' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -71,7 +71,7 @@ export default async function LocaleLayout({
         className={`${inter.variable} ${firaCode.variable} font-sans h-full`}
         suppressHydrationWarning
       >
-        <ThemeProvider defaultTheme="system" storageKey="qms-theme">
+        <ThemeProvider defaultTheme="dark" storageKey="qms-theme-v2">
           <ErrorBoundary>
             <SessionProvider>
               <NextIntlClientProvider messages={messages}>

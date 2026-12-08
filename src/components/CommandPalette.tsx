@@ -5,12 +5,15 @@ import { useTheme } from 'next-themes';
 import { useSession } from '@/lib/auth/client';
 import { useTranslations } from 'next-intl';
 import {
+  ArrowRight,
   BarChart3,
+  Blocks,
   Calendar,
+  CornerDownLeft,
   CreditCard,
   Disc3,
   Gem,
-  Home,
+  LayoutGrid,
   Map,
   Monitor,
   Moon,
@@ -128,57 +131,58 @@ export function CommandPalette() {
   }, [canAccess, open, search]);
 
   const allNavigationItems = [
-    { name: t('navigation.dashboard') || 'Dashboard', href: '/', icon: Home, requiredModule: null },
+    { name: t('sidebar.overview'), href: '/', icon: LayoutGrid, requiredModule: null },
+    { name: t('modules.title'), href: '/modules', icon: Blocks, requiredModule: null },
     {
-      name: t('navigation.quilts') || 'Quilts',
+      name: t('navigation.quilts'),
       href: '/quilts',
       icon: Package,
       requiredModule: 'quilts',
     },
     {
-      name: t('navigation.cards') || 'Trading Cards',
+      name: t('navigation.cards'),
       href: '/cards',
       icon: CreditCard,
       requiredModule: 'cards',
     },
     {
-      name: t('navigation.spirits') || 'Spirits Collection',
+      name: t('navigation.spirits'),
       href: '/spirits',
       icon: Wine,
       requiredModule: 'spirits',
     },
     {
-      name: t('navigation.paddles') || 'Table Tennis Paddles',
+      name: t('navigation.paddles'),
       href: '/paddles',
       icon: Disc3,
       requiredModule: 'paddles',
     },
     {
-      name: t('navigation.antiques') || 'Antiques',
+      name: t('navigation.antiques'),
       href: '/antiques',
       icon: Gem,
       requiredModule: 'antiques',
     },
     {
-      name: t('navigation.maps') || 'Maps',
+      name: t('navigation.maps'),
       href: '/maps',
       icon: Map,
       requiredModule: 'maps',
     },
     {
-      name: t('navigation.usage') || 'Usage History',
+      name: t('navigation.usage'),
       href: '/usage',
       icon: Calendar,
       requiredModule: 'quilts',
     },
     {
-      name: t('navigation.analytics') || 'Analytics',
+      name: t('navigation.analytics'),
       href: '/analytics',
       icon: BarChart3,
       requiredModule: 'quilts',
     },
     {
-      name: t('navigation.reports') || 'Reports',
+      name: t('navigation.reports'),
       href: '/reports',
       icon: Upload,
       requiredModule: 'quilts',
@@ -227,11 +231,18 @@ export function CommandPalette() {
           {filteredNavigation.map(item => (
             <CommandItem
               key={item.href}
-              value={`nav-${item.name}`}
+              value={`nav-${item.name}-${item.href}`}
               onSelect={() => runCommand(() => router.push(item.href))}
+              className="group/cmd"
             >
-              <item.icon className="mr-2 h-4 w-4" />
-              <span>{item.name}</span>
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/50 dark:bg-white/[0.04]">
+                <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
+              </div>
+              <span className="flex-1 truncate">{item.name}</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 opacity-0 transition-opacity group-data-[selected=true]/cmd:opacity-70"
+                aria-hidden="true"
+              />
             </CommandItem>
           ))}
         </CommandGroup>
@@ -239,40 +250,75 @@ export function CommandPalette() {
         <CommandSeparator />
 
         {quilts.length > 0 && canAccess('quilts') && (
-          <CommandGroup heading={t('commandPalette.headers.quilts')}>
-            {quilts.map(quilt => (
-              <CommandItem
-                key={quilt.id}
-                value={`quilt-${quilt.id}-${quilt.name}`}
-                onSelect={() => runCommand(() => router.push(`/quilts/${quilt.id}`))}
-              >
-                <Package className="mr-2 h-4 w-4" />
-                <div className="flex flex-col">
-                  <span>{quilt.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {[quilt.color, quilt.location].filter(Boolean).join(' · ')}
-                  </span>
-                </div>
-              </CommandItem>
-            ))}
-          </CommandGroup>
+          <>
+            <CommandGroup heading={t('commandPalette.headers.quilts')}>
+              {quilts.map(quilt => (
+                <CommandItem
+                  key={quilt.id}
+                  value={`quilt-${quilt.id}-${quilt.name}`}
+                  onSelect={() => runCommand(() => router.push(`/quilts/${quilt.id}`))}
+                >
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-indigo-400/20 bg-indigo-500/10">
+                    <Package className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate">{quilt.name}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">
+                      {[quilt.color, quilt.location].filter(Boolean).join(' · ')}
+                    </span>
+                  </div>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
         )}
 
         <CommandGroup heading={t('commandPalette.headers.theme')}>
-          <CommandItem value="theme-light" onSelect={() => runCommand(() => setTheme('light'))}>
-            <Sun className="mr-2 h-4 w-4" />
-            <span>{t('commandPalette.theme.light')}</span>
-          </CommandItem>
           <CommandItem value="theme-dark" onSelect={() => runCommand(() => setTheme('dark'))}>
-            <Moon className="mr-2 h-4 w-4" />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/50 dark:bg-white/[0.04]">
+              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
             <span>{t('commandPalette.theme.dark')}</span>
           </CommandItem>
+          <CommandItem value="theme-light" onSelect={() => runCommand(() => setTheme('light'))}>
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/50 dark:bg-white/[0.04]">
+              <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
+            <span>{t('commandPalette.theme.light')}</span>
+          </CommandItem>
           <CommandItem value="theme-system" onSelect={() => runCommand(() => setTheme('system'))}>
-            <Monitor className="mr-2 h-4 w-4" />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/50 dark:bg-white/[0.04]">
+              <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
             <span>{t('commandPalette.theme.system')}</span>
           </CommandItem>
         </CommandGroup>
       </CommandList>
+
+      {/* Raycast-style Keyboard Hint Footer */}
+      <div className="flex items-center justify-between border-t border-border/70 bg-muted/30 px-3.5 py-2 text-[11px] text-muted-foreground dark:bg-white/[0.02]">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1">
+            <kbd className="rounded border border-border bg-background/80 px-1 py-0.5 font-mono text-[10px] leading-none dark:bg-white/[0.05]">
+              ↑↓
+            </kbd>
+            {t('commandPalette.footerNavigate')}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <kbd className="inline-flex items-center rounded border border-border bg-background/80 px-1 py-0.5 font-mono text-[10px] leading-none dark:bg-white/[0.05]">
+              <CornerDownLeft className="h-2.5 w-2.5" aria-hidden="true" />
+            </kbd>
+            {t('commandPalette.footerSelect')}
+          </span>
+        </div>
+        <span className="inline-flex items-center gap-1">
+          <kbd className="rounded border border-border bg-background/80 px-1 py-0.5 font-mono text-[10px] leading-none dark:bg-white/[0.05]">
+            ESC
+          </kbd>
+          {t('commandPalette.footerClose')}
+        </span>
+      </div>
     </CommandDialog>
   );
 }

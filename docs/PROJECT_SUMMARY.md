@@ -1,6 +1,6 @@
 # QMS Project Summary
 
-当前版本：`2026.12.4`
+当前版本：`2026.12.9`
 
 ## 当前定位
 
@@ -60,6 +60,12 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 已成功写入的 `idempotencyKey` 会记录到 `agent_idempotency_keys`，重复请求可以安全重放。
 - Agent API keys 存为数据库哈希，继承创建者的角色和模块权限，不暴露通用数据库访问能力。
 - 每次 Agent 调用都绑定 API key 所属 `userId`；审计日志的 `userId` 和 metadata 中的 `actorUserId` 用于追踪责任主体。该绑定用于权限继承和审计，不改变家庭业务数据共享模型。
+
+## 2026.12.9 UI 体系与外壳升级重点
+
+- 确立深色优先（`defaultTheme="dark"`，`storageKey="qms-theme-v2"`）的现代 SaaS 视觉体系（Linear / Vercel / Raycast 风格）：三层黑曜石玻璃纵深色板（`#07080b` 外壳 -> `#0b0d12` 悬浮画布 -> `#11141c` 卡片）、半透明细高光边框、顶部 `1px` 镜面内高光、`ambient-glow` / `bg-grid-subtle` / `surface-glass` 工具类（统一采用 `color-mix(in oklab, ...)` 并提供 `@media (prefers-contrast: more)` 高对比增强），同步升级 `Button`、`Card`（新增 `glass` 变体）、`Input`、`Badge`、`Tabs`、`Dialog`、`DropdownMenu`。
+- 重构内嵌悬浮画布外壳（`Sidebar variant="inset"` + `SidebarInset`，修复双层 `<main>` 地标嵌套并支持 `md:overflow-clip` 吸顶兼容）：将侧边栏整合为紧凑 `13px` **工作台 / 收藏模块 / 系统管理** 三组结构，内置立体品牌徽标、`⌘K` 快速搜索触发器、单路由模块一键直达与底部悬浮用户菜单；升级 `h-12` 毛玻璃顶栏、响应式面包屑、语言/主题一体化控制舱以及带快捷键提示底栏的 Raycast 风格命令面板。
+- 重塑聚光灯渐隐网格登录页（单层毛玻璃认证卡）与首页智能工作台（环境光晕欢迎横幅、内联 `⌘K` 跳转栏、带专属宝石色微光与内嵌子路由托盘的 Bento 模块卡片），补齐 `messages/{en,zh}.json` 双语词条并在 `C:\temp\qms-review-20261204` 通过全量验证（`lint:check` 0/0、`type-check` 0、`35` 套件 / `376` 测试、`117/117` 页面构建通过）。
 
 ## 2026.12.4 升级与加固重点
 

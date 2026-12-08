@@ -12,15 +12,18 @@ import {
   CreditCard,
   Bed,
   Users,
-  Loader2,
-  Wrench,
   ChevronRight,
+  ChevronsUpDown,
   LucideIcon,
   LogOut,
   Wine,
   Disc3,
   Gem,
   Map,
+  LayoutGrid,
+  Blocks,
+  Search,
+  ShieldCheck,
 } from 'lucide-react';
 import packageJson from '../../../package.json';
 import { getAllModules } from '@/modules/registry';
@@ -32,10 +35,12 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
@@ -43,6 +48,14 @@ import {
 } from '@/components/ui/sidebar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const moduleIcons: Record<string, LucideIcon> = {
   Bed,
@@ -54,6 +67,15 @@ const moduleIcons: Record<string, LucideIcon> = {
   Map,
 };
 
+const moduleIconAccents: Record<string, string> = {
+  quilts: 'text-indigo-500 dark:text-indigo-400',
+  cards: 'text-violet-500 dark:text-violet-400',
+  spirits: 'text-rose-500 dark:text-rose-400',
+  paddles: 'text-orange-500 dark:text-orange-400',
+  antiques: 'text-amber-500 dark:text-amber-400',
+  maps: 'text-sky-500 dark:text-sky-400',
+};
+
 export function AppSidebar() {
   const locale = useLocale();
   const pathname = usePathname();
@@ -62,17 +84,22 @@ export function AppSidebar() {
 
   const allModules = getAllModules();
 
-  // Get user's active modules
   const activeModuleIds = (session?.user?.activeModules as string[]) || [];
   const isAdmin = session?.user?.role === 'admin';
 
-  // Filter modules based on user's subscriptions
   const subscribedModules = isAdmin
     ? allModules
     : allModules.filter(module => activeModuleIds.includes(module.id));
 
-  // Module-specific navigation items (Memoized or created inside render to access 't')
-  // We'll create a helper function or object inside the component
+  const openCommandPalette = () => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: true,
+      bubbles: true,
+    });
+    document.dispatchEvent(event);
+  };
+
   const getModuleNavigation = (moduleId: string) => {
     switch (moduleId) {
       case 'quilts':
@@ -128,357 +155,455 @@ export function AppSidebar() {
   };
 
   const currentModuleId = getCurrentModuleId();
-
-  // On homepage, expand all modules by default
   const isHomePage = pathname === '/' || pathname === '/modules';
 
-  // State for controlling collapsible sections
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({});
-  const [adminOpen, setAdminOpen] = useState(false);
 
-  // Initialize open states on mount and when pathname or session changes
   useEffect(() => {
-    // Wait for session to be loaded
     if (isPending) return;
 
     const newOpenStates: Record<string, boolean> = {};
-
     subscribedModules.forEach(module => {
-      // Open if it's the current module or if we're on homepage
       newOpenStates[module.id] = module.id === currentModuleId || isHomePage;
     });
-
     setOpenModules(newOpenStates);
-
-    // Open admin section if on admin pages or homepage
-    setAdminOpen(
-      pathname.startsWith('/users') ||
-        pathname.startsWith('/admin') ||
-        pathname === '/quilts/settings' ||
-        pathname === '/cards/settings' ||
-        isHomePage
-    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, currentModuleId, isHomePage, isPending]);
 
-  // Loading state
+  const BrandHeader = (
+    <SidebarHeader className="gap-2.5 px-2.5 pt-2.5 pb-1.5">
+      <Link
+        href="/"
+        className="group/brand flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors hover:bg-sidebar-accent/70 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+      >
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-b from-indigo-400 via-indigo-500 to-violet-600 text-white shadow-[0_2px_10px_-2px_rgba(99,102,241,0.6),inset_0_1px_0_0_rgba(255,255,255,0.35)] ring-1 ring-indigo-400/30 transition-transform duration-150 group-hover/brand:scale-[1.03]">
+          <Package className="h-3.5 w-3.5" aria-hidden="true" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[13px] font-semibold tracking-tight text-sidebar-accent-foreground leading-none">
+              {t('common.appName')}
+            </span>
+            <span className="rounded bg-primary/15 px-1 py-0.5 font-mono text-[9px] font-medium leading-none text-indigo-600 dark:text-indigo-300">
+              PRO
+            </span>
+          </div>
+          <span className="mt-0.5 truncate text-[11px] text-sidebar-foreground/55">
+            {t('common.appDescription')}
+          </span>
+        </div>
+      </Link>
+
+      {/* Quick Command Search Trigger inside Sidebar (Linear / Raycast style) */}
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            type="button"
+            onClick={openCommandPalette}
+            tooltip={t('sidebar.quickSearch')}
+            className="h-8 border border-sidebar-border bg-sidebar-accent/45 text-sidebar-foreground/65 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:bg-white/[0.03] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+          >
+            <Search
+              className="h-3.5 w-3.5 shrink-0 text-sidebar-foreground/55"
+              aria-hidden="true"
+            />
+            <span className="text-xs">{t('sidebar.quickSearch')}</span>
+            <kbd className="ml-auto rounded border border-sidebar-border bg-background/60 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-sidebar-foreground/55 group-data-[collapsible=icon]:hidden">
+              ⌘K
+            </kbd>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarHeader>
+  );
+
   if (isPending) {
     return (
-      <Sidebar collapsible="icon">
-        <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground shadow-xs">
-              <Package className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-              <span className="text-sm font-semibold tracking-tight leading-none">
-                {t('common.appName')}
-              </span>
-              <span className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                {t('common.appDescription')}
-              </span>
-            </div>
-          </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
-          </div>
+      <Sidebar variant="inset" collapsible="icon">
+        {BrandHeader}
+        <SidebarContent className="px-1.5 py-2">
+          <SidebarGroup className="p-1.5">
+            <SidebarMenu className="gap-1">
+              <SidebarMenuSkeleton showIcon />
+              <SidebarMenuSkeleton showIcon />
+              <SidebarMenuSkeleton showIcon />
+              <SidebarMenuSkeleton showIcon />
+            </SidebarMenu>
+          </SidebarGroup>
         </SidebarContent>
       </Sidebar>
     );
   }
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground shadow-xs">
-            <Package className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-semibold tracking-tight leading-none">
-              {t('common.appName')}
-            </span>
-            <span className="mt-0.5 truncate text-[11px] text-muted-foreground">
-              {t('common.appDescription')}
-            </span>
-          </div>
-        </Link>
-      </SidebarHeader>
+    <Sidebar variant="inset" collapsible="icon">
+      {BrandHeader}
 
-      <SidebarContent>
-        {/* My Modules - Show subscribed modules with their sub-navigation */}
-        {subscribedModules.map(module => {
-          const IconComponent = moduleIcons[module.icon] || Package;
-          const moduleNav = getModuleNavigation(module.id);
-          const isModuleActive = currentModuleId === module.id;
-          const hasSubNav = moduleNav.length > 0;
-
-          const moduleName = t(`users.modules.${module.id}`) || module.name;
-
-          if (hasSubNav) {
-            return (
-              <SidebarGroup key={module.id}>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    <Collapsible
-                      asChild
-                      open={openModules[module.id] || false}
-                      onOpenChange={open =>
-                        setOpenModules(prev => ({ ...prev, [module.id]: open }))
-                      }
-                      className="group/collapsible"
-                    >
-                      <SidebarMenuItem>
-                        <CollapsibleTrigger asChild>
-                          <SidebarMenuButton tooltip={moduleName} isActive={isModuleActive}>
-                            <IconComponent className="h-4 w-4" aria-hidden="true" />
-                            <span>{moduleName}</span>
-                            <ChevronRight
-                              className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
-                              aria-hidden="true"
-                            />
-                          </SidebarMenuButton>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent>
-                          <SidebarMenuSub>
-                            {moduleNav.map(item => (
-                              <SidebarMenuSubItem key={item.href}>
-                                <SidebarMenuSubButton
-                                  asChild
-                                  isActive={
-                                    item.href === '/cards' || item.href === '/quilts'
-                                      ? pathname === item.href
-                                      : pathname === item.href ||
-                                        pathname.startsWith(item.href + '/')
-                                  }
-                                >
-                                  <Link href={item.href} prefetch={false}>
-                                    <item.icon className="h-4 w-4" aria-hidden="true" />
-                                    <span>{item.name}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            ))}
-                          </SidebarMenuSub>
-                        </CollapsibleContent>
-                      </SidebarMenuItem>
-                    </Collapsible>
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            );
-          }
-
-          // Module without sub-navigation
-          return (
-            <SidebarGroup key={module.id}>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={isModuleActive} tooltip={moduleName}>
-                      <Link href={`/${module.id}`} prefetch={false}>
-                        <IconComponent className="h-4 w-4" aria-hidden="true" />
-                        <span>{moduleName}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          );
-        })}
-
-        {/* Admin Section - Only visible to admins, collapsible */}
-        {isAdmin && (
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <Collapsible
+      <SidebarContent className="gap-1 px-1">
+        {/* Workspace Group */}
+        <SidebarGroup className="px-2 py-1">
+          <SidebarGroupLabel>{t('sidebar.workspace')}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-0.5">
+              <SidebarMenuItem>
+                <SidebarMenuButton
                   asChild
-                  open={adminOpen}
-                  onOpenChange={setAdminOpen}
-                  className="group/collapsible"
+                  isActive={pathname === '/'}
+                  tooltip={t('sidebar.overview')}
                 >
-                  <SidebarMenuItem>
-                    <CollapsibleTrigger asChild>
-                      <SidebarMenuButton
-                        tooltip={t('sidebar.system')}
-                        isActive={
-                          pathname.startsWith('/users') ||
-                          pathname.startsWith('/admin') ||
-                          pathname === '/quilts/settings' ||
-                          pathname === '/cards/settings'
+                  <Link href="/">
+                    <LayoutGrid
+                      className={
+                        pathname === '/'
+                          ? 'h-4 w-4 text-primary'
+                          : 'h-4 w-4 text-sidebar-foreground/65'
+                      }
+                      aria-hidden="true"
+                    />
+                    <span>{t('sidebar.overview')}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith('/modules')}
+                  tooltip={t('sidebar.manageModules')}
+                >
+                  <Link href="/modules" prefetch={false}>
+                    <Blocks
+                      className={
+                        pathname.startsWith('/modules')
+                          ? 'h-4 w-4 text-primary'
+                          : 'h-4 w-4 text-sidebar-foreground/65'
+                      }
+                      aria-hidden="true"
+                    />
+                    <span>{t('sidebar.manageModules')}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Subscribed Collection Modules - Unified High-Density Group */}
+        {subscribedModules.length > 0 && (
+          <SidebarGroup className="px-2 py-1">
+            <SidebarGroupLabel>{t('sidebar.collections')}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                {subscribedModules.map(module => {
+                  const IconComponent = moduleIcons[module.icon] || Package;
+                  const moduleNav = getModuleNavigation(module.id);
+                  const isModuleActive =
+                    currentModuleId === module.id &&
+                    pathname !== '/quilts/settings' &&
+                    pathname !== '/cards/settings';
+                  const hasMultiSubNav = moduleNav.length > 1;
+                  const moduleName = t(`users.modules.${module.id}`) || module.name;
+                  const accentClass =
+                    moduleIconAccents[module.id] || 'text-indigo-500 dark:text-indigo-400';
+
+                  if (hasMultiSubNav) {
+                    return (
+                      <Collapsible
+                        key={module.id}
+                        asChild
+                        open={openModules[module.id] || false}
+                        onOpenChange={open =>
+                          setOpenModules(prev => ({ ...prev, [module.id]: open }))
                         }
+                        className="group/collapsible"
                       >
-                        <Wrench className="h-4 w-4" aria-hidden="true" />
-                        <span>{t('sidebar.system')}</span>
-                        <ChevronRight
-                          className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
-                          aria-hidden="true"
-                        />
+                        <SidebarMenuItem>
+                          <CollapsibleTrigger asChild>
+                            <SidebarMenuButton tooltip={moduleName} isActive={isModuleActive}>
+                              <IconComponent
+                                className={`h-4 w-4 ${isModuleActive ? accentClass : 'text-sidebar-foreground/70'}`}
+                                aria-hidden="true"
+                              />
+                              <span>{moduleName}</span>
+                              <ChevronRight
+                                className="ml-auto h-3.5 w-3.5 text-sidebar-foreground/45 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                                aria-hidden="true"
+                              />
+                            </SidebarMenuButton>
+                          </CollapsibleTrigger>
+                          <CollapsibleContent>
+                            <SidebarMenuSub>
+                              {moduleNav.map(item => (
+                                <SidebarMenuSubItem key={item.href}>
+                                  <SidebarMenuSubButton
+                                    asChild
+                                    isActive={
+                                      item.href === '/cards' || item.href === '/quilts'
+                                        ? pathname === item.href
+                                        : pathname === item.href ||
+                                          pathname.startsWith(item.href + '/')
+                                    }
+                                  >
+                                    <Link href={item.href} prefetch={false}>
+                                      <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>{item.name}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              ))}
+                            </SidebarMenuSub>
+                          </CollapsibleContent>
+                        </SidebarMenuItem>
+                      </Collapsible>
+                    );
+                  }
+
+                  return (
+                    <SidebarMenuItem key={module.id}>
+                      <SidebarMenuButton asChild isActive={isModuleActive} tooltip={moduleName}>
+                        <Link href={`/${module.id}`} prefetch={false}>
+                          <IconComponent
+                            className={`h-4 w-4 ${isModuleActive ? accentClass : 'text-sidebar-foreground/70'}`}
+                            aria-hidden="true"
+                          />
+                          <span>{moduleName}</span>
+                        </Link>
                       </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton asChild isActive={pathname === '/users'}>
-                            <Link href="/users" prefetch={false}>
-                              <Users className="h-4 w-4" aria-hidden="true" />
-                              <span>{t('users.title')}</span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton asChild isActive={pathname === '/admin/settings'}>
-                            <Link href="/admin/settings" prefetch={false}>
-                              <Settings className="h-4 w-4" aria-hidden="true" />
-                              <span>{t('sidebar.configuration')}</span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton asChild isActive={pathname === '/quilts/settings'}>
-                            <Link href="/quilts/settings" prefetch={false}>
-                              <Bed className="h-4 w-4" aria-hidden="true" />
-                              <span>{t('sidebar.quiltSettings')}</span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton asChild isActive={pathname === '/cards/settings'}>
-                            <Link href="/cards/settings" prefetch={false}>
-                              <CreditCard className="h-4 w-4" aria-hidden="true" />
-                              <span>{t('sidebar.cardSettings')}</span>
-                            </Link>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </SidebarMenuItem>
-                </Collapsible>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {/* Admin Section - Compact Direct Group */}
+        {isAdmin && (
+          <SidebarGroup className="px-2 py-1">
+            <SidebarGroupLabel>{t('sidebar.system')}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith('/users')}
+                    tooltip={t('users.title')}
+                  >
+                    <Link href="/users" prefetch={false}>
+                      <Users
+                        className={
+                          pathname.startsWith('/users')
+                            ? 'h-4 w-4 text-primary'
+                            : 'h-4 w-4 text-sidebar-foreground/65'
+                        }
+                        aria-hidden="true"
+                      />
+                      <span>{t('users.title')}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === '/admin/settings'}
+                    tooltip={t('sidebar.configuration')}
+                  >
+                    <Link href="/admin/settings" prefetch={false}>
+                      <Settings
+                        className={
+                          pathname === '/admin/settings'
+                            ? 'h-4 w-4 text-primary'
+                            : 'h-4 w-4 text-sidebar-foreground/65'
+                        }
+                        aria-hidden="true"
+                      />
+                      <span>{t('sidebar.configuration')}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === '/quilts/settings'}
+                    tooltip={t('sidebar.quiltSettings')}
+                  >
+                    <Link href="/quilts/settings" prefetch={false}>
+                      <Bed
+                        className={
+                          pathname === '/quilts/settings'
+                            ? 'h-4 w-4 text-primary'
+                            : 'h-4 w-4 text-sidebar-foreground/65'
+                        }
+                        aria-hidden="true"
+                      />
+                      <span>{t('sidebar.quiltSettings')}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === '/cards/settings'}
+                    tooltip={t('sidebar.cardSettings')}
+                  >
+                    <Link href="/cards/settings" prefetch={false}>
+                      <CreditCard
+                        className={
+                          pathname === '/cards/settings'
+                            ? 'h-4 w-4 text-primary'
+                            : 'h-4 w-4 text-sidebar-foreground/65'
+                        }
+                        aria-hidden="true"
+                      />
+                      <span>{t('sidebar.cardSettings')}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         )}
       </SidebarContent>
 
-      <SidebarFooter className="gap-0">
+      <SidebarFooter className="gap-1.5 px-2.5 pb-2.5 pt-1.5">
         {session?.user ? (
           <SidebarMenu>
-            <Collapsible className="group/collapsible">
-              <SidebarMenuItem>
-                <CollapsibleTrigger asChild>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
                     size="lg"
-                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                    className="rounded-xl border border-sidebar-border/80 bg-sidebar-accent/35 px-2 hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground dark:bg-white/[0.025] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
                     tooltip={session.user.name || t('common.user')}
                   >
-                    <Avatar className="h-8 w-8 rounded-md border border-border">
+                    <Avatar className="h-7 w-7 rounded-lg border border-indigo-400/25">
                       <AvatarImage src={session.user.image || ''} alt={session.user.name || ''} />
-                      <AvatarFallback className="rounded-md bg-sidebar-primary text-xs font-medium text-sidebar-primary-foreground">
-                        {session.user.name?.slice(0, 2).toUpperCase() || 'U'}
+                      <AvatarFallback className="rounded-lg bg-gradient-to-br from-indigo-500/20 to-violet-500/25 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
+                        {(session.user.name || session.user.email || 'U').slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                      <span className="truncate font-medium">{session.user.email}</span>
+                    <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                      <span className="truncate text-xs font-medium text-sidebar-accent-foreground">
+                        {session.user.name || t('common.user')}
+                      </span>
+                      <span className="truncate text-[11px] text-sidebar-foreground/55">
+                        {session.user.email}
+                      </span>
                     </div>
-                    <ChevronRight
-                      className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                    <ChevronsUpDown
+                      className="ml-auto h-3.5 w-3.5 text-sidebar-foreground/50 group-data-[collapsible=icon]:hidden"
                       aria-hidden="true"
                     />
                   </SidebarMenuButton>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <SidebarMenuSub>
-                    <SidebarMenuSubItem>
-                      <SidebarMenuSubButton asChild>
-                        <Link href="/settings" prefetch={false}>
-                          <Settings className="h-4 w-4" aria-hidden="true" />
-                          <span>{t('sidebar.userSettings')}</span>
-                        </Link>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                    <SidebarMenuSubItem>
-                      <SidebarMenuSubButton
-                        asChild
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                      >
-                        <button type="button" onClick={() => logoutUser(`/${locale}/login`)}>
-                          <LogOut className="h-4 w-4" aria-hidden="true" />
-                          <span>{t('auth.signOut')}</span>
-                        </button>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  </SidebarMenuSub>
-                </CollapsibleContent>
-              </SidebarMenuItem>
-            </Collapsible>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className="w-56 rounded-xl"
+                  side="top"
+                  align="start"
+                  sideOffset={8}
+                >
+                  <DropdownMenuLabel className="p-0 font-normal">
+                    <div className="flex items-center gap-2.5 px-2.5 py-2 text-left text-sm">
+                      <Avatar className="h-8 w-8 rounded-lg border border-indigo-400/25">
+                        <AvatarImage src={session.user.image || ''} alt={session.user.name || ''} />
+                        <AvatarFallback className="rounded-lg bg-gradient-to-br from-indigo-500/20 to-violet-500/25 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+                          {(session.user.name || session.user.email || 'U')
+                            .slice(0, 2)
+                            .toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="grid flex-1 text-left leading-tight">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-xs font-semibold text-foreground">
+                            {session.user.name || t('common.user')}
+                          </span>
+                          {isAdmin && (
+                            <span className="inline-flex items-center gap-0.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
+                              <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
+                              {t('users.roles.admin')}
+                            </span>
+                          )}
+                        </div>
+                        <span className="truncate text-[11px] text-muted-foreground">
+                          {session.user.email}
+                        </span>
+                      </div>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/modules" prefetch={false}>
+                      <Blocks className="h-4 w-4" aria-hidden="true" />
+                      <span>{t('sidebar.manageModules')}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/settings" prefetch={false}>
+                      <Settings className="h-4 w-4" aria-hidden="true" />
+                      <span>{t('sidebar.userSettings')}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => logoutUser(`/${locale}/login`)}
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>{t('auth.signOut')}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
           </SidebarMenu>
         ) : (
-          <div className="p-2">
-            <div className="w-full group-data-[collapsible=icon]:hidden">
-              <Link href="/login">
-                <div className="flex items-center justify-center gap-2 rounded-md border border-border bg-background p-2 text-foreground transition-colors hover:bg-accent">
-                  <span className="text-sm font-medium">{t('auth.login')}</span>
-                </div>
-              </Link>
-            </div>
-            {/* Icon only for collapsed state */}
-            <div className="hidden group-data-[collapsible=icon]:flex justify-center">
-              <Link href="/login" title={t('auth.login')} aria-label={t('auth.login')}>
-                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-foreground">
-                  <LogOut className="h-4 w-4 rotate-180" aria-hidden="true" />
-                </div>
-              </Link>
-            </div>
+          <div className="py-1">
+            <Link
+              href="/login"
+              className="flex h-8 items-center justify-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-3 text-xs font-medium text-sidebar-accent-foreground transition-colors hover:bg-sidebar-accent group-data-[collapsible=icon]:px-0"
+              title={t('auth.login')}
+              aria-label={t('auth.login')}
+            >
+              <LogOut className="h-3.5 w-3.5 rotate-180" aria-hidden="true" />
+              <span className="group-data-[collapsible=icon]:hidden">{t('auth.login')}</span>
+            </Link>
           </div>
         )}
 
-        {/* Links & Version - Footer bottom */}
-        <div className="border-t border-sidebar-border px-3 py-2.5 group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <a
-                href="https://github.com/024812/qms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                title={t('common.github')}
-                aria-label={t('common.github')}
+        {/* Minimalist Footer Meta Row */}
+        <div className="flex items-center justify-between px-1.5 pt-0.5 group-data-[collapsible=icon]:hidden">
+          <div className="flex items-center gap-2.5">
+            <a
+              href="https://github.com/024812/qms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sidebar-foreground/45 transition-colors hover:text-sidebar-accent-foreground"
+              title={t('common.github')}
+              aria-label={t('common.github')}
+            >
+              <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
               >
-                <svg
-                  className="h-3.5 w-3.5"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M12 2C6.477 2 2 6.589 2 12.248c0 4.526 2.865 8.367 6.839 9.722.5.096.683-.221.683-.492 0-.243-.009-.887-.014-1.741-2.782.617-3.369-1.37-3.369-1.37-.454-1.176-1.11-1.489-1.11-1.489-.908-.636.069-.623.069-.623 1.004.072 1.532 1.054 1.532 1.054.892 1.565 2.341 1.113 2.91.851.091-.665.349-1.113.635-1.369-2.22-.258-4.555-1.137-4.555-5.061 0-1.118.389-2.033 1.029-2.75-.103-.259-.446-1.3.098-2.711 0 0 .84-.276 2.75 1.05A9.303 9.303 0 0 1 12 6.86a9.27 9.27 0 0 1 2.503.35c1.909-1.326 2.747-1.05 2.747-1.05.546 1.411.203 2.452.1 2.711.64.717 1.027 1.632 1.027 2.75 0 3.934-2.339 4.8-4.566 5.053.359.318.678.944.678 1.903 0 1.374-.012 2.482-.012 2.819 0 .273.18.593.688.491C19.137 20.611 22 16.772 22 12.248 22 6.589 17.523 2 12 2Z" />
-                </svg>
-              </a>
-              <a
-                href="https://vercel.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                title={t('common.deployedOnVercel')}
-                aria-label={t('common.deployedOnVercel')}
-              >
-                <svg
-                  className="h-3.5 w-3.5"
-                  viewBox="0 0 76 65"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
-                </svg>
-              </a>
-            </div>
-            <span className="rounded border border-sidebar-border bg-background/70 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-              v{packageJson.version}
-            </span>
+                <path d="M12 2C6.477 2 2 6.589 2 12.248c0 4.526 2.865 8.367 6.839 9.722.5.096.683-.221.683-.492 0-.243-.009-.887-.014-1.741-2.782.617-3.369-1.37-3.369-1.37-.454-1.176-1.11-1.489-1.11-1.489-.908-.636.069-.623.069-.623 1.004.072 1.532 1.054 1.532 1.054.892 1.565 2.341 1.113 2.91.851.091-.665.349-1.113.635-1.369-2.22-.258-4.555-1.137-4.555-5.061 0-1.118.389-2.033 1.029-2.75-.103-.259-.446-1.3.098-2.711 0 0 .84-.276 2.75 1.05A9.303 9.303 0 0 1 12 6.86a9.27 9.27 0 0 1 2.503.35c1.909-1.326 2.747-1.05 2.747-1.05.546 1.411.203 2.452.1 2.711.64.717 1.027 1.632 1.027 2.75 0 3.934-2.339 4.8-4.566 5.053.359.318.678.944.678 1.903 0 1.374-.012 2.482-.012 2.819 0 .273.18.593.688.491C19.137 20.611 22 16.772 22 12.248 22 6.589 17.523 2 12 2Z" />
+              </svg>
+            </a>
+            <a
+              href="https://vercel.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sidebar-foreground/45 transition-colors hover:text-sidebar-accent-foreground"
+              title={t('common.deployedOnVercel')}
+              aria-label={t('common.deployedOnVercel')}
+            >
+              <svg className="h-3 w-3" viewBox="0 0 76 65" fill="currentColor" aria-hidden="true">
+                <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+              </svg>
+            </a>
           </div>
+          <span className="font-mono text-[10px] tabular-nums text-sidebar-foreground/45">
+            v{packageJson.version}
+          </span>
         </div>
       </SidebarFooter>
 

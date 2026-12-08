@@ -2,7 +2,7 @@
 
 QMS is a modular family item management system built with Next.js 16, React 19, Better Auth, Neon Serverless PostgreSQL, Drizzle ORM, and Vercel.
 
-Current release: `2026.12.4`
+Current release: `2026.12.9`
 
 ## What Is Standardized
 
@@ -187,7 +187,7 @@ The public agent guide is available at `/AGENT_API.md`. The Agent API exposes a 
 
 ## Local Development
 
-Use Node.js 24.x LTS and `npm ci` for reproducible installs. The Node major is pinned to prevent automatic major upgrades on Vercel. Dependency install-script approvals in `package.json#allowScripts` are version-specific; review them when upgrading dependencies. See the [2026-11-27 review](docs/reports/CODE_REVIEW_2026_11_27.md) for verified dependency versions, compatibility exceptions, and remaining findings.
+Use Node.js 24.x LTS and `npm ci` for reproducible installs. The Node major is pinned to prevent automatic major upgrades on Vercel. Dependency install-script approvals in `package.json#allowScripts` are version-specific; review them when upgrading dependencies. See the [2026-12-04 review](docs/reports/CODE_REVIEW_2026_12_04.md) for verified dependency versions, compatibility exceptions, and remaining findings.
 
 > **Critical constraint**: Because this workspace is synced in real-time via OneDrive across multiple devices, **never run `npm install`, `npm ci`, `npm test`, or `npm run build` directly inside OneDrive folders**. Doing so triggers cloud sync conflicts and freezes disk I/O. Always clone/copy the workspace to `C:\temp\<project>` (e.g. `C:\temp\qms`) to install dependencies, run dev/build, or run tests.
 

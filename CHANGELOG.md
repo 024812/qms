@@ -7,6 +7,15 @@ and this project uses npm-compatible date-based semantic versions in `YYYY.M.D` 
 
 ## [Unreleased]
 
+## [2026.12.9] - 2026-12-09
+
+### UI/UX & Design System Redesign (2026-12-09)
+
+- **Version Bump.** Bumped the date-based release version to `2026.12.9` across `package.json`, `package-lock.json`, root READMEs, and active documentation.
+- **Dark-First Linear / Raycast Design System & Core Primitives.** Switched `<ThemeProvider>` to `defaultTheme="dark"` (`storageKey="qms-theme-v2"`) with matching viewport theme colors; introduced a 3-tier layered obsidian/glass palette (`#07080b` outer shell -> `#0b0d12` inset canvas -> `#11141c` elevated cards) in `src/app/globals.css` with translucent hairline borders, `1px` top inner specular highlights, `ambient-glow` / `bg-grid-subtle` / `surface-glass` utilities powered by `color-mix(in oklab, ...)`, `@media (prefers-contrast: more)` accessibility overrides, and high-contrast overlay scrollbar tokens; upgraded `Button`, `Card` (added `glass` variant), `Input`, `Badge`, `Tabs`, `Dialog`, and `DropdownMenu`.
+- **Inset Floating Canvas, High-Density Sidebar, Glass Topbar & Command Palette.** Migrated the authenticated shell (`ConditionalLayout.tsx`, `sidebar.tsx`, `AppSidebar.tsx`) to `variant="inset"` with an elevated rounded canvas, top ambient spotlight, single semantic `<main>` landmark, and `md:overflow-clip` sticky-header compatibility; consolidated sidebar navigation into compact `13px` **Workspace / Collections / System** groups with integrated `⌘K` search trigger, 1-click navigation for single-route modules, and a floating glass `DropdownMenu` user profile footer; redesigned `AppHeader.tsx` (`h-12` translucent glass bar + unified `LanguageSwitcher` / `ThemeToggle` capsule), `AppBreadcrumb.tsx` (always-anchored workspace root + responsive active pill), and `CommandPalette.tsx` / `command.tsx` (Raycast-style glass modal with keyboard shortcut hint footer).
+- **Login Screen & Workspace Command Center.** Redesigned `/login` (`login/page.tsx`, `LoginForm.tsx`) with an ambient radial spotlight + masked grid backdrop, glowing brand emblem, single cohesive glass auth card, and icon-prefixed inputs; transformed `WelcomePage.tsx` (and polished `DashboardContent.tsx` KPI cards) into a Linear/Raycast Workspace Command Center featuring a glass hero banner, inline `⌘K` jump bar, and Bento module cards with per-module jewel glows and recessed quick-route trays, backed by symmetric `messages/{en,zh}.json` keys (`35` suites / `376` tests passing, `117/117` pages built).
+
 ## [2026.12.4] - 2026-12-04
 
 ### Review & Modernization (2026-12-04)

@@ -61,12 +61,12 @@ export function DashboardContent() {
         <AnimatedList className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {/* Total Quilts Card */}
           <AnimatedListItem>
-            <Card className="hover:border-foreground/25 transition-colors">
-              <CardContent className="pt-1">
+            <Card variant="elevated">
+              <CardContent className="pt-0.5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-foreground/60" aria-hidden="true" />
+                      <span className="h-2 w-2 rounded-full bg-indigo-500" aria-hidden="true" />
                       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         {t('dashboard.stats.totalQuilts')}
                       </p>
@@ -78,7 +78,7 @@ export function DashboardContent() {
                       {t('dashboard.stats.totalQuiltsLabel')}
                     </p>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-indigo-500/25 bg-indigo-500/12 text-indigo-600 dark:text-indigo-300">
                     <Package className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
@@ -88,8 +88,8 @@ export function DashboardContent() {
 
           {/* In Use Card */}
           <AnimatedListItem>
-            <Card className="hover:border-foreground/25 transition-colors">
-              <CardContent className="pt-1">
+            <Card variant="elevated">
+              <CardContent className="pt-0.5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
@@ -105,7 +105,7 @@ export function DashboardContent() {
                       {t('dashboard.stats.inUseLabel')}
                     </p>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/12 text-emerald-600 dark:text-emerald-300">
                     <Activity className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
@@ -115,8 +115,8 @@ export function DashboardContent() {
 
           {/* Storage Card */}
           <AnimatedListItem>
-            <Card className="hover:border-foreground/25 transition-colors">
-              <CardContent className="pt-1">
+            <Card variant="elevated">
+              <CardContent className="pt-0.5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export function DashboardContent() {
                       {t('dashboard.stats.storageLabel')}
                     </p>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/12 text-amber-600 dark:text-amber-300">
                     <Archive className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>

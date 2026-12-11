@@ -3,50 +3,42 @@
 /**
  * Image Upload Service
  *
- * This service handles image uploads by storing base64-encoded images
- * directly in the Neon PostgreSQL database as strings.
+ * This service handles image uploads by validating and encoding images as
+ * canonical base64 Data URLs stored directly on Neon PostgreSQL records.
  *
  * Requirements: 6.1 - Image upload and storage service
  */
 
 import { auth } from '@/auth';
 import { z } from 'zod';
-import { MAX_STORED_IMAGE_BYTES } from '@/lib/validations/image';
 import { zodFieldErrors } from '@/lib/api/action-result';
-
-/**
- * Maximum file size: 512KB (aligned with MAX_STORED_IMAGE_BYTES)
- */
-const MAX_FILE_SIZE = MAX_STORED_IMAGE_BYTES;
-
-/**
- * Allowed image MIME types
- */
-const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+import { processBase64Image } from '@/lib/image-upload';
 
 /**
  * Image upload validation schema
  */
 const imageUploadSchema = z.object({
   base64Data: z.string().min(1, '图片数据不能为空'),
-  mimeType: z.enum(['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'], {
-    message: '不支持的图片格式',
-  }),
+  mimeType: z
+    .enum(['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'], {
+      message: '不支持的图片格式',
+    })
+    .optional(),
   fileName: z.string().optional(),
 });
 
 /**
  * Upload an image
  *
- * Accepts a base64-encoded image and returns a data URL that can be stored
- * in the database and used directly in img src attributes.
+ * Accepts a base64-encoded image and returns a canonical data URL that can be
+ * stored in the database and used directly in img src attributes.
  *
  * @param data - Image upload data
  * @returns Data URL string
  */
 export async function uploadImage(data: {
   base64Data: string;
-  mimeType: string;
+  mimeType?: string;
   fileName?: string;
 }): Promise<{ url: string; error?: string }> {
   try {
@@ -56,7 +48,7 @@ export async function uploadImage(data: {
       return { url: '', error: '您必须登录才能上传图片' };
     }
 
-    // Validate input
+    // Validate input shape
     const validationResult = imageUploadSchema.safeParse(data);
     if (!validationResult.success) {
       const errors = zodFieldErrors(validationResult.error);
@@ -64,34 +56,12 @@ export async function uploadImage(data: {
       return { url: '', error: errorMessage };
     }
 
-    const { base64Data, mimeType } = validationResult.data;
-
-    // Remove data URL prefix if present
-    const base64String = base64Data.replace(/^data:image\/\w+;base64,/, '');
-
-    // Validate base64 format
-    if (!/^[A-Za-z0-9+/=]+$/.test(base64String)) {
-      return { url: '', error: '无效的图片数据格式' };
+    const processed = processBase64Image(validationResult.data);
+    if (!processed.ok) {
+      return { url: '', error: processed.message };
     }
 
-    // Calculate file size (base64 is ~33% larger than binary)
-    const estimatedSize = (base64String.length * 3) / 4;
-    if (estimatedSize > MAX_FILE_SIZE) {
-      return {
-        url: '',
-        error: `图片大小超过限制（最大 ${Math.round(MAX_FILE_SIZE / 1024)}KB）`,
-      };
-    }
-
-    // Validate MIME type
-    if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
-      return { url: '', error: '不支持的图片格式' };
-    }
-
-    // Create data URL
-    const dataUrl = `data:${mimeType};base64,${base64String}`;
-
-    return { url: dataUrl };
+    return { url: processed.image.url };
   } catch (error) {
     console.error('Image upload error:', error);
     return { url: '', error: '图片上传失败，请重试' };
@@ -107,7 +77,7 @@ export async function uploadImage(data: {
 export async function uploadImages(
   images: Array<{
     base64Data: string;
-    mimeType: string;
+    mimeType?: string;
     fileName?: string;
   }>
 ): Promise<{ urls: string[]; errors: string[] }> {

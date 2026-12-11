@@ -75,16 +75,16 @@ Note the nesting: per-field validation messages live at **`error.details.errors`
 
 Standard error codes and their HTTP status (`STATUS_BY_CODE` in `src/lib/api/action-response.ts`):
 
-| Code | Status | Meaning |
-| --- | --- | --- |
-| `BAD_REQUEST` / `INVALID_INPUT` | 400 | Malformed request |
-| `VALIDATION_FAILED` | 400 | Payload failed Zod validation |
-| `UNAUTHORIZED` | 401 | Missing or invalid authentication |
-| `FORBIDDEN` | 403 | Authenticated but lacks module access |
-| `NOT_FOUND` | 404 | Resource does not exist |
-| `ALREADY_EXISTS` | 409 | Conflict |
-| `RATE_LIMITED` | 429 | Too many requests |
-| `INTERNAL_ERROR` | 500 | Server-side error |
+| Code                            | Status | Meaning                               |
+| ------------------------------- | ------ | ------------------------------------- |
+| `BAD_REQUEST` / `INVALID_INPUT` | 400    | Malformed request                     |
+| `VALIDATION_FAILED`             | 400    | Payload failed Zod validation         |
+| `UNAUTHORIZED`                  | 401    | Missing or invalid authentication     |
+| `FORBIDDEN`                     | 403    | Authenticated but lacks module access |
+| `NOT_FOUND`                     | 404    | Resource does not exist               |
+| `ALREADY_EXISTS`                | 409    | Conflict                              |
+| `RATE_LIMITED`                  | 429    | Too many requests                     |
+| `INTERNAL_ERROR`                | 500    | Server-side error                     |
 
 ### List response shapes and pagination
 
@@ -99,6 +99,7 @@ All list endpoints return the standard top-level `meta` envelope (`total`, `limi
 ```
 
 For backward compatibility with existing clients:
+
 - **`quilts`**, **`antiques`**, **`maps`**, **`spirits`**: Standard shape — items array under `data.<module>`, pagination strictly in top-level `meta`.
 - **`cards`**: Also includes convenient flattened pagination in `data` (`total`, `page`, `pageSize`, `totalPages`), with canonical pagination mirrored to top-level `meta`.
 - **`paddles`**: Also includes convenient `data.pagination` (`total`, `offset`, `limit`, `hasMore`), with canonical pagination in top-level `meta`.
@@ -390,6 +391,93 @@ Every API client can safely consume top-level `meta` uniformly across all 6 modu
 #### Delete Card
 
 - **Endpoint**: `DELETE /api/cards/:id`
+
+---
+
+### 7. Universal Image Upload (`/api/upload`)
+
+Supports uploading images for **all registered modules** (`quilts`, `cards`, `paddles`, `antiques`, `maps`, `spirits`) — either standalone (returning a canonical Data URL to include in subsequent `POST`/`PATCH` calls) or directly attached to an existing item record in one request.
+
+- **Authentication**: Accepts **Better Auth session cookie** OR **Agent API Bearer token** (`Authorization: Bearer <key>`). When `module` + `itemId` are provided, enforces module access (`hasModuleAccess` for sessions; `write:<module>` scope for Bearer keys).
+- **Rate Limit**: 10 requests / minute per authenticated user (`429 RATE_LIMITED`).
+- **Validation**: Binary magic-byte inspection for `image/jpeg`, `image/png`, `image/gif`, `image/webp` (SVG rejected); maximum `512 KB` per image; up to `6` images per batch (`1` main + `5` attachments); maximum `5` attachment images per record.
+
+#### Upload Image(s)
+
+- **Endpoint**: `POST /api/upload`
+- **Option A — `multipart/form-data` (recommended for files / curl / mobile)**:
+  - `file` or `files`: Binary image file(s) (`JPEG` / `PNG` / `GIF` / `WebP`, <= 512 KB each).
+  - `module` (optional): Target module (`quilts` | `cards` | `paddles` | `antiques` | `maps` | `spirits`). Must be paired with `itemId`.
+  - `itemId` (optional): Target record ID.
+  - `slot` (optional): `main` (default, single image only) or `attachment` (appends to `attachmentImages`, up to 5 total).
+
+  ```bash
+  # Standalone upload (returns data.url)
+  curl -X POST https://qms.414080.xyz/api/upload \
+    -H "Authorization: Bearer <YOUR_API_KEY>" \
+    -F "file=@macallan-18.jpg"
+
+  # Upload and attach directly to a spirit or antique record
+  curl -X POST https://qms.414080.xyz/api/upload \
+    -H "Authorization: Bearer <YOUR_API_KEY>" \
+    -F "file=@jade-vase.webp" \
+    -F "module=antiques" \
+    -F "itemId=<ANTIQUE_ID>" \
+    -F "slot=main"
+  ```
+
+- **Option B — `application/json`**:
+
+  ```json
+  {
+    "base64Data": "<raw-base64-or-data-url>",
+    "mimeType": "image/jpeg",
+    "fileName": "bottle.jpg",
+    "module": "spirits",
+    "itemId": "<SPIRIT_ID>",
+    "slot": "attachment"
+  }
+  ```
+
+  Batch uploads can pass `"images": [{ "base64Data": "...", "mimeType": "image/png" }, ...]` instead of `base64Data`.
+
+- **Response (`201 Created`)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "url": "data:image/jpeg;base64,...",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 42180,
+      "fileName": "bottle.jpg",
+      "images": [
+        {
+          "url": "data:image/jpeg;base64,...",
+          "mimeType": "image/jpeg",
+          "sizeBytes": 42180,
+          "fileName": "bottle.jpg"
+        }
+      ],
+      "attached": {
+        "module": "spirits",
+        "itemId": "<SPIRIT_ID>",
+        "slot": "attachment",
+        "mainImage": null,
+        "attachmentImages": ["data:image/jpeg;base64,..."]
+      }
+    }
+  }
+  ```
+  (`attached` is present when `module` and `itemId` are supplied.)
+
+#### Delete Attached Image
+
+- **Endpoint**: `DELETE /api/upload`
+- **Query Parameters**:
+  - `module` (required): Target module ID.
+  - `itemId` (required): Target record ID.
+  - `slot` (required): `main` (clears `mainImage` to `null`) or `attachment` (removes item at `imageIndex`).
+  - `imageIndex` (required when `slot=attachment`): 0-based index in `attachmentImages`.
 
 ---
 

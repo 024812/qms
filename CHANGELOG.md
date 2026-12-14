@@ -7,6 +7,15 @@ and this project uses npm-compatible date-based semantic versions in `YYYY.M.D` 
 
 ## [Unreleased]
 
+## [2026.12.14] - 2026-12-14
+
+### API Enhancements & Quilt/Usage Reliability Fixes (2026-12-14)
+
+- **Version Bump.** Bumped the date-based release version to `2026.12.14` across `package.json`, `package-lock.json`, root READMEs, and active documentation (including `GET /api/agent/openapi.json` `info.version`).
+- **Universal Image Upload Endpoint (`/api/upload`).** Added `POST` and `DELETE /api/upload` (`src/app/api/upload/route.ts`, `src/lib/image-upload.ts`) supporting `multipart/form-data` and JSON base64 uploads, magic-byte validation, Web Session and Agent Bearer authentication, rate limiting, and direct `main` / `attachment` binding across all 6 registered modules (`src/__tests__/upload-api.test.ts`).
+- **Agent API Historical Usage Record Tools (`usage.get`, `usage.update`, `usage.delete`).** Added full read/edit/delete lifecycle tools for quilt usage records in `src/lib/agent/tool-names.ts`, `src/app/api/agent/tools/route.ts`, `src/app/api/agent/openapi.json/route.ts`, and `public/AGENT_API.md` (with `dryRun` previews returning the existing record, `confirm` + `idempotencyKey` enforcement, date-order checks against stored records, and automatic quilt `IN_USE`/`STORAGE` status synchronization). Mapped `RecordNotFoundError` (`404`), `ConflictError` (`409`), and `QuiltBusinessRuleError` / validation errors (`400`) cleanly in the Agent dispatcher, and fixed `safeAuditInput` to serialize `Date` values as ISO strings instead of `{}`.
+- **Fixed Silent `currentStatus` Reset on Partial Quilt Updates & Hardened Usage Reopen Conflicts.** Removed `.default('STORAGE')` from `baseQuiltSchemaObject` in `src/lib/validations/quilt.ts` (keeping the default exclusively on `createQuiltSchema`) so partial updates via `quilts.update`, `PATCH /api/quilts/:id`, and `updateQuiltAction` no longer silently reset an `IN_USE` quilt to `STORAGE` and end its active usage record; allowed `null` to clear nullable optional fields (`notes`, `brand`, `packagingInfo`, `materialDetails`, `purchaseDate`). Added a `FOR UPDATE` row-locked active-record conflict check to `updateUsageRecord` in `src/lib/data/usage.ts` when reopening a closed record, added `PATCH`, `usageType`, and `409 Conflict` mapping to `/api/usage` and `/api/usage/[id]` / `updateUsageRecordAction`, and added regression tests in `src/__tests__/agent-usage-tools.test.ts`, `src/lib/__tests__/usage-dal.test.ts`, `src/lib/__tests__/quilt-business-rules.test.ts`, `src/__tests__/usage-api-validation.test.ts`, and `src/__tests__/agent-openapi.test.ts` (`38` suites / `402` tests passing, `118/118` pages built).
+
 ## [2026.12.9] - 2026-12-09
 
 ### UI/UX & Design System Redesign (2026-12-09)

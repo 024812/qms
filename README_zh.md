@@ -4,7 +4,7 @@
 
 QMS 是一个模块化的家庭物品管理系统，基于 Next.js 16、React 19、Better Auth、Neon Serverless PostgreSQL、Drizzle ORM 和 Vercel 构建。
 
-当前版本：`2026.12.9`
+当前版本：`2026.12.14`
 
 ## 当前标准
 
@@ -70,6 +70,8 @@ Settings、dashboard、users、admin、analytics、reports、authentication 等�
 - `GET /api/<module>/:id` — 查询单条详情
 - `PATCH /api/<module>/:id` — 部分更新（传 `null` 清空可空字段）
 - `DELETE /api/<module>/:id` — 删除记录
+- `GET / POST /api/usage` 与 `GET / PATCH / PUT / DELETE /api/usage/:id` — 被子使用记录管理
+- `POST / DELETE /api/upload` — 跨模块通用图片上传与附件绑定（支持 Session Cookie 或 Agent Bearer Token）
 
 支持模块：`quilts`、`cards`、`paddles`、`antiques`、`maps`、`spirits`。
 

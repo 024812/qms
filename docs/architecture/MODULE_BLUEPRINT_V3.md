@@ -4,7 +4,7 @@
 >
 > 发布日期：`2026-12-04`
 >
-> 适用基线：QMS `2026.12.9`，Next.js 16.5 App Router、React 19.3、Drizzle ORM 0.45、Better Auth 1.7、Zod 4.6。
+> 适用基线：QMS `2026.12.14`，Next.js 16.5 App Router、React 19.3、Drizzle ORM 0.45、Better Auth 1.7、Zod 4.6。
 >
 > 本文是新增子模块的唯一当前蓝图。`MODULE_BLUEPRINT_V2.md` 保留作迁移历史，不再作为新模块模板。
 
@@ -360,7 +360,9 @@ npm run build
 - `npm ci`、lint、type-check、test、build 的完整结果。
 - lockfile 的审计结果和生产运行时兼容性。
 
-最新基线验证记录（2026-12-09，版本 `2026.12.9`，隔离副本 `C:\temp\qms-review-20261204`）：在 `2026.12.4` 零漏洞依赖基线（`838` 个依赖包，`npm audit --json` 0 漏洞）之上完成深色优先 Linear/Raycast 设计系统、内嵌悬浮画布外壳、命令面板、登录页与工作台首页重塑；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**35 个测试文件 / 376 个测试**、`build`（Next.js `16.5.0`、`117/117` 静态页）均通过。
+最新基线验证记录（2026-12-14，版本 `2026.12.14`，隔离副本 `C:\temp\qms`）：在 `2026.12.9` 基线之上新增通用图片上传接口 `/api/upload` 与 Agent API 使用记录工具（`usage.get` / `usage.update` / `usage.delete`），修复 `updateQuiltSchema` 局部更新默认注入 `currentStatus: 'STORAGE'` 缺陷并补齐 `updateUsageRecord` 重开行锁冲突检测；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**38 个测试文件 / 402 个测试**、`build`（`118/118` 静态页）均通过。
+
+历史基线验证记录（2026-12-09，版本 `2026.12.9`，隔离副本 `C:\temp\qms-review-20261204`）：在 `2026.12.4` 零漏洞依赖基线（`838` 个依赖包，`npm audit --json` 0 漏洞）之上完成深色优先 Linear/Raycast 设计系统、内嵌悬浮画布外壳、命令面板、登录页与工作台首页重塑；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**35 个测试文件 / 376 个测试**、`build`（Next.js `16.5.0`、`117/117` 静态页）均通过。
 
 历史基线验证记录（2026-12-04，版本 `2026.12.4`，隔离副本 `C:\temp\qms-review-20261204`）：共 `838` 个依赖包且 `npm audit --json` 为 `0` 漏洞（已消除 `cross-spawn` 严重 CVE）；`lint:check`（0 错误 / 0 警告，含 4 条重新启用的 React Compiler 规则）、`type-check`（0 错误，TypeScript 6 已移除 `ignoreDeprecations`）、**35 个测试文件 / 376 个测试**、`build`（Next.js `16.5.0`、`117/117` 静态页）均通过。
 

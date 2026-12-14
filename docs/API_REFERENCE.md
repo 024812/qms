@@ -337,11 +337,28 @@ Every API client can safely consume top-level `meta` uniformly across all 6 modu
 #### Update Quilt
 
 - **Endpoint**: `PATCH /api/quilts/:id` (also accepts `PUT`)
-- **Request Body**: Partial or full update object.
+- **Request Body**: Partial or full update object. Omitting `currentStatus` preserves the stored status (never resets an active quilt to `STORAGE`); send `null` to clear nullable optional fields (`notes`, `brand`, `packagingInfo`, `materialDetails`, `purchaseDate`).
 
 #### Delete Quilt
 
 - **Endpoint**: `DELETE /api/quilts/:id`
+
+#### Quilt Usage Records (`/api/usage`)
+
+Session-authenticated REST surface for quilt usage history (external AI agents should use the `usage.*` tools on `POST /api/agent/tools` instead).
+
+- **List Usage Records**: `GET /api/usage`
+  - Query parameters: `quiltId` (optional), `limit` (1–100, default `50`), `offset` (default `0`).
+- **Create Usage Record**: `POST /api/usage`
+  - Request body: `quiltId` (required), `startDate` (ISO date, required), `endDate` (ISO date or `null`, optional), `usageType` (`REGULAR` | `GUEST` | `SPECIAL_OCCASION` | `SEASONAL_ROTATION`, default `REGULAR`), `notes` (string <= 500 chars or `null`, optional).
+  - Returns `201 Created`; returns `409 ALREADY_EXISTS` if creating an active record (`endDate: null`) when the quilt already has an active record.
+- **Get Usage Record by ID**: `GET /api/usage/:id`
+- **Update Usage Record**: `PATCH /api/usage/:id` (also accepts `PUT`)
+  - Request body: partial update accepting `startDate`, `endDate` (nullable to reopen a closed record; returns `409 ALREADY_EXISTS` if another active record exists for the quilt), `usageType`, and `notes` (nullable). Automatically keeps the quilt's `IN_USE`/`STORAGE` status in sync.
+- **End Active Usage Record**: `POST /api/usage/end`
+  - Request body: `quiltId` (required), `endDate` (ISO date, required), `notes` (optional).
+- **Delete Usage Record**: `DELETE /api/usage/:id`
+  - Deletes the record and syncs the quilt's status if the deleted record was active.
 
 ---
 
@@ -491,6 +508,6 @@ If you are building or integrating an AI agent (such as OpenClaw), do **not** ca
 - **Authentication**: Bearer token created under **Settings -> Agent API Keys**.
 - Supports idempotency keys, dry runs, and audit logging. A successful response can be replayed for the same key and request, but reservation, business write, and success recording are separate commits; exactly-once execution and crash-proof recovery are not guaranteed.
 
-Each tool requires one scope, derived from the API key owner's active modules rather than configured per key. Every registered module grants `read:<module>` and `write:<module>`; `quilts` additionally grants `read:usage` / `write:usage`; `read:settings` is granted to every valid key; administrators receive `*`. Registering a new module therefore adds its scope pair automatically — no API change is required. A tool whose scope the key does not hold returns `403` with `Missing agent scope: <scope>`.
+Each tool requires one scope, derived from the API key owner's active modules rather than configured per key. Every registered module grants `read:<module>` and `write:<module>`; `quilts` additionally grants `read:usage` / `write:usage` (covering `usage.search`, `usage.get`, `usage.create`, `usage.update`, `usage.end`, and `usage.delete`); `read:settings` is granted to every valid key; administrators receive `*`. Registering a new module therefore adds its scope pair automatically — no API change is required. A tool whose scope the key does not hold returns `403` with `Missing agent scope: <scope>`. Domain errors map to standard HTTP status codes (`400` validation/business rule failures, `404` missing record, `409` active-record or idempotency conflict).
 
-The tool list is defined once in `src/lib/agent/tool-names.ts`; the dispatcher's Zod enum and the published OpenAPI `tool` enum both read it, and a test asserts the two sets are identical.
+The tool list is defined once in `src/lib/agent/tool-names.ts`; the dispatcher's Zod enum and the published OpenAPI `tool` enum both read it, and a test asserts the two sets are identical. For image uploads with an Agent API key, call `POST` / `DELETE /api/upload` directly with the same Bearer token.

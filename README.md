@@ -2,7 +2,7 @@
 
 QMS is a modular family item management system built with Next.js 16, React 19, Better Auth, Neon Serverless PostgreSQL, Drizzle ORM, and Vercel.
 
-Current release: `2026.12.9`
+Current release: `2026.12.14`
 
 ## What Is Standardized
 
@@ -68,6 +68,8 @@ All modules provide a uniform external REST API with an `ApiResponse<T>` envelop
 - `GET /api/<module>/:id` — Get a single record
 - `PATCH /api/<module>/:id` — Partial update (send `null` to clear fields)
 - `DELETE /api/<module>/:id` — Delete a record
+- `GET / POST /api/usage` & `GET / PATCH / PUT / DELETE /api/usage/:id` — Quilt usage record management
+- `POST / DELETE /api/upload` — Universal image upload & attachment across all modules (Session cookie or Agent Bearer token)
 
 Supported modules: `quilts`, `cards`, `paddles`, `antiques`, `maps`, `spirits`.
 

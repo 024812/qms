@@ -1,6 +1,6 @@
 # QMS Project Summary
 
-当前版本：`2026.12.9`
+当前版本：`2026.12.14`
 
 ## 当前定位
 
@@ -60,6 +60,12 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 已成功写入的 `idempotencyKey` 会记录到 `agent_idempotency_keys`，重复请求可以安全重放。
 - Agent API keys 存为数据库哈希，继承创建者的角色和模块权限，不暴露通用数据库访问能力。
 - 每次 Agent 调用都绑定 API key 所属 `userId`；审计日志的 `userId` 和 metadata 中的 `actorUserId` 用于追踪责任主体。该绑定用于权限继承和审计，不改变家庭业务数据共享模型。
+
+## 2026.12.14 API 增强与修复重点
+
+- 新增通用图片上传与附件绑定接口 `POST` / `DELETE /api/upload`（`src/lib/image-upload.ts`、`src/app/api/upload/route.ts`），支持 `multipart/form-data` 与 JSON Base64、魔数校验、Web Session 与 Agent Bearer 双鉴权，覆盖全部 6 个已注册模块。
+- 为 Agent API 新增被子历史使用记录的查询、编辑与删除工具（`usage.get`、`usage.update`、`usage.delete`），补齐 `dryRun` 原记录预览、日期范围校验、领域错误 `400`/`404`/`409` 状态码映射及审计日志 `Date` ISO 序列化，并同步更新 OpenAPI 与 `public/AGENT_API.md` / `docs/API_REFERENCE.md`。
+- 修复 `updateQuiltSchema` 对 `currentStatus` 隐式注入默认值 `'STORAGE'` 导致仅修改备注等局部更新误中断使用中记录的 Bug，并支持传 `null` 清空可空字段；为 `updateUsageRecord` 重开历史记录补齐 `FOR UPDATE` 活跃冲突行锁与 REST `/api/usage/[id]` 的 `PATCH` / `usageType` / `409` 支持（`38` 套件 / `402` 测试通过、`118/118` 页面构建通过）。
 
 ## 2026.12.9 UI 体系与外壳升级重点
 

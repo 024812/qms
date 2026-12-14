@@ -219,7 +219,7 @@ export async function parseQuiltWorkbook(fileData: string): Promise<ParsedImport
         name: data.name ?? '',
         season: data.season,
         color: data.color,
-        brand: data.brand,
+        brand: data.brand ?? undefined,
         location: data.location,
       })),
     },

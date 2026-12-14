@@ -70,4 +70,16 @@ describe('agent OpenAPI route', () => {
 
     expect(body.components.schemas.QuiltSearchInput.properties.status.enum).toContain('LOST');
   });
+
+  it('advertises usage record get, update, and delete tools and input schemas', async () => {
+    const response = await GET();
+    const body = await response.json();
+    const advertised: string[] = body.components.schemas.AgentToolRequest.properties.tool.enum;
+
+    expect(advertised).toContain('usage.get');
+    expect(advertised).toContain('usage.update');
+    expect(advertised).toContain('usage.delete');
+    expect(body.components.schemas.UsageUpdateInput.required).toEqual(['id']);
+    expect(body.components.schemas.UsageDeleteInput.required).toEqual(['id']);
+  });
 });

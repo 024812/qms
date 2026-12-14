@@ -23,7 +23,8 @@ vi.mock('@/lib/api/route-auth', () => ({
 vi.mock('@/lib/data/usage', () => dataMocks);
 
 import { POST as createUsage } from '@/app/api/usage/route';
-import { PUT as updateUsage } from '@/app/api/usage/[id]/route';
+import { PATCH as patchUsage, PUT as updateUsage } from '@/app/api/usage/[id]/route';
+import { ConflictError } from '@/lib/data/errors';
 
 function jsonRequest(url: string, body: unknown) {
   return new NextRequest(url, {
@@ -80,5 +81,46 @@ describe('usage compatibility API validation', () => {
 
     expect(response.status).toBe(400);
     expect(dataMocks.updateUsageRecord).not.toHaveBeenCalled();
+  });
+
+  it('supports PATCH updates including usageType and maps ConflictError to 409', async () => {
+    dataMocks.getUsageRecordById.mockResolvedValue({
+      id: 'usage-1',
+      quiltId: 'quilt-1',
+      startDate: new Date('2026-07-17T00:00:00.000Z'),
+      endDate: new Date('2026-07-18T00:00:00.000Z'),
+    });
+    dataMocks.updateUsageRecord.mockRejectedValueOnce(
+      new ConflictError('UsageRecord', 'Quilt already has an active usage record')
+    );
+
+    const response = await patchUsage(
+      jsonRequest('http://localhost/api/usage/usage-1', {
+        endDate: null,
+        usageType: 'SEASONAL_ROTATION',
+      }),
+      { params: Promise.resolve({ id: 'usage-1' }) }
+    );
+
+    expect(response.status).toBe(409);
+    expect(dataMocks.updateUsageRecord).toHaveBeenCalledWith(
+      'usage-1',
+      expect.objectContaining({ endDate: null, usageType: 'SEASONAL_ROTATION' })
+    );
+  });
+
+  it('maps ConflictError from POST /api/usage to 409', async () => {
+    dataMocks.createUsageRecord.mockRejectedValueOnce(
+      new ConflictError('UsageRecord', 'Quilt already has an active usage record')
+    );
+
+    const response = await createUsage(
+      jsonRequest('http://localhost/api/usage', {
+        quiltId: 'quilt-1',
+        startDate: '2026-12-14T00:00:00.000Z',
+      })
+    );
+
+    expect(response.status).toBe(409);
   });
 });

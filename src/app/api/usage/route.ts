@@ -11,9 +11,11 @@ import {
   createUsageRecord as createUsageRecordData,
   getUsageRecordsWithQuilts,
 } from '@/lib/data/usage';
+import { ConflictError } from '@/lib/data/errors';
 import { sanitizeApiInput } from '@/lib/sanitization';
 import {
   createBadRequestResponse,
+  createConflictResponse,
   createValidationErrorResponse,
   createInternalErrorResponse,
   createSuccessResponse,
@@ -131,6 +133,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof SyntaxError) {
       return createBadRequestResponse('Request body must be valid JSON');
+    }
+    if (error instanceof ConflictError) {
+      return createConflictResponse(error.message);
     }
     return createInternalErrorResponse('创建使用记录失败', error);
   }

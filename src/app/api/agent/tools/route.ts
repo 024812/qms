@@ -13,10 +13,12 @@ import {
   createBadRequestResponse,
   createConflictResponse,
   createInternalErrorResponse,
+  createNotFoundResponse,
   createSuccessResponse,
   createValidationErrorResponse,
 } from '@/lib/api/response';
 import { zodFieldErrors } from '@/lib/api/action-result';
+import { ConflictError, RecordNotFoundError } from '@/lib/data/errors';
 import { getCardById, getCards, saveCard } from '@/lib/data/cards';
 import {
   countAntiques,
@@ -41,6 +43,7 @@ import {
   updateSpirit,
 } from '@/lib/data/spirits';
 import {
+  QuiltBusinessRuleError,
   countQuilts,
   getQuiltById,
   getQuilts,
@@ -50,7 +53,9 @@ import {
 import { getAppSettings, getDatabaseStats, getSystemInfo } from '@/lib/data/settings';
 import {
   createUsageRecord,
+  deleteUsageRecord,
   getActiveUsageRecord,
+  getUsageRecordById,
   getUsageRecordsWithQuilts,
   updateUsageRecord,
 } from '@/lib/data/usage';
@@ -58,6 +63,16 @@ import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/
 import { QUILT_STATUSES, createQuiltSchema, updateQuiltSchema } from '@/lib/validations/quilt';
 
 const MAX_AGENT_REQUEST_CHARS = 1024 * 1024;
+
+class AgentValidationError extends Error {
+  readonly fieldErrors: Record<string, string[]>;
+
+  constructor(message: string, fieldErrors: Record<string, string[]>) {
+    super(message);
+    this.name = 'AgentValidationError';
+    this.fieldErrors = fieldErrors;
+  }
+}
 
 const toolSchema = z.object({
   tool: z.enum(AGENT_TOOL_NAMES),
@@ -126,24 +141,52 @@ const usageSearchSchema = z.object({
   offset: z.coerce.number().int().min(0).optional().default(0),
 });
 
-const usageCreateSchema = z.object({
-  quiltId: z.string().min(1),
-  startDate: z.coerce.date(),
-  endDate: z.coerce.date().nullable().optional(),
-  usageType: z
-    .enum(['REGULAR', 'GUEST', 'SPECIAL_OCCASION', 'SEASONAL_ROTATION'])
-    .optional()
-    .default('REGULAR'),
-  notes: z.string().nullable().optional(),
-});
+const usageCreateSchema = z
+  .object({
+    quiltId: z.string().trim().min(1),
+    startDate: z.coerce.date(),
+    endDate: z.coerce.date().nullable().optional(),
+    usageType: z
+      .enum(['REGULAR', 'GUEST', 'SPECIAL_OCCASION', 'SEASONAL_ROTATION'])
+      .optional()
+      .default('REGULAR'),
+    notes: z.string().max(500).nullable().optional(),
+  })
+  .refine(input => !input.endDate || input.endDate >= input.startDate, {
+    message: 'End date must be on or after start date',
+    path: ['endDate'],
+  });
+
+const usageUpdateSchema = z
+  .object({
+    id: z.string().trim().min(1),
+    startDate: z.coerce.date().optional(),
+    endDate: z.coerce.date().nullable().optional(),
+    usageType: z.enum(['REGULAR', 'GUEST', 'SPECIAL_OCCASION', 'SEASONAL_ROTATION']).optional(),
+    notes: z.string().max(500).nullable().optional(),
+  })
+  .refine(
+    input =>
+      input.startDate !== undefined ||
+      input.endDate !== undefined ||
+      input.usageType !== undefined ||
+      input.notes !== undefined,
+    {
+      message: 'At least one field to update is required',
+    }
+  )
+  .refine(input => !input.startDate || !input.endDate || input.endDate >= input.startDate, {
+    message: 'End date must be on or after start date',
+    path: ['endDate'],
+  });
 
 const usageEndSchema = z.object({
-  quiltId: z.string().min(1),
+  quiltId: z.string().trim().min(1),
   endDate: z.coerce
     .date()
     .optional()
     .default(() => new Date()),
-  notes: z.string().optional(),
+  notes: z.string().max(500).nullable().optional(),
 });
 
 const cardSearchSchema = z.object({
@@ -450,8 +493,11 @@ const scopeByTool: Record<z.infer<typeof toolSchema>['tool'], AgentScope> = {
   'quilts.update': 'write:quilts',
   'quilts.changeStatus': 'write:quilts',
   'usage.search': 'read:usage',
+  'usage.get': 'read:usage',
   'usage.create': 'write:usage',
+  'usage.update': 'write:usage',
   'usage.end': 'write:usage',
+  'usage.delete': 'write:usage',
   'cards.search': 'read:cards',
   'cards.get': 'read:cards',
   'cards.create': 'write:cards',
@@ -505,6 +551,9 @@ function safeAuditInput(value: unknown, depth = 0): unknown {
   if (depth > 3 || value === null || typeof value === 'boolean' || typeof value === 'number') {
     return value;
   }
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value.toISOString();
+  }
   if (typeof value === 'string') return value.slice(0, 128);
   if (Array.isArray(value)) return value.slice(0, 20).map(item => safeAuditInput(item, depth + 1));
   if (typeof value === 'object') {
@@ -525,8 +574,11 @@ function parseAuditInput(request: ToolRequest): unknown {
     'quilts.update': quiltUpdateSchema,
     'quilts.changeStatus': quiltStatusSchema,
     'usage.search': usageSearchSchema,
+    'usage.get': idSchema,
     'usage.create': usageCreateSchema,
+    'usage.update': usageUpdateSchema,
     'usage.end': usageEndSchema,
+    'usage.delete': idSchema,
     'cards.search': cardSearchSchema,
     'cards.get': idSchema,
     'cards.create': cardWriteSchema,
@@ -803,6 +855,21 @@ export async function POST(request: NextRequest) {
     });
 
     if (error instanceof z.ZodError) return validationResponse(error);
+    if (error instanceof AgentValidationError) {
+      return createValidationErrorResponse(error.message, error.fieldErrors);
+    }
+    if (error instanceof QuiltBusinessRuleError) {
+      return createValidationErrorResponse(
+        'Quilt business rule validation failed',
+        error.fieldErrors
+      );
+    }
+    if (error instanceof RecordNotFoundError) {
+      return createNotFoundResponse(error.resource);
+    }
+    if (error instanceof ConflictError) {
+      return createConflictResponse(error.message);
+    }
     return createInternalErrorResponse('Agent tool execution failed', error);
   }
 }
@@ -847,22 +914,64 @@ async function callTool(request: z.infer<typeof toolSchema>, agent: AgentIdentit
       const input = usageSearchSchema.parse(request.input);
       return { records: await getUsageRecordsWithQuilts(input) };
     }
+    case 'usage.get': {
+      const { id } = idSchema.parse(request.input);
+      return { record: await getUsageRecordById(id) };
+    }
     case 'usage.create': {
       const input = usageCreateSchema.parse(request.input);
       if (request.dryRun) return { planned: input };
       return { record: await createUsageRecord(input) };
     }
+    case 'usage.update': {
+      const input = usageUpdateSchema.parse(request.input);
+      const existing = await getUsageRecordById(input.id);
+      if (!existing) throw new RecordNotFoundError('UsageRecord', input.id);
+
+      const nextStartDate = new Date(input.startDate ?? existing.startDate);
+      const nextEndDate =
+        input.endDate === undefined
+          ? existing.endDate
+            ? new Date(existing.endDate)
+            : null
+          : input.endDate;
+      if (nextEndDate && nextEndDate < nextStartDate) {
+        throw new AgentValidationError('Agent tool input validation failed', {
+          endDate: ['End date must be on or after start date'],
+        });
+      }
+
+      if (request.dryRun) return { planned: input, existing };
+      const { id, ...changes } = input;
+      const record = await updateUsageRecord(id, changes);
+      if (!record) throw new RecordNotFoundError('UsageRecord', id);
+      return { record };
+    }
     case 'usage.end': {
       const input = usageEndSchema.parse(request.input);
       if (request.dryRun) return { planned: input };
       const activeRecord = await getActiveUsageRecord(input.quiltId);
-      if (!activeRecord) throw new Error('No active usage record for quilt');
+      if (!activeRecord) throw new RecordNotFoundError('Active usage record', input.quiltId);
+      if (input.endDate < new Date(activeRecord.startDate)) {
+        throw new AgentValidationError('Agent tool input validation failed', {
+          endDate: ['End date must be on or after start date'],
+        });
+      }
       return {
         record: await updateUsageRecord(activeRecord.id, {
           endDate: input.endDate,
-          notes: input.notes,
+          ...(input.notes !== undefined ? { notes: input.notes } : {}),
         }),
       };
+    }
+    case 'usage.delete': {
+      const { id } = idSchema.parse(request.input);
+      const existing = await getUsageRecordById(id);
+      if (!existing) throw new RecordNotFoundError('UsageRecord', id);
+      if (request.dryRun) return { planned: { id, action: 'delete' }, existing };
+      const deleted = await deleteUsageRecord(id);
+      if (!deleted) throw new RecordNotFoundError('UsageRecord', id);
+      return { deleted: true, id };
     }
     case 'cards.search': {
       const input = cardSearchSchema.parse(request.input);

@@ -176,33 +176,48 @@ const baseQuiltSchemaObject = z.object({
     .min(1, 'Fill material is required')
     .max(50, 'Fill material too long (max 50 characters)')
     .trim(),
-  materialDetails: z.string().max(500, 'Material details too long (max 500 characters)').optional(),
+  materialDetails: z
+    .string()
+    .max(500, 'Material details too long (max 500 characters)')
+    .nullable()
+    .optional(),
   color: z
     .string()
     .min(1, 'Color is required')
     .max(30, 'Color too long (max 30 characters)')
     .trim(),
-  brand: z.string().max(50, 'Brand too long (max 50 characters)').optional(),
+  brand: z.string().max(50, 'Brand too long (max 50 characters)').nullable().optional(),
   purchaseDate: z
     .date()
     .refine(date => date <= new Date(), 'Purchase date cannot be in the future')
+    .nullable()
     .optional(),
   location: z
     .string()
     .min(1, 'Location is required')
     .max(100, 'Location too long (max 100 characters)')
     .trim(),
-  packagingInfo: z.string().max(200, 'Packaging info too long (max 200 characters)').optional(),
-  currentStatus: QuiltStatusSchema.optional().default('STORAGE'),
-  notes: z.string().max(1000, 'Notes too long (max 1000 characters)').optional(),
+  packagingInfo: z
+    .string()
+    .max(200, 'Packaging info too long (max 200 characters)')
+    .nullable()
+    .optional(),
+  currentStatus: QuiltStatusSchema.optional(),
+  notes: z.string().max(1000, 'Notes too long (max 1000 characters)').nullable().optional(),
   imageUrl: z.union([z.url('Invalid image URL'), z.literal('')]).optional(),
   thumbnailUrl: z.union([z.url('Invalid thumbnail URL'), z.literal('')]).optional(),
   mainImage: imageReferenceSchema.optional().nullable(),
   attachmentImages: attachmentImagesSchema.optional().nullable(),
 });
 
-// Create Quilt Schema with refinements
-export const createQuiltSchema = baseQuiltSchemaObject.superRefine(refineQuiltBusinessRules);
+// Create Quilt Schema with refinements (default status applies only on create;
+// keeping the default off `baseQuiltSchemaObject` ensures `.partial()` on
+// `updateQuiltSchema` never injects `currentStatus: 'STORAGE'` into partial updates).
+export const createQuiltSchema = baseQuiltSchemaObject
+  .extend({
+    currentStatus: QuiltStatusSchema.optional().default('STORAGE'),
+  })
+  .superRefine(refineQuiltBusinessRules);
 
 // Update Quilt Schema (uses base object for partial support)
 //

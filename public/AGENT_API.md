@@ -120,6 +120,7 @@ Read tools:
 - `quilts.search`
 - `quilts.get`
 - `usage.search`
+- `usage.get`
 - `cards.search`
 - `cards.get`
 - `paddles.search`
@@ -138,7 +139,9 @@ Write tools:
 - `quilts.update`
 - `quilts.changeStatus`
 - `usage.create`
+- `usage.update`
 - `usage.end`
+- `usage.delete`
 - `cards.create`
 - `cards.update`
 - `paddles.create`
@@ -211,6 +214,24 @@ curl https://qms.414080.xyz/api/agent/tools \
   -H "Authorization: Bearer $QMS_AGENT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"tool":"quilts.changeStatus","input":{"quiltId":"quilt-id","status":"IN_USE"},"confirm":true,"idempotencyKey":"agent-run-20260602-0002"}'
+```
+
+Edit a historical or active usage record (send `endDate: null` to reopen, or `notes: null` to clear notes; quilt `IN_USE`/`STORAGE` status stays in sync automatically):
+
+```bash
+curl https://qms.414080.xyz/api/agent/tools \
+  -H "Authorization: Bearer $QMS_AGENT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"tool":"usage.update","input":{"id":"usage-record-id","startDate":"2026-12-14T00:00:00+08:00","notes":"Corrected start date"},"confirm":true,"idempotencyKey":"agent-run-20261214-0001"}'
+```
+
+Delete an erroneous usage record (preview first with `dryRun: true`):
+
+```bash
+curl https://qms.414080.xyz/api/agent/tools \
+  -H "Authorization: Bearer $QMS_AGENT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"tool":"usage.delete","input":{"id":"usage-record-id"},"dryRun":true}'
 ```
 
 ## Agent Instructions

@@ -83,6 +83,8 @@ export async function GET() {
             '400': { description: 'Invalid input' },
             '401': { description: 'Missing or invalid bearer token' },
             '403': { description: 'Missing required scope' },
+            '404': { description: 'Referenced record not found' },
+            '409': { description: 'Conflict with existing state or idempotency key' },
           },
         },
       },
@@ -118,7 +120,14 @@ export async function GET() {
             '`read:settings` is granted to every authenticated key;',
             '`*` is granted to administrators only.',
           ].join(' '),
-          enum: ['*', ...MODULE_AGENT_SCOPES, 'read:usage', 'write:usage', 'read:settings', 'admin:settings'],
+          enum: [
+            '*',
+            ...MODULE_AGENT_SCOPES,
+            'read:usage',
+            'write:usage',
+            'read:settings',
+            'admin:settings',
+          ],
         },
         QuiltSearchInput: {
           type: 'object',
@@ -135,9 +144,31 @@ export async function GET() {
           properties: {
             quiltId: { type: 'string' },
             startDate: { type: 'string', format: 'date-time' },
-            endDate: { type: 'string', format: 'date-time' },
+            endDate: { type: ['string', 'null'], format: 'date-time' },
             usageType: { type: 'string', enum: enums.usageType },
-            notes: { type: 'string' },
+            notes: { type: ['string', 'null'], maxLength: 500 },
+          },
+        },
+        UsageUpdateInput: {
+          type: 'object',
+          required: ['id'],
+          description:
+            'Partial update for a historical or active usage record. Send `endDate: null` to reopen a closed record (fails with 409 if the quilt already has an active record), or `notes: null` to clear notes. Automatically keeps the quilt IN_USE/STORAGE status in sync.',
+          properties: {
+            id: { type: 'string', minLength: 1 },
+            startDate: { type: 'string', format: 'date-time' },
+            endDate: { type: ['string', 'null'], format: 'date-time' },
+            usageType: { type: 'string', enum: enums.usageType },
+            notes: { type: ['string', 'null'], maxLength: 500 },
+          },
+        },
+        UsageDeleteInput: {
+          type: 'object',
+          required: ['id'],
+          description:
+            'Delete a usage record by ID. Automatically syncs the quilt status if the deleted record was active.',
+          properties: {
+            id: { type: 'string', minLength: 1 },
           },
         },
         CardSearchInput: {

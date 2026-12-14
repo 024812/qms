@@ -426,7 +426,10 @@ export async function updateUsageRecordAction(input: {
       success: true,
       data: record,
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof ConflictError) {
+      return conflictErrorResult(error.message);
+    }
     return internalErrorResult('Failed to update usage record');
   }
 }

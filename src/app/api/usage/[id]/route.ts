@@ -8,9 +8,12 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { getUsageRecordById, updateUsageRecord, deleteUsageRecord } from '@/lib/data/usage';
+import { ConflictError } from '@/lib/data/errors';
 import { sanitizeApiInput } from '@/lib/sanitization';
+import { UsageTypeSchema } from '@/lib/validations/quilt';
 import {
   createBadRequestResponse,
+  createConflictResponse,
   createSuccessResponse,
   createValidationErrorResponse,
   createNotFoundResponse,
@@ -23,6 +26,7 @@ import { zodFieldErrors } from '@/lib/api/action-result';
 const updateUsageRecordSchema = z.object({
   startDate: z.coerce.date().optional(),
   endDate: z.coerce.date().optional().nullable(),
+  usageType: UsageTypeSchema.optional(),
   notes: z.string().max(500).optional().nullable(),
 });
 
@@ -115,9 +119,14 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (error instanceof SyntaxError) {
       return createBadRequestResponse('Request body must be valid JSON');
     }
+    if (error instanceof ConflictError) {
+      return createConflictResponse(error.message);
+    }
     return createInternalErrorResponse('更新使用记录失败', error);
   }
 }
+
+export const PATCH = PUT;
 
 /**
  * DELETE /api/usage/[id]

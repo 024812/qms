@@ -21,8 +21,11 @@ export const AGENT_TOOL_NAMES = [
   'quilts.changeStatus',
   // usage (part of the quilts domain)
   'usage.search',
+  'usage.get',
   'usage.create',
+  'usage.update',
   'usage.end',
+  'usage.delete',
   // cards
   'cards.search',
   'cards.get',

@@ -153,6 +153,15 @@ describe('createQuiltSchema business rules', () => {
     expect(createQuiltSchema.safeParse(validCreatePayload).success).toBe(true);
   });
 
+  it('defaults currentStatus to STORAGE when omitted on create', () => {
+    const result = createQuiltSchema.safeParse(validCreatePayload);
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.currentStatus).toBe('STORAGE');
+    }
+  });
+
   it('rejects a weight that does not match the season', () => {
     const result = createQuiltSchema.safeParse({ ...validCreatePayload, weightGrams: 200 });
 
@@ -177,9 +186,31 @@ describe('createQuiltSchema business rules', () => {
 });
 
 describe('updateQuiltSchema business rules', () => {
-  it('still accepts an id-only payload', () => {
+  it('still accepts an id-only payload without injecting a default currentStatus', () => {
     // Existing contract relied on by src/lib/__tests__/quilt-id-validation.test.ts.
-    expect(updateQuiltSchema.safeParse({ id: 'q-1' }).success).toBe(true);
+    // Crucially, omitting `currentStatus` must leave it `undefined` rather than
+    // defaulting to `STORAGE`, otherwise partial updates (e.g. notes-only) would
+    // silently flip an IN_USE quilt back to STORAGE and end its active usage record.
+    const result = updateQuiltSchema.safeParse({ id: 'q-1', notes: 'Updated note' });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.currentStatus).toBeUndefined();
+      expect(result.data.notes).toBe('Updated note');
+    }
+  });
+
+  it('accepts null values to clear nullable optional fields', () => {
+    const result = updateQuiltSchema.safeParse({
+      id: 'q-1',
+      notes: null,
+      brand: null,
+      packagingInfo: null,
+      materialDetails: null,
+      purchaseDate: null,
+    });
+
+    expect(result.success).toBe(true);
   });
 
   it('applies the rules to the fields the patch actually supplies', () => {

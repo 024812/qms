@@ -18,7 +18,7 @@
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 import { db, type Tx } from '@/db';
 import { usageRecords, quilts } from '@/db/schema';
-import { eq, desc, and, isNull, sql } from 'drizzle-orm';
+import { eq, desc, and, isNull, ne, sql } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { ConflictError } from '@/lib/data/errors';
 import { type UsageRecord } from '@/lib/database/types';
@@ -262,7 +262,10 @@ export async function getUsageRecordsWithQuilts(
   cacheLife('moduleList');
   const tags = [usageCacheTags.root, usageCacheTags.list, quiltsCacheTags.root];
   if (filters.quiltId) {
-    tags.push(usageCacheTags.slice('quilt', filters.quiltId), quiltsCacheTags.item(filters.quiltId));
+    tags.push(
+      usageCacheTags.slice('quilt', filters.quiltId),
+      quiltsCacheTags.item(filters.quiltId)
+    );
   }
   cacheTag(...tags);
 
@@ -444,6 +447,25 @@ export async function updateUsageRecord(
       const nextStartDate = data.startDate ?? current.startDate;
       const nextEndDate = data.endDate === undefined ? current.endDate : data.endDate;
       assertValidUsageDates(nextStartDate, nextEndDate);
+
+      if (nextEndDate == null && current.endDate !== null) {
+        const [existingActive] = await tx
+          .select({ id: usageRecords.id })
+          .from(usageRecords)
+          .where(
+            and(
+              eq(usageRecords.quiltId, current.quiltId),
+              isNull(usageRecords.endDate),
+              ne(usageRecords.id, id)
+            )
+          )
+          .limit(1)
+          .for('update');
+
+        if (existingActive) {
+          throw new ConflictError('UsageRecord', 'Quilt already has an active usage record');
+        }
+      }
 
       const [record] = await tx
         .update(usageRecords)

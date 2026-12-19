@@ -37,7 +37,7 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 生产和开发迁移目标均为 Neon Postgres。
 - 不使用本地 `localhost:5432` 数据库作为本项目迁移目标。
 - Drizzle schema 位于 `src/db/schema.ts`，SQL migrations 位于 `drizzle/`。
-- 当前 Neon 迁移历史已应用到 `0007_gifted_morlocks`；该迁移校正 Quilt 编号序列、清理重复活跃使用记录，并建立单 Quilt 单活跃记录唯一索引。
+- 当前 Neon 迁移历史已应用到 `0010_add_lost_to_quilt_status`（含 Quilt 编号序列/单活跃使用记录唯一索引、新模块建表与扩展字段，以及补齐历史 `"QuiltStatus"` 枚举中的 `'LOST'` 值）。
 - 标准迁移命令是 `npm run db:migrate`。
 
 ### 缓存策略

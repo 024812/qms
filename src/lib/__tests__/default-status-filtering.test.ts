@@ -256,8 +256,7 @@ describe('DAL default terminal status exclusion', () => {
       await getQuilts({});
       const query = compileLastWhere();
       expect(query).not.toBeNull();
-      expect(query!.sql).toContain('"current_status" <>');
-      expect(query!.params).toEqual(['LOST']);
+      expect(query!.sql).toContain('"current_status"::text <> \'LOST\'');
     });
 
     it('allows explicit status=LOST, multi-status statuses=[LOST], and includeLost=true', async () => {

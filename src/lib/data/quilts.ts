@@ -23,7 +23,7 @@ import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
 import { db, Tx } from '@/db';
 import { quilts, usageRecords } from '@/db/schema';
-import { eq, ne, inArray, gte, lte, sql, desc, and, isNull, type SQL } from 'drizzle-orm';
+import { eq, inArray, gte, lte, sql, desc, and, isNull, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { ConflictError, RecordNotFoundError } from '@/lib/data/errors';
 import { containsInsensitiveFilter, searchAnyColumn } from '@/lib/data/search';
@@ -143,7 +143,9 @@ function buildQuiltWhereClause(filters: QuiltFilters): SQL | undefined {
   } else if (status) {
     conditions.push(eq(quilts.currentStatus, status));
   } else if (includeLost !== true) {
-    conditions.push(ne(quilts.currentStatus, 'LOST'));
+    // Cast to text so default reads remain resilient even against legacy
+    // Prisma-era "QuiltStatus" enums before migration 0010 adds 'LOST'.
+    conditions.push(sql`${quilts.currentStatus}::text <> 'LOST'`);
   }
 
   if (minWeight !== undefined) conditions.push(gte(quilts.weightGrams, minWeight));

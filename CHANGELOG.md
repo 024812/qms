@@ -7,6 +7,15 @@ and this project uses npm-compatible date-based semantic versions in `YYYY.M.D` 
 
 ## [Unreleased]
 
+## [2026.12.19] - 2026-12-19
+
+### Default Terminal-Status Filtering & Cross-Module Logic Fixes (2026-12-19)
+
+- **Version Bump.** Bumped the date-based release version to `2026.12.19` across `package.json`, `package-lock.json`, root READMEs, and active documentation (including `GET /api/agent/openapi.json` `info.version`).
+- **Unified Default Hiding of Terminal/Departed Items.** Standardized list queries across all six collection modules so finished or departed items are hidden by default unless an explicit status filter or opt-in toggle/flag is supplied: `spirits` hides `status IN ('EMPTY', 'SOLD')` and `bottleStatus = 'EMPTY'` (`includeInactive: true`); `paddles`, `antiques`, `maps`, and `cards` hide `status = 'SOLD'` (`includeSold: true`); `quilts` hides `currentStatus = 'LOST'` (`includeLost: true`). Added accessible `<Switch>` toggles and clear in-stock default labels across all six list pages with key-symmetric `messages/{en,zh}.json` entries, plus `InteractiveCard` semantic cards for spirits/antiques and type/status badges on maps.
+- **Spirits Status Synchronization & Cards/API Consistency.** Added `resolveSyncedSpiritStatuses` in `src/lib/data/spirits.ts` so `status` and `bottleStatus` stay consistent on create/update (preserving valid `SOLD` + `SEALED` records); fixed `GET /api/cards` so omitting query params no longer flips `includeSold` to `true`; aligned `getCardStats().totalCards` to count active non-`SOLD` cards; expanded `CardToolbar` with `OTHER` sport, `SGC`/`CGC` grading companies, `GRADING`/`DISPLAY` statuses, controlled search, and fixed `CardsPageClient` React Query `initialData` caching so searches, filters, and pagination always fetch fresh results.
+- **Quilts List Wiring, Stats/Reports Accounting & Detail/Config Fixes.** Wired `QuiltsPageClient` search (debounced), controlled `AdvancedFilters`, server-side sorting, `includeLost`, and pagination into `useQuilts` / `getQuiltsAction`, and fixed `handleStatusChangeConfirm` to forward `startDate`/`endDate`; accounted for `LOST` quilts across dashboard (`overview.lostCount`, active `totalQuilts`), reports (`InventoryReport`, `StatusReport`, `AnalyticsReport`), and database statistics (`countQuilts({ includeLost: true })`); hardened URL enum whitelisting on `paddles`/`maps`/`quilts` Server Pages; fixed `hasMore` calculations and `soldDate` normalization in `antiques`/`maps`/`paddles` Actions; expanded `PaddleDetail` and `AntiqueDetail` to display sale info and extended fields; excluded `SOLD`/`EMPTY` items from module `statsConfig` valuations, added missing `TOOL`/`ATLAS` labels, fixed `maps/schema.ts` `formatCurrency` (`¥`), and added regression coverage in `src/lib/__tests__/default-status-filtering.test.ts`, `src/__tests__/default-status-api.test.ts`, and `src/__tests__/agent-openapi.test.ts` (`40` suites / `432` tests passing, `118/118` pages built).
+
 ## [2026.12.14] - 2026-12-14
 
 ### API Enhancements & Quilt/Usage Reliability Fixes (2026-12-14)

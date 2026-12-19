@@ -1,6 +1,6 @@
 # QMS Project Summary
 
-当前版本：`2026.12.14`
+当前版本：`2026.12.19`
 
 ## 当前定位
 
@@ -60,6 +60,12 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 已成功写入的 `idempotencyKey` 会记录到 `agent_idempotency_keys`，重复请求可以安全重放。
 - Agent API keys 存为数据库哈希，继承创建者的角色和模块权限，不暴露通用数据库访问能力。
 - 每次 Agent 调用都绑定 API key 所属 `userId`；审计日志的 `userId` 和 metadata 中的 `actorUserId` 用于追踪责任主体。该绑定用于权限继承和审计，不改变家庭业务数据共享模型。
+
+## 2026.12.19 默认隐藏终态与跨模块一致性修复重点
+
+- 统一全 6 个集合模块的默认列表可见性规则：未显式按状态筛选且未开启包含开关时，`spirits` 默认排除 `status IN ('EMPTY', 'SOLD')` 与 `bottleStatus = 'EMPTY'`（`includeInactive`），`paddles` / `antiques` / `maps` / `cards` 默认排除 `SOLD`（`includeSold`），`quilts` 默认排除 `LOST`（`includeLost`）；六个模块列表页统一提供无障碍切换开关与状态提示，REST API 与 Agent API / OpenAPI 同步支持并文档化。
+- 为藏酒写入增加 `resolveSyncedSpiritStatuses` 自动保持 `status` 与 `bottleStatus` 一致（允许 `SOLD + SEALED`）；修复 `GET /api/cards` 无查询参数时反转 `includeSold` 的缺陷、`getCardStats().totalCards` 计入已售出的问题及 `CardsPageClient` 条件查询误命中 `initialData` 缓存的问题，并在 `CardToolbar` 补齐 `OTHER` / `SGC` / `CGC` / `GRADING` / `DISPLAY` 与已售开关。
+- 将 `QuiltsPageClient` 的防抖搜索、受控 `AdvancedFilters`、服务端排序、分页及 `includeLost` 完整接入服务端查询并透传状态变更日期；仪表盘、报表与数据库统计完整纳入 `LOST` 口径；补齐 `paddles` / `maps` / `quilts` Server Page 枚举白名单、文玩/地图 `hasMore` 与 `soldDate` 归一化、底板与文玩详情页扩展字段展示、模块估值排除终态以及 `TOOL` / `ATLAS` 标签和 `¥` 币种格式（`40` 套件 / `432` 测试通过、`118/118` 页面构建通过）。
 
 ## 2026.12.14 API 增强与修复重点
 

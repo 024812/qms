@@ -51,13 +51,13 @@ API keys inherit the same subsystem permissions as the user who created them:
 Each tool requires one scope. Scopes are derived from the API key owner's
 active modules — they are not configured per key:
 
-| Scope | Granted when |
-| --- | --- |
-| `read:<module>` | the owner is subscribed to `<module>` |
-| `write:<module>` | the owner is subscribed to `<module>` |
-| `read:usage` / `write:usage` | the owner is subscribed to `quilts` |
-| `read:settings` | always (any valid API key) |
-| `*` | the owner is an admin |
+| Scope                        | Granted when                          |
+| ---------------------------- | ------------------------------------- |
+| `read:<module>`              | the owner is subscribed to `<module>` |
+| `write:<module>`             | the owner is subscribed to `<module>` |
+| `read:usage` / `write:usage` | the owner is subscribed to `quilts`   |
+| `read:settings`              | always (any valid API key)            |
+| `*`                          | the owner is an admin                 |
 
 `<module>` is one of the registered modules: `quilts`, `cards`, `spirits`,
 `paddles`, `antiques`, `maps`. Registering a new module automatically adds its
@@ -155,10 +155,10 @@ Write tools:
 
 Collection modules (`paddles`, `antiques`, `maps`, `spirits`) share the same tool shape:
 
-- `<module>.search` — filterable, paginated list (e.g. `status`, `search`, `limit`, `offset`).
+- `<module>.search` — filterable, paginated list (e.g. `status`, `search`, `limit`, `offset`). Terminal statuses are hidden by default when no explicit `status` filter is passed (`SOLD` for `cards`/`paddles`/`antiques`/`maps` via `includeSold: true`; `EMPTY`/`SOLD` and empty bottles for `spirits` via `includeInactive: true`; `LOST` for `quilts` via `includeLost: true`).
 - `<module>.get` — fetch one item by `id`.
 - `<module>.create` — required fields per module: `paddles` needs `name`; `antiques` needs `name` and `category`; `maps` needs `name` and `mapType`; `spirits` needs `name` and `spiritType`.
-- `<module>.update` — partial update, requires `id`. Send `null` to clear an optional field.
+- `<module>.update` — partial update, requires `id`. Send `null` to clear an optional field. For `spirits`, `status` and `bottleStatus` are automatically synchronized on create/update (while preserving valid `SOLD` + `SEALED` records).
 
 ## Examples
 
@@ -180,13 +180,22 @@ curl https://qms.414080.xyz/api/agent/tools \
   -d '{"tool":"cards.get","input":{"id":"card-id"}}'
 ```
 
-Search spirits by type:
+Search spirits by type (add `"includeInactive": true` to include `EMPTY` / `SOLD` bottles):
 
 ```bash
 curl https://qms.414080.xyz/api/agent/tools \
   -H "Authorization: Bearer $QMS_AGENT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"tool":"spirits.search","input":{"spiritType":"WHISKY","limit":10}}'
+```
+
+Search all paddles including sold ones:
+
+```bash
+curl https://qms.414080.xyz/api/agent/tools \
+  -H "Authorization: Bearer $QMS_AGENT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"tool":"paddles.search","input":{"includeSold":true,"limit":10}}'
 ```
 
 Preview a map creation:

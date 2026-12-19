@@ -2,7 +2,7 @@
 
 QMS is a modular family item management system built with Next.js 16, React 19, Better Auth, Neon Serverless PostgreSQL, Drizzle ORM, and Vercel.
 
-Current release: `2026.12.14`
+Current release: `2026.12.19`
 
 ## What Is Standardized
 
@@ -63,7 +63,7 @@ For the module blueprint rules, see `docs/architecture/MODULE_BLUEPRINT_V3.md`.
 
 All modules provide a uniform external REST API with an `ApiResponse<T>` envelope: successful payloads use `data`, failures use `error`, and pagination is carried by top-level `meta`. Validation field errors are nested under `error.details.errors`; `cards` and `paddles` retain additional legacy pagination fields inside `data`. See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for full documentation and curl examples.
 
-- `GET /api/<module>` — List records with filtering, search, sorting, and pagination
+- `GET /api/<module>` — List records with filtering, search, sorting, and pagination (terminal/departed statuses such as `SOLD`, `EMPTY`, and `LOST` are excluded by default unless explicitly filtered or opted in via `includeSold` / `includeInactive` / `includeLost`)
 - `POST /api/<module>` — Create a record
 - `GET /api/<module>/:id` — Get a single record
 - `PATCH /api/<module>/:id` — Partial update (send `null` to clear fields)

@@ -4,7 +4,7 @@
 
 QMS 是一个模块化的家庭物品管理系统，基于 Next.js 16、React 19、Better Auth、Neon Serverless PostgreSQL、Drizzle ORM 和 Vercel 构建。
 
-当前版本：`2026.12.14`
+当前版本：`2026.12.19`
 
 ## 当前标准
 
@@ -65,7 +65,7 @@ Settings、dashboard、users、admin、analytics、reports、authentication 等�
 
 每个业务模块均提供统一的外部 REST API 响应 envelope：成功数据放在 `data`，失败信息放在 `error`，分页统一放在顶层 `meta`。字段校验错误位于 `error.details.errors`；`cards` 和 `paddles` 为兼容旧客户端，仍在 `data` 中保留额外分页字段。完整参考见 [docs/API_REFERENCE.md](docs/API_REFERENCE.md)。
 
-- `GET /api/<module>` — 列表查询（支持 search、筛选、排序、分页）
+- `GET /api/<module>` — 列表查询（支持 search、筛选、排序、分页；默认隐藏 `SOLD`、`EMPTY`、`LOST` 等终态记录，可通过显式 `status` 或 `includeSold` / `includeInactive` / `includeLost` 查看）
 - `POST /api/<module>` — 创建记录
 - `GET /api/<module>/:id` — 查询单条详情
 - `PATCH /api/<module>/:id` — 部分更新（传 `null` 清空可空字段）

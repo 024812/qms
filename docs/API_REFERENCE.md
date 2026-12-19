@@ -106,6 +106,19 @@ For backward compatibility with existing clients:
 
 Every API client can safely consume top-level `meta` uniformly across all 6 modules.
 
+### Default terminal-status filtering
+
+Across all 6 modules, list endpoints hide finished/departed items by default whenever no explicit status filter is supplied. Pass an explicit `status` (or `bottleStatus` for spirits) **or** the module's opt-in boolean flag to include them:
+
+| Module     | Hidden by default                                         | Opt-in query parameter |
+| ---------- | --------------------------------------------------------- | ---------------------- |
+| `spirits`  | `status IN ('EMPTY', 'SOLD')` or `bottleStatus = 'EMPTY'` | `includeInactive=true` |
+| `paddles`  | `status = 'SOLD'` (`RETIRED` stays visible)               | `includeSold=true`     |
+| `antiques` | `status = 'SOLD'`                                         | `includeSold=true`     |
+| `maps`     | `status = 'SOLD'`                                         | `includeSold=true`     |
+| `cards`    | `status = 'SOLD'`                                         | `includeSold=true`     |
+| `quilts`   | `currentStatus = 'LOST'`                                  | `includeLost=true`     |
+
 ---
 
 ## Endpoints by Module
@@ -117,7 +130,8 @@ Every API client can safely consume top-level `meta` uniformly across all 6 modu
 - **Endpoint**: `GET /api/paddles`
 - **Query Parameters**:
   - `search` (string): Keyword search on name, bladeBrand, bladeModel, rubber.
-  - `status` (string): `ACTIVE` | `RETIRED` | `FOR_SALE` | `SOLD` | `DISPLAY`.
+  - `status` (string): `ACTIVE` | `RETIRED` | `FOR_SALE` | `SOLD` | `DISPLAY`. When omitted, `SOLD` paddles are excluded unless `includeSold=true`.
+  - `includeSold` (boolean): Set `true` to include `SOLD` paddles in default listings (default: `false`).
   - `bladeBrand` (string): Filter by blade brand (e.g. `Butterfly`, `Stiga`).
   - `handleType` (string): `FL` | `ST` | `CS` | `AN`.
   - `sortBy` (string): `itemNumber` | `name` | `bladeBrand` | `bladeWeightG` | `createdAt` | `updatedAt`.
@@ -168,9 +182,10 @@ Every API client can safely consume top-level `meta` uniformly across all 6 modu
 
 - **Endpoint**: `GET /api/antiques`
 - **Query Parameters**:
-  - `search` (string): Search across name, material, notes.
-  - `category` (string): `JADE` | `WOOD` | `CERAMIC` | `METAL` | `STONE` | `PAPER` | `OTHER`.
-  - `status` (string): `COLLECTION` | `FOR_SALE` | `SOLD` | `DISPLAY` | `APPRAISAL`.
+  - `search` (string): Search across name, brand, model, subCategory, material, era, dynasty, notes.
+  - `category` (string): `JADE` | `WOOD` | `CERAMIC` | `METAL` | `STONE` | `PAPER` | `TOOL` | `OTHER`.
+  - `status` (string): `COLLECTION` | `FOR_SALE` | `SOLD` | `DISPLAY` | `APPRAISAL`. When omitted, `SOLD` antiques are excluded unless `includeSold=true`.
+  - `includeSold` (boolean): Set `true` to include `SOLD` antiques in default listings (default: `false`).
   - `era` (string): Era (e.g. `清代`, `民国`).
   - `dynasty` (string): Dynasty (e.g. `清朝`, `明朝`).
   - `minValue` / `maxValue` (number): Valuation range filter.
@@ -212,8 +227,9 @@ Every API client can safely consume top-level `meta` uniformly across all 6 modu
 - **Endpoint**: `GET /api/maps`
 - **Query Parameters**:
   - `search` (string): Search name, region, publisher.
-  - `mapType` (string): `TOPOGRAPHIC` | `ROAD` | `CITY` | `HISTORICAL` | `THEMATIC` | `NAUTICAL` | `AERONAUTICAL` | `OTHER`.
-  - `status` (string): `COLLECTION` | `FOR_SALE` | `SOLD` | `DISPLAY` | `FRAMED`.
+  - `mapType` (string): `TOPOGRAPHIC` | `ROAD` | `CITY` | `HISTORICAL` | `THEMATIC` | `NAUTICAL` | `AERONAUTICAL` | `ATLAS` | `OTHER`.
+  - `status` (string): `COLLECTION` | `FOR_SALE` | `SOLD` | `DISPLAY` | `FRAMED`. When omitted, `SOLD` maps are excluded unless `includeSold=true`.
+  - `includeSold` (boolean): Set `true` to include `SOLD` maps in default listings (default: `false`).
   - `material` (string): `PAPER` | `CLOTH` | `DIGITAL` | `OTHER`.
   - `region` / `country` (string): Geographic location.
   - `sortBy`: `itemNumber` | `name` | `mapType` | `publishedYear` | `createdAt` | `updatedAt`.
@@ -254,8 +270,9 @@ Every API client can safely consume top-level `meta` uniformly across all 6 modu
 - **Query Parameters**:
   - `search` (string): Search name, brand, distillery, tasting notes.
   - `spiritType` (string): `WHISKY` | `COGNAC` | `BRANDY` | `RUM` | `VODKA` | `GIN` | `TEQUILA` | `BAIJIU` | `WINE` | `OTHER`.
-  - `status` (string): `COLLECTION` | `AGING` | `FOR_SALE` | `SOLD` | `OPENED` | `EMPTY`.
-  - `bottleStatus` (string): `SEALED` | `OPENED` | `EMPTY`.
+  - `status` (string): `COLLECTION` | `AGING` | `FOR_SALE` | `SOLD` | `OPENED` | `EMPTY`. When both `status` and `bottleStatus` are omitted, `EMPTY`, `SOLD`, and `bottleStatus=EMPTY` records are excluded unless `includeInactive=true`.
+  - `bottleStatus` (string): `SEALED` | `OPENED` | `EMPTY`. Automatically kept in sync with `status` on `POST`/`PATCH` writes (while preserving `SOLD` + `SEALED` for unopened sales/gifts).
+  - `includeInactive` (boolean): Set `true` to include `EMPTY`, `SOLD`, and empty-bottle spirits in default listings (default: `false`).
   - `brand` / `country` / `region` (string): Brand or origin.
   - `limitedEdition` (boolean): Filter limited edition bottles.
   - `sortBy`: `itemNumber` | `name` | `spiritType` | `vintage` | `age` | `createdAt` | `updatedAt`.
@@ -303,10 +320,11 @@ Every API client can safely consume top-level `meta` uniformly across all 6 modu
   - `search` (string): Keyword search across quilt name and notes.
   - `season` (string): `WINTER` | `SPRING_AUTUMN` | `SUMMER`.
   - `status` (string): `IN_USE` | `MAINTENANCE` | `STORAGE` | `LOST`. `LOST` records a quilt
-    that has gone missing; like `MAINTENANCE` and `STORAGE` it carries no active usage record.
+    that has gone missing; like `MAINTENANCE` and `STORAGE` it carries no active usage record. When omitted, `LOST` quilts are excluded unless `includeLost=true`.
+  - `includeLost` (boolean): Set `true` to include `LOST` quilts in default listings (default: `false`).
   - `location` (string): Physical storage location.
   - `brand` (string): Brand or manufacturer.
-  - `sortBy` (string): `itemNumber` | `name` | `season` | `weightGrams` | `createdAt` | `updatedAt`.
+  - `sortBy` (string): `itemNumber` | `name` | `season` | `lengthCm` | `weightGrams` | `fillMaterial` | `color` | `location` | `currentStatus` | `createdAt` | `updatedAt`.
   - `sortOrder` (string): `asc` | `desc` (default: `asc`).
   - `limit` (number): Page size, 1-100 (default: 20).
   - `offset` (number): Pagination offset (default: 0).
@@ -370,9 +388,9 @@ Session-authenticated REST surface for quilt usage history (external AI agents s
 - **Query Parameters**:
   - `search` (string): Search player name, team, brand, notes.
   - `sport` (string): `BASKETBALL` | `SOCCER` | `OTHER`.
-  - `status` (string): `COLLECTION` | `FOR_SALE` | `SOLD` | `GRADING` | `DISPLAY`.
+  - `status` (string): `COLLECTION` | `FOR_SALE` | `SOLD` | `GRADING` | `DISPLAY`. When omitted, `SOLD` cards are excluded unless `includeSold=true`.
   - `gradingCompany` (string): `UNGRADED` | `PSA` | `BGS` | `SGC` | `CGC`.
-  - `includeSold` (boolean): Whether to include sold cards in results.
+  - `includeSold` (boolean): Set `true` to include `SOLD` cards in default listings (default: `false`, consistent whether or not other query parameters are passed).
   - `page` (number): Page number (1-indexed).
   - `pageSize` (number): Items per page (default: 20).
 

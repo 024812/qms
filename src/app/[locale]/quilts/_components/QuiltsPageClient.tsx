@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { QuiltDialog } from '@/components/quilts/QuiltDialog';
@@ -24,12 +25,15 @@ import { QuiltToolbar } from '../components/QuiltToolbar';
 import { QuiltListView } from '../components/QuiltListView';
 import { QuiltGridView } from '../components/QuiltGridView';
 import { toast } from '@/lib/toast';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useQuilts, type QuiltsResponse } from '@/hooks/useQuilts';
 import { useAppSettings } from '@/hooks/useSettings';
 import { useQueryClient } from '@tanstack/react-query';
+import type { QuiltSortField } from '@/lib/data/quilts';
 import type {
   Quilt,
   QuiltStatus,
+  Season,
   SortField,
   SortDirection,
   ViewMode,
@@ -45,6 +49,43 @@ interface QuiltsPageClientProps {
   initialSearchParams?: QuiltSearchInput;
   initialSearchTerm: string;
   initialFilters: FilterCriteria;
+  initialIncludeLost?: boolean;
+}
+
+const DEFAULT_PAGE_SIZE = 20;
+
+function toApiSortField(field: SortField | null): QuiltSortField | undefined {
+  if (!field) return undefined;
+  if (field === 'weight') return 'weightGrams';
+  if (field === 'size') return 'lengthCm';
+  return field;
+}
+
+function toUiSortField(field?: QuiltSortField): SortField | null {
+  if (!field || field === 'createdAt' || field === 'updatedAt') return null;
+  if (field === 'weightGrams') return 'weight';
+  if (field === 'lengthCm') return 'size';
+  return field;
+}
+
+function areArraysEqual(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((item, index) => item === b[index]);
+}
+
+function areFiltersEqual(a: FilterCriteria, b: FilterCriteria): boolean {
+  return (
+    areArraysEqual(a.seasons, b.seasons) &&
+    areArraysEqual(a.statuses, b.statuses) &&
+    areArraysEqual(a.colors, b.colors) &&
+    areArraysEqual(a.materials, b.materials) &&
+    a.minWeight === b.minWeight &&
+    a.maxWeight === b.maxWeight &&
+    a.minLength === b.minLength &&
+    a.maxLength === b.maxLength &&
+    a.minWidth === b.minWidth &&
+    a.maxWidth === b.maxWidth
+  );
 }
 
 export function QuiltsPageClient({
@@ -53,12 +94,22 @@ export function QuiltsPageClient({
   initialSearchParams,
   initialSearchTerm,
   initialFilters,
+  initialIncludeLost = false,
 }: QuiltsPageClientProps) {
   const router = useRouter();
   const t = useTranslations();
 
+  const pageSize = initialSearchParams?.take ?? DEFAULT_PAGE_SIZE;
+  const initialPage = Math.floor((initialSearchParams?.skip ?? 0) / pageSize) + 1;
+  const initialLocation = initialSearchParams?.filters?.location;
+  const initialBrand = initialSearchParams?.filters?.brand;
+
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [filters, setFilters] = useState<FilterCriteria>(initialFilters);
+  const [includeLost, setIncludeLost] = useState(initialIncludeLost);
+  const [urlLocation, setUrlLocation] = useState<string | undefined>(initialLocation);
+  const [urlBrand, setUrlBrand] = useState<string | undefined>(initialBrand);
+  const [currentPage, setCurrentPage] = useState(initialPage);
   const [quiltDialogOpen, setQuiltDialogOpen] = useState(false);
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [imageDialogOpen, setImageDialogOpen] = useState(false);
@@ -69,39 +120,179 @@ export function QuiltsPageClient({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
-  const [sortField, setSortField] = useState<SortField | null>(null);
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [sortField, setSortField] = useState<SortField | null>(() =>
+    toUiSortField(initialSearchParams?.sortBy)
+  );
+  const [sortDirection, setSortDirection] = useState<SortDirection>(
+    initialSearchParams?.sortOrder ?? 'asc'
+  );
+
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
+  const resolvedSortBy: QuiltSortField =
+    toApiSortField(sortField) ?? initialSearchParams?.sortBy ?? 'itemNumber';
+  const resolvedSortOrder: SortDirection = sortField
+    ? sortDirection
+    : (initialSearchParams?.sortOrder ?? 'asc');
+
+  const queryInput = useMemo<QuiltSearchInput>(() => {
+    const trimmedSearch = debouncedSearchTerm.trim();
+    const queryFilters: NonNullable<QuiltSearchInput['filters']> = {};
+
+    if (filters.seasons.length > 0) {
+      queryFilters.seasons = filters.seasons as Season[];
+    }
+    if (filters.statuses.length > 0) {
+      queryFilters.statuses = filters.statuses as QuiltStatus[];
+    }
+    if (includeLost) {
+      queryFilters.includeLost = true;
+    }
+    if (urlLocation) {
+      queryFilters.location = urlLocation;
+    }
+    if (urlBrand) {
+      queryFilters.brand = urlBrand;
+    }
+    if (filters.minWeight !== undefined) {
+      queryFilters.minWeight = filters.minWeight;
+    }
+    if (filters.maxWeight !== undefined) {
+      queryFilters.maxWeight = filters.maxWeight;
+    }
+    if (filters.minLength !== undefined) {
+      queryFilters.minLength = filters.minLength;
+    }
+    if (filters.maxLength !== undefined) {
+      queryFilters.maxLength = filters.maxLength;
+    }
+    if (filters.minWidth !== undefined) {
+      queryFilters.minWidth = filters.minWidth;
+    }
+    if (filters.maxWidth !== undefined) {
+      queryFilters.maxWidth = filters.maxWidth;
+    }
+    if (filters.colors.length > 0) {
+      queryFilters.colors = filters.colors;
+    }
+    if (filters.materials.length > 0) {
+      queryFilters.materials = filters.materials;
+    }
+    if (trimmedSearch) {
+      queryFilters.search = trimmedSearch;
+    }
+
+    return {
+      filters: queryFilters,
+      sortBy: resolvedSortBy,
+      sortOrder: resolvedSortOrder,
+      skip: (currentPage - 1) * pageSize,
+      take: pageSize,
+    };
+  }, [
+    currentPage,
+    debouncedSearchTerm,
+    filters,
+    includeLost,
+    pageSize,
+    resolvedSortBy,
+    resolvedSortOrder,
+    urlBrand,
+    urlLocation,
+  ]);
+
+  const isInitialQuery =
+    debouncedSearchTerm.trim() === initialSearchTerm.trim() &&
+    includeLost === initialIncludeLost &&
+    urlLocation === initialLocation &&
+    urlBrand === initialBrand &&
+    currentPage === initialPage &&
+    resolvedSortBy === (initialSearchParams?.sortBy ?? 'itemNumber') &&
+    resolvedSortOrder === (initialSearchParams?.sortOrder ?? 'asc') &&
+    areFiltersEqual(filters, initialFilters);
 
   const queryClient = useQueryClient();
-  const { data: quiltsData, isLoading } = useQuilts(initialSearchParams, { initialData });
+  const {
+    data: quiltsData,
+    isLoading,
+    isFetching,
+  } = useQuilts(queryInput, isInitialQuery ? { initialData } : undefined);
   const { data: appSettings } = useAppSettings({
     initialData: initialAppSettings ?? undefined,
   });
 
   const quilts: Quilt[] = useMemo(
-    () => quiltsData?.quilts || initialData.quilts,
-    [initialData.quilts, quiltsData]
+    () => quiltsData?.quilts ?? (isInitialQuery ? initialData.quilts : []),
+    [initialData.quilts, isInitialQuery, quiltsData]
   );
+  const totalQuilts = quiltsData?.total ?? (isInitialQuery ? initialData.total : 0);
+  const hasMore = quiltsData?.hasMore ?? (isInitialQuery ? initialData.hasMore : false);
+  const totalPages = Math.max(1, Math.ceil(totalQuilts / pageSize));
 
   const availableColors = useMemo(() => {
-    const colors = new Set<string>();
+    const colors = new Set<string>(filters.colors);
     quilts.forEach(quilt => {
       if (quilt.color) colors.add(quilt.color);
     });
     return Array.from(colors).sort();
-  }, [quilts]);
+  }, [filters.colors, quilts]);
 
   const availableMaterials = useMemo(() => {
-    const materials = new Set<string>();
+    const materials = new Set<string>(filters.materials);
     quilts.forEach(quilt => {
       if (quilt.fillMaterial) materials.add(quilt.fillMaterial);
     });
     return Array.from(materials).sort();
-  }, [quilts]);
+  }, [filters.materials, quilts]);
 
-  // Filtering, sorting, and pagination are performed by the server DAL. The
-  // client must render the returned page as-is so totals remain meaningful.
-  const filteredQuilts = quilts;
+  const hasActiveFilters =
+    Boolean(debouncedSearchTerm.trim()) ||
+    Boolean(urlLocation) ||
+    Boolean(urlBrand) ||
+    filters.seasons.length > 0 ||
+    filters.statuses.length > 0 ||
+    filters.colors.length > 0 ||
+    filters.materials.length > 0 ||
+    filters.minWeight !== undefined ||
+    filters.maxWeight !== undefined ||
+    filters.minLength !== undefined ||
+    filters.maxLength !== undefined ||
+    filters.minWidth !== undefined ||
+    filters.maxWidth !== undefined;
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
+
+  const handleSearchClear = () => {
+    setSearchTerm('');
+    setCurrentPage(1);
+  };
+
+  const handleFiltersChange = (nextFilters: FilterCriteria) => {
+    setFilters(nextFilters);
+    setCurrentPage(1);
+  };
+
+  const handleIncludeLostChange = (checked: boolean) => {
+    setIncludeLost(checked);
+    if (!checked && filters.statuses.includes('LOST')) {
+      setFilters(prev => ({
+        ...prev,
+        statuses: prev.statuses.filter(status => status !== 'LOST'),
+      }));
+    }
+    setCurrentPage(1);
+  };
+
+  const handleClearFilters = () => {
+    setSearchTerm('');
+    setFilters({ seasons: [], statuses: [], colors: [], materials: [] });
+    setUrlLocation(undefined);
+    setUrlBrand(undefined);
+    setCurrentPage(1);
+  };
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -110,6 +301,7 @@ export function QuiltsPageClient({
       setSortField(field);
       setSortDirection('asc');
     }
+    setCurrentPage(1);
   };
 
   const handleSelectToggle = (id: string) => {
@@ -123,10 +315,10 @@ export function QuiltsPageClient({
   };
 
   const handleSelectAll = () => {
-    if (selectedIds.size === filteredQuilts.length) {
+    if (selectedIds.size === quilts.length) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(filteredQuilts.map(q => q.id)));
+      setSelectedIds(new Set(quilts.map(q => q.id)));
     }
   };
 
@@ -281,6 +473,8 @@ export function QuiltsPageClient({
         status: newStatus as QuiltStatus,
         usageType: 'REGULAR',
         notes: options?.notes,
+        ...(options?.startDate ? { startDate: options.startDate } : {}),
+        ...(options?.endDate ? { endDate: options.endDate } : {}),
       });
 
       if (!result.success) {
@@ -303,21 +497,12 @@ export function QuiltsPageClient({
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-96 w-full" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <QuiltToolbar
         searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        onSearchClear={() => setSearchTerm('')}
+        onSearchChange={handleSearchChange}
+        onSearchClear={handleSearchClear}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         isSelectMode={isSelectMode}
@@ -326,65 +511,98 @@ export function QuiltsPageClient({
         onBatchDelete={handleBatchDelete}
         onAddQuilt={handleAddQuilt}
         filters={filters}
-        onFiltersChange={setFilters}
+        onFiltersChange={handleFiltersChange}
+        includeLost={includeLost}
+        onIncludeLostChange={handleIncludeLostChange}
         availableColors={availableColors}
         availableMaterials={availableMaterials}
       />
 
-      {quilts.length === 0 ? (
-        <EmptyState
-          icon={PackageOpen}
-          title={t('pages.noQuilts')}
-          description={t('pages.noQuiltsDescription')}
-          action={{
-            label: t('quilts.actions.add'),
-            onClick: handleAddQuilt,
-          }}
-        />
-      ) : filteredQuilts.length === 0 ? (
-        <EmptyState
-          icon={SearchX}
-          title={t('pages.noResults')}
-          description={t('pages.noResultsDescription')}
-          action={{
-            label: t('common.clearFilters'),
-            onClick: () => {
-              setSearchTerm('');
-              setFilters({ seasons: [], statuses: [], colors: [], materials: [] });
-            },
-          }}
-        />
-      ) : viewMode === 'list' ? (
-        <QuiltListView
-          quilts={filteredQuilts}
-          searchTerm={searchTerm}
-          isSelectMode={isSelectMode}
-          selectedIds={selectedIds}
-          onSelectToggle={handleSelectToggle}
-          onSelectAll={handleSelectAll}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          onSort={handleSort}
-          onEdit={handleEditQuilt}
-          onDelete={handleDeleteQuilt}
-          onStatusChange={handleStatusChange}
-          onViewHistory={handleViewHistory}
-          onViewImages={handleViewImages}
-          onDoubleClick={handleQuiltDoubleClick}
-        />
+      {isLoading && quilts.length === 0 ? (
+        <div className="space-y-4">
+          <Skeleton className="h-96 w-full" />
+        </div>
+      ) : quilts.length === 0 ? (
+        hasActiveFilters ? (
+          <EmptyState
+            icon={SearchX}
+            title={t('pages.noResults')}
+            description={t('pages.noResultsDescription')}
+            action={{
+              label: t('common.clearFilters'),
+              onClick: handleClearFilters,
+            }}
+          />
+        ) : (
+          <EmptyState
+            icon={PackageOpen}
+            title={t('pages.noQuilts')}
+            description={t('pages.noQuiltsDescription')}
+            action={{
+              label: t('quilts.actions.add'),
+              onClick: handleAddQuilt,
+            }}
+          />
+        )
       ) : (
-        <QuiltGridView
-          quilts={filteredQuilts}
-          searchTerm={searchTerm}
-          isSelectMode={isSelectMode}
-          selectedIds={selectedIds}
-          onSelectToggle={handleSelectToggle}
-          onEdit={handleEditQuilt}
-          onDelete={handleDeleteQuilt}
-          onStatusChange={handleStatusChange}
-          onViewImages={handleViewImages}
-          onDoubleClick={handleQuiltDoubleClick}
-        />
+        <div className={isFetching ? 'opacity-70 transition-opacity' : undefined}>
+          {viewMode === 'list' ? (
+            <QuiltListView
+              quilts={quilts}
+              searchTerm={searchTerm}
+              isSelectMode={isSelectMode}
+              selectedIds={selectedIds}
+              onSelectToggle={handleSelectToggle}
+              onSelectAll={handleSelectAll}
+              sortField={sortField}
+              sortDirection={sortDirection}
+              onSort={handleSort}
+              onEdit={handleEditQuilt}
+              onDelete={handleDeleteQuilt}
+              onStatusChange={handleStatusChange}
+              onViewHistory={handleViewHistory}
+              onViewImages={handleViewImages}
+              onDoubleClick={handleQuiltDoubleClick}
+            />
+          ) : (
+            <QuiltGridView
+              quilts={quilts}
+              searchTerm={searchTerm}
+              isSelectMode={isSelectMode}
+              selectedIds={selectedIds}
+              onSelectToggle={handleSelectToggle}
+              onEdit={handleEditQuilt}
+              onDelete={handleDeleteQuilt}
+              onStatusChange={handleStatusChange}
+              onViewImages={handleViewImages}
+              onDoubleClick={handleQuiltDoubleClick}
+            />
+          )}
+
+          {totalPages > 1 && (
+            <div className="mt-6 flex items-center justify-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+                disabled={currentPage <= 1 || isFetching}
+              >
+                {t('common.pagination.prev')}
+              </Button>
+              <span className="text-sm tabular-nums text-muted-foreground">
+                {t('common.pagination.pageInfo', { page: currentPage, totalPages })}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+                disabled={(!hasMore && currentPage >= totalPages) || isFetching}
+              >
+                {t('common.pagination.next')}
+              </Button>
+            </div>
+          )}
+        </div>
       )}
 
       <QuiltDialog

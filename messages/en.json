@@ -83,6 +83,10 @@
     "count": "{count} paddles in total",
     "notFound": "Paddle not found",
     "searchPlaceholder": "Search by name, brand, model, or rubber...",
+    "filters": {
+      "inStock": "In Stock (Excl. Sold)",
+      "showSold": "Show sold"
+    },
     "actions": {
       "add": "Add Paddle",
       "addFirst": "Add Your First Paddle"
@@ -243,6 +247,10 @@
     "count": "{count} pieces in total",
     "notFound": "Antique not found",
     "searchPlaceholder": "Search by name, material, or notes...",
+    "filters": {
+      "inStock": "In Stock (Excl. Sold)",
+      "showSold": "Show sold"
+    },
     "actions": {
       "add": "Add Antique"
     },
@@ -451,6 +459,10 @@
     "selectedInfo": "{count} selected",
     "notFound": "Map not found",
     "searchPlaceholder": "Search maps...",
+    "filters": {
+      "inStock": "In Stock (Excl. Sold)",
+      "showSold": "Show sold"
+    },
     "actions": {
       "add": "Add Map",
       "selectAll": "Select All",
@@ -671,6 +683,10 @@
     "count": "{count} bottles in total",
     "notFound": "Spirit not found",
     "searchPlaceholder": "Name, brand, distillery...",
+    "filters": {
+      "inStock": "In Stock (Excl. Empty/Sold)",
+      "showInactive": "Show empty / sold"
+    },
     "actions": {
       "add": "Add Spirit"
     },
@@ -969,14 +985,19 @@
       "allSports": "All Sports",
       "basketball": "Basketball",
       "soccer": "Soccer",
+      "otherSport": "Other",
       "grading": "Grading",
       "anyGrading": "Any",
       "ungraded": "Ungraded",
       "status": "Status",
       "allStatus": "All Statuses",
+      "inCollectionStatus": "Active (Excl. Sold)",
       "collection": "In Collection",
+      "gradingStatus": "Grading",
+      "displayStatus": "On Display",
       "forSale": "For Sale",
       "sold": "Sold",
+      "showSold": "Show sold",
       "clearFilters": "Clear Filters",
       "activeFilters": "Active Filters"
     },
@@ -1328,7 +1349,8 @@
       "fillMaterial": "Fill Material",
       "color": "Color",
       "min": "Min",
-      "max": "Max"
+      "max": "Max",
+      "showLost": "Show lost"
     },
     "actions": {
       "add": "Add Quilt",

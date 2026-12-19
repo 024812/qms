@@ -21,7 +21,7 @@ import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
 import { db } from '@/db';
 import { maps } from '@/db/schema';
-import { eq, sql, desc, and, asc } from 'drizzle-orm';
+import { eq, ne, sql, desc, and, asc, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
 import { searchAnyColumn } from '@/lib/data/search';
@@ -40,6 +40,7 @@ export type SortOrder = 'asc' | 'desc';
 export interface MapFilters {
   mapType?: MapType;
   status?: MapStatus;
+  includeSold?: boolean;
   material?: MapMaterial;
   region?: string;
   country?: string;
@@ -48,6 +49,37 @@ export interface MapFilters {
   offset?: number;
   sortBy?: MapSortField;
   sortOrder?: SortOrder;
+}
+
+function buildMapWhereClause(filters?: MapFilters): SQL | undefined {
+  const conditions: SQL[] = [];
+
+  if (filters?.mapType) {
+    conditions.push(eq(maps.mapType, filters.mapType));
+  }
+  if (filters?.status) {
+    conditions.push(eq(maps.status, filters.status));
+  } else if (filters?.includeSold !== true) {
+    conditions.push(ne(maps.status, 'SOLD'));
+  }
+  if (filters?.material) {
+    conditions.push(eq(maps.material, filters.material));
+  }
+  if (filters?.region) {
+    conditions.push(eq(maps.region, filters.region));
+  }
+  if (filters?.country) {
+    conditions.push(eq(maps.country, filters.country));
+  }
+  const searchCondition = searchAnyColumn(
+    [maps.name, maps.publisher, maps.region, maps.notes],
+    filters?.search
+  );
+  if (searchCondition) {
+    conditions.push(searchCondition);
+  }
+
+  return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
 export interface CreateMapData {
@@ -285,35 +317,12 @@ export async function getMaps(filters?: MapFilters): Promise<MapDTO[]> {
   }
 
   try {
-    const conditions = [];
-
-    if (filters?.mapType) {
-      conditions.push(eq(maps.mapType, filters.mapType));
-    }
-    if (filters?.status) {
-      conditions.push(eq(maps.status, filters.status));
-    }
-    if (filters?.material) {
-      conditions.push(eq(maps.material, filters.material));
-    }
-    if (filters?.region) {
-      conditions.push(eq(maps.region, filters.region));
-    }
-    if (filters?.country) {
-      conditions.push(eq(maps.country, filters.country));
-    }
-    const searchCondition = searchAnyColumn(
-      [maps.name, maps.publisher, maps.region, maps.notes],
-      filters?.search
-    );
-    if (searchCondition) {
-      conditions.push(searchCondition);
-    }
+    const whereClause = buildMapWhereClause(filters);
 
     const rows = (await db
       .select()
       .from(maps)
-      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .where(whereClause)
       .orderBy(...buildSortClause(filters?.sortBy, filters?.sortOrder))
       .limit(filters?.limit ?? 50)
       .offset(filters?.offset ?? 0)) as MapRow[];
@@ -364,35 +373,12 @@ export async function countMaps(
   }
 
   try {
-    const conditions = [];
-
-    if (filters?.mapType) {
-      conditions.push(eq(maps.mapType, filters.mapType));
-    }
-    if (filters?.status) {
-      conditions.push(eq(maps.status, filters.status));
-    }
-    if (filters?.material) {
-      conditions.push(eq(maps.material, filters.material));
-    }
-    if (filters?.region) {
-      conditions.push(eq(maps.region, filters.region));
-    }
-    if (filters?.country) {
-      conditions.push(eq(maps.country, filters.country));
-    }
-    const searchCondition = searchAnyColumn(
-      [maps.name, maps.publisher, maps.region, maps.notes],
-      filters?.search
-    );
-    if (searchCondition) {
-      conditions.push(searchCondition);
-    }
+    const whereClause = buildMapWhereClause(filters);
 
     let query = db.select({ count: sql<number>`count(*)` }).from(maps);
 
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions)) as typeof query;
+    if (whereClause) {
+      query = query.where(whereClause) as typeof query;
     }
 
     const result = await query;

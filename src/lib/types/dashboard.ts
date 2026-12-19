@@ -3,6 +3,7 @@ export interface DashboardOverview {
   inUseCount: number;
   storageCount: number;
   maintenanceCount: number;
+  lostCount: number;
 }
 
 export interface DashboardDistribution {

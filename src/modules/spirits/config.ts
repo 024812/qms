@@ -453,7 +453,13 @@ export const spiritModule: ModuleDefinition<SpiritItem> = {
         key: 'totalValue',
         label: '总估值',
         calculate: items => {
-          const itemsWithValue = items.filter(i => i.currentValue || i.estimatedValue);
+          const itemsWithValue = items.filter(
+            i =>
+              i.status !== 'SOLD' &&
+              i.status !== 'EMPTY' &&
+              i.bottleStatus !== 'EMPTY' &&
+              (i.currentValue || i.estimatedValue)
+          );
           if (itemsWithValue.length === 0) return '无数据';
           const total = itemsWithValue.reduce(
             (sum, i) => sum + Number(i.currentValue || i.estimatedValue || 0),

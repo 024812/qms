@@ -19,7 +19,7 @@ import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
 import { db } from '@/db';
 import { paddles } from '@/db/schema';
-import { eq, sql, desc, and, asc } from 'drizzle-orm';
+import { eq, ne, sql, desc, and, asc, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
 import { searchAnyColumn } from '@/lib/data/search';
@@ -39,6 +39,7 @@ export type SortOrder = 'asc' | 'desc';
 
 export interface PaddleFilters {
   status?: PaddleStatus;
+  includeSold?: boolean;
   bladeBrand?: string;
   handleType?: string;
   search?: string;
@@ -46,6 +47,40 @@ export interface PaddleFilters {
   offset?: number;
   sortBy?: PaddleSortField;
   sortOrder?: SortOrder;
+}
+
+function buildPaddleWhereClause(filters?: PaddleFilters): SQL | undefined {
+  const conditions: SQL[] = [];
+
+  if (filters?.status) {
+    conditions.push(eq(paddles.status, filters.status));
+  } else if (filters?.includeSold !== true) {
+    conditions.push(ne(paddles.status, 'SOLD'));
+  }
+
+  if (filters?.bladeBrand) {
+    conditions.push(eq(paddles.bladeBrand, filters.bladeBrand));
+  }
+
+  if (filters?.handleType) {
+    conditions.push(eq(paddles.handleType, filters.handleType));
+  }
+
+  const searchCondition = searchAnyColumn(
+    [
+      paddles.name,
+      paddles.bladeBrand,
+      paddles.bladeModel,
+      paddles.forehandRubber,
+      paddles.backhandRubber,
+    ],
+    filters?.search
+  );
+  if (searchCondition) {
+    conditions.push(searchCondition);
+  }
+
+  return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
 export interface CreatePaddleData {
@@ -176,37 +211,9 @@ export async function getPaddles(filters?: PaddleFilters): Promise<PaddleItem[]>
   try {
     let query = db.select().from(paddles);
 
-    // Build WHERE conditions
-    const conditions = [];
-
-    if (filters?.status) {
-      conditions.push(eq(paddles.status, filters.status));
-    }
-
-    if (filters?.bladeBrand) {
-      conditions.push(eq(paddles.bladeBrand, filters.bladeBrand));
-    }
-
-    if (filters?.handleType) {
-      conditions.push(eq(paddles.handleType, filters.handleType));
-    }
-
-    const searchCondition = searchAnyColumn(
-      [
-        paddles.name,
-        paddles.bladeBrand,
-        paddles.bladeModel,
-        paddles.forehandRubber,
-        paddles.backhandRubber,
-      ],
-      filters?.search
-    );
-    if (searchCondition) {
-      conditions.push(searchCondition);
-    }
-
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions)) as typeof query;
+    const whereClause = buildPaddleWhereClause(filters);
+    if (whereClause) {
+      query = query.where(whereClause) as typeof query;
     }
 
     // Apply sorting
@@ -265,41 +272,19 @@ export async function countPaddles(
 ): Promise<number> {
   'use cache';
   cacheLife('moduleList');
-  cacheTag(paddlesCacheTags.root, paddlesCacheTags.list);
+  const tags = [paddlesCacheTags.root, paddlesCacheTags.list];
+  if (filters?.status) {
+    tags.push(paddlesCacheTags.slice('status', filters.status));
+  }
+  cacheTag(...tags);
 
   try {
-    const conditions = [];
-
-    if (filters?.status) {
-      conditions.push(eq(paddles.status, filters.status));
-    }
-
-    if (filters?.bladeBrand) {
-      conditions.push(eq(paddles.bladeBrand, filters.bladeBrand));
-    }
-
-    if (filters?.handleType) {
-      conditions.push(eq(paddles.handleType, filters.handleType));
-    }
-
-    const searchCondition = searchAnyColumn(
-      [
-        paddles.name,
-        paddles.bladeBrand,
-        paddles.bladeModel,
-        paddles.forehandRubber,
-        paddles.backhandRubber,
-      ],
-      filters?.search
-    );
-    if (searchCondition) {
-      conditions.push(searchCondition);
-    }
+    const whereClause = buildPaddleWhereClause(filters);
 
     let query = db.select({ count: sql<number>`count(*)` }).from(paddles);
 
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions)) as typeof query;
+    if (whereClause) {
+      query = query.where(whereClause) as typeof query;
     }
 
     const result = await query;

@@ -357,6 +357,7 @@ export const mapsModule: ModuleDefinition<MapItem> = {
           THEMATIC: '专题地图',
           NAUTICAL: '航海图',
           AERONAUTICAL: '航空图',
+          ATLAS: '地图集',
           OTHER: '其他',
         };
         return typeMap[value as string] || value;
@@ -463,6 +464,7 @@ export const mapsModule: ModuleDefinition<MapItem> = {
                 THEMATIC: '专题地图',
                 NAUTICAL: '航海图',
                 AERONAUTICAL: '航空图',
+                ATLAS: '地图集',
                 OTHER: '其他',
               };
               return `${typeMap[type] || type}:${count}`;
@@ -477,7 +479,8 @@ export const mapsModule: ModuleDefinition<MapItem> = {
         key: 'totalValue',
         label: '总价值',
         calculate: items => {
-          const total = items.reduce((sum, item) => sum + (item.currentValue || 0), 0);
+          const activeItems = items.filter(i => i.status !== 'SOLD');
+          const total = activeItems.reduce((sum, item) => sum + (item.currentValue || 0), 0);
           return total > 0 ? `¥${total.toFixed(2)}` : '无数据';
         },
       },
@@ -485,7 +488,7 @@ export const mapsModule: ModuleDefinition<MapItem> = {
         key: 'avgValue',
         label: '平均价值',
         calculate: items => {
-          const itemsWithValue = items.filter(i => i.currentValue);
+          const itemsWithValue = items.filter(i => i.status !== 'SOLD' && i.currentValue);
           if (itemsWithValue.length === 0) return '无数据';
           const avg =
             itemsWithValue.reduce((sum, i) => sum + (i.currentValue || 0), 0) /

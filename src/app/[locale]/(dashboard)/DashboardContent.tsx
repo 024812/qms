@@ -46,6 +46,7 @@ export function DashboardContent() {
     inUseCount: 0,
     storageCount: 0,
     maintenanceCount: 0,
+    lostCount: 0,
   };
 
   const inUseQuilts = stats?.inUseQuilts || [];

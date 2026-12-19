@@ -31,7 +31,7 @@ export const AntiqueCategory = {
 
 export type AntiqueCategory = (typeof AntiqueCategory)[keyof typeof AntiqueCategory];
 
-export const AntiqueCategorySchema = z.enum([
+export const ANTIQUE_CATEGORIES = [
   'JADE',
   'WOOD',
   'CERAMIC',
@@ -40,7 +40,9 @@ export const AntiqueCategorySchema = z.enum([
   'PAPER',
   'TOOL',
   'OTHER',
-]);
+] as const;
+
+export const AntiqueCategorySchema = z.enum(ANTIQUE_CATEGORIES);
 
 /**
  * Antique status
@@ -55,13 +57,9 @@ export const AntiqueStatus = {
 
 export type AntiqueStatus = (typeof AntiqueStatus)[keyof typeof AntiqueStatus];
 
-export const AntiqueStatusSchema = z.enum([
-  'COLLECTION',
-  'FOR_SALE',
-  'SOLD',
-  'DISPLAY',
-  'APPRAISAL',
-]);
+export const ANTIQUE_STATUSES = ['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'APPRAISAL'] as const;
+
+export const AntiqueStatusSchema = z.enum(ANTIQUE_STATUSES);
 
 // ============================================================================
 // Antique Attributes Schema
@@ -218,6 +216,7 @@ export type UpdateAntiqueInput = z.infer<typeof updateAntiqueSchema>;
 export const antiqueFiltersSchema = z.object({
   category: AntiqueCategorySchema.optional(),
   status: AntiqueStatusSchema.optional(),
+  includeSold: z.boolean().optional(),
   era: z.string().optional(),
   dynasty: z.string().optional(),
   search: z.string().optional(),

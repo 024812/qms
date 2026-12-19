@@ -2,7 +2,12 @@ import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
 import { getAntiquesAction } from '@/app/actions/antiques';
 import { AntiquesPageClient } from './_components/AntiquesPageClient';
-import type { AntiqueCategory, AntiqueStatus } from '@/modules/antiques/schema';
+import {
+  ANTIQUE_CATEGORIES,
+  ANTIQUE_STATUSES,
+  type AntiqueCategory,
+  type AntiqueStatus,
+} from '@/modules/antiques/schema';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -12,24 +17,12 @@ interface PageProps {
     search?: string;
     category?: string;
     status?: string;
+    includeSold?: string;
     era?: string;
     dynasty?: string;
     sort?: string;
   }>;
 }
-
-const ANTIQUE_CATEGORIES = [
-  'JADE',
-  'WOOD',
-  'CERAMIC',
-  'METAL',
-  'STONE',
-  'PAPER',
-  'TOOL',
-  'OTHER',
-] as const;
-
-const ANTIQUE_STATUSES = ['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'APPRAISAL'] as const;
 
 const ALLOWED_SORT_FIELDS = [
   'itemNumber',
@@ -65,6 +58,7 @@ export default async function AntiquesPage({ params, searchParams }: PageProps) 
   const search = resolvedSearchParams.search || undefined;
   const category = pickEnum(ANTIQUE_CATEGORIES, resolvedSearchParams.category);
   const status = pickEnum(ANTIQUE_STATUSES, resolvedSearchParams.status);
+  const includeSold = resolvedSearchParams.includeSold === 'true';
   const era = resolvedSearchParams.era || undefined;
   const dynasty = resolvedSearchParams.dynasty || undefined;
 
@@ -81,6 +75,7 @@ export default async function AntiquesPage({ params, searchParams }: PageProps) 
     search,
     category: category as AntiqueCategory | undefined,
     status: status as AntiqueStatus | undefined,
+    ...(includeSold ? { includeSold: true } : {}),
     era,
     dynasty,
     limit: pageSize,
@@ -104,6 +99,7 @@ export default async function AntiquesPage({ params, searchParams }: PageProps) 
       initialSearch={search}
       initialCategory={category}
       initialStatus={status}
+      initialIncludeSold={includeSold}
     />
   );
 }

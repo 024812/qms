@@ -39,12 +39,14 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
   return (
     <div className="space-y-6">
       {/* Images */}
-      {item.mainImage && (
+      {(item.mainImage || attachmentImages.length > 0) && (
         <div className="space-y-4">
-          <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.mainImage} alt={item.name} className="h-full w-full object-contain" />
-          </div>
+          {item.mainImage && (
+            <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.mainImage} alt={item.name} className="h-full w-full object-contain" />
+            </div>
+          )}
 
           {attachmentImages.length > 0 && (
             <div className="grid grid-cols-4 gap-2">
@@ -83,6 +85,50 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
             <span className="text-sm text-muted-foreground">{t('fields.status.label')}</span>
             <p className="font-medium">{t(`enums.status.${item.status}`)}</p>
           </div>
+          {item.brand && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.brand.label')}</span>
+              <p className="font-medium">{item.brand}</p>
+            </div>
+          )}
+          {item.model && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.model.label')}</span>
+              <p className="font-medium">{item.model}</p>
+            </div>
+          )}
+          {item.subCategory && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.subCategory.label')}</span>
+              <p className="font-medium">{item.subCategory}</p>
+            </div>
+          )}
+          {item.bladeSteel && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.bladeSteel.label')}</span>
+              <p className="font-medium">{item.bladeSteel}</p>
+            </div>
+          )}
+          {item.handleMaterial && (
+            <div>
+              <span className="text-sm text-muted-foreground">
+                {t('fields.handleMaterial.label')}
+              </span>
+              <p className="font-medium">{item.handleMaterial}</p>
+            </div>
+          )}
+          {item.lockType && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.lockType.label')}</span>
+              <p className="font-medium">{item.lockType}</p>
+            </div>
+          )}
+          {item.setGroup && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.setGroup.label')}</span>
+              <p className="font-medium">{item.setGroup}</p>
+            </div>
+          )}
           {item.era && (
             <div>
               <span className="text-sm text-muted-foreground">{t('fields.era.label')}</span>
@@ -199,11 +245,23 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
             </div>
           )}
           {item.acquiredDate && (
-            <div className="col-span-2">
+            <div>
               <span className="text-sm text-muted-foreground">
                 {t('fields.acquiredDate.label')}
               </span>
               <p className="font-medium">{formatDate(item.acquiredDate)}</p>
+            </div>
+          )}
+          {item.soldPrice && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.soldPrice.label')}</span>
+              <p className="font-medium">{formatValue(item.soldPrice)}</p>
+            </div>
+          )}
+          {item.soldDate && (
+            <div>
+              <span className="text-sm text-muted-foreground">{t('fields.soldDate.label')}</span>
+              <p className="font-medium">{formatDate(item.soldDate)}</p>
             </div>
           )}
         </div>

@@ -48,6 +48,9 @@ function parseSearchInput(request: NextRequest) {
   const search = getStringParam(searchParams, 'search');
   const mapType = getStringParam(searchParams, 'mapType');
   const status = getStringParam(searchParams, 'status');
+  const includeSoldParam = getStringParam(searchParams, 'includeSold');
+  const includeSold =
+    includeSoldParam === 'true' ? true : includeSoldParam === 'false' ? false : undefined;
   const material = getStringParam(searchParams, 'material');
   const region = getStringParam(searchParams, 'region');
   const country = getStringParam(searchParams, 'country');
@@ -56,6 +59,7 @@ function parseSearchInput(request: NextRequest) {
     filters: {
       ...(mapType ? { mapType: mapType as MapType } : {}),
       ...(status ? { status: status as MapStatus } : {}),
+      ...(includeSold !== undefined ? { includeSold } : {}),
       ...(material ? { material: material as MapMaterial } : {}),
       ...(region ? { region } : {}),
       ...(country ? { country } : {}),

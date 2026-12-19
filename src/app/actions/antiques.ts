@@ -35,6 +35,7 @@ function normalizeAntiqueInputDates<
   T extends Record<string, unknown> & {
     appraisalDate?: unknown;
     acquiredDate?: unknown;
+    soldDate?: unknown;
   },
 >(input: T): T {
   const normalized = { ...input };
@@ -45,6 +46,10 @@ function normalizeAntiqueInputDates<
 
   if (typeof normalized.acquiredDate === 'string') {
     normalized.acquiredDate = new Date(normalized.acquiredDate);
+  }
+
+  if (typeof normalized.soldDate === 'string') {
+    normalized.soldDate = new Date(normalized.soldDate);
   }
 
   return normalized;
@@ -67,6 +72,7 @@ const getAntiquesFiltersSchema = antiqueFiltersSchema.extend({
 export async function getAntiquesAction(filters?: {
   category?: AntiqueCategory;
   status?: AntiqueStatus;
+  includeSold?: boolean;
   era?: string;
   dynasty?: string;
   search?: string;
@@ -93,10 +99,7 @@ export async function getAntiquesAction(filters?: {
 
     const antiques = await getAntiques(validatedFilters);
     const total = await countAntiques(validatedFilters);
-    const hasMore =
-      validatedFilters?.offset !== undefined && validatedFilters?.limit !== undefined
-        ? validatedFilters.offset + validatedFilters.limit < total
-        : false;
+    const hasMore = (validatedFilters?.offset ?? 0) + antiques.length < total;
 
     return {
       success: true,

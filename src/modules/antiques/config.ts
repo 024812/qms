@@ -348,6 +348,7 @@ export const antiqueModule: ModuleDefinition<AntiqueItem> = {
           METAL: '金属',
           STONE: '石器',
           PAPER: '纸品',
+          TOOL: '工具/折刀',
           OTHER: '其他',
         };
         return categoryMap[value as string] || value;
@@ -449,6 +450,7 @@ export const antiqueModule: ModuleDefinition<AntiqueItem> = {
             METAL: '金属',
             STONE: '石器',
             PAPER: '纸品',
+            TOOL: '工具/折刀',
             OTHER: '其他',
           };
           return Object.entries(categoryCounts)
@@ -462,7 +464,7 @@ export const antiqueModule: ModuleDefinition<AntiqueItem> = {
         key: 'totalValue',
         label: '总价值',
         calculate: items => {
-          const itemsWithValue = items.filter(i => i.currentValue);
+          const itemsWithValue = items.filter(i => i.status !== 'SOLD' && i.currentValue);
           if (itemsWithValue.length === 0) return '无数据';
           const sum = itemsWithValue.reduce((acc, i) => {
             const value =
@@ -476,7 +478,7 @@ export const antiqueModule: ModuleDefinition<AntiqueItem> = {
         key: 'avgValue',
         label: '平均价值',
         calculate: items => {
-          const itemsWithValue = items.filter(i => i.currentValue);
+          const itemsWithValue = items.filter(i => i.status !== 'SOLD' && i.currentValue);
           if (itemsWithValue.length === 0) return '无数据';
           const sum = itemsWithValue.reduce((acc, i) => {
             const value =

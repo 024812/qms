@@ -134,6 +134,11 @@ export async function GET() {
           properties: {
             season: { type: 'string', enum: enums.quiltSeason },
             status: { type: 'string', enum: enums.quiltStatus },
+            includeLost: {
+              type: 'boolean',
+              description:
+                'Include LOST quilts (hidden by default unless status is explicitly set).',
+            },
             search: { type: 'string' },
             limit: { type: 'integer', minimum: 1, maximum: 100 },
             offset: { type: 'integer', minimum: 0 },
@@ -187,6 +192,11 @@ export async function GET() {
           type: 'object',
           properties: {
             status: { type: 'string', enum: enums.paddleStatus },
+            includeSold: {
+              type: 'boolean',
+              description:
+                'Include SOLD paddles (hidden by default unless status is explicitly set).',
+            },
             bladeBrand: { type: 'string' },
             handleType: { type: 'string', enum: enums.handleType },
             search: { type: 'string' },
@@ -199,6 +209,11 @@ export async function GET() {
           properties: {
             category: { type: 'string', enum: enums.antiqueCategory },
             status: { type: 'string', enum: enums.antiqueStatus },
+            includeSold: {
+              type: 'boolean',
+              description:
+                'Include SOLD antiques (hidden by default unless status is explicitly set).',
+            },
             era: { type: 'string' },
             dynasty: { type: 'string' },
             search: { type: 'string' },
@@ -213,6 +228,10 @@ export async function GET() {
           properties: {
             mapType: { type: 'string', enum: enums.mapType },
             status: { type: 'string', enum: enums.mapStatus },
+            includeSold: {
+              type: 'boolean',
+              description: 'Include SOLD maps (hidden by default unless status is explicitly set).',
+            },
             material: { type: 'string', enum: enums.mapMaterial },
             region: { type: 'string' },
             country: { type: 'string' },
@@ -227,6 +246,11 @@ export async function GET() {
             spiritType: { type: 'string', enum: enums.spiritType },
             status: { type: 'string', enum: enums.spiritStatus },
             bottleStatus: { type: 'string', enum: enums.bottleStatus },
+            includeInactive: {
+              type: 'boolean',
+              description:
+                'Include EMPTY/SOLD spirits and empty bottles (hidden by default unless status or bottleStatus is explicitly set).',
+            },
             brand: { type: 'string' },
             country: { type: 'string' },
             region: { type: 'string' },

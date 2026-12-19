@@ -19,18 +19,19 @@
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 import { db } from '@/db';
 import { spirits } from '@/db/schema';
-import { eq, sql, desc, and } from 'drizzle-orm';
+import { eq, ne, notInArray, sql, desc, and, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
 import { containsInsensitiveFilter, searchAnyColumn } from '@/lib/data/search';
 import { spiritsCacheTags } from '@/modules/core/cache-tags';
-import type {
-  Spirit,
-  SpiritType,
-  SpiritStatus,
-  BottleStatus,
-  CreateSpiritInput,
-  UpdateSpiritInput,
+import {
+  INACTIVE_SPIRIT_STATUSES,
+  type Spirit,
+  type SpiritType,
+  type SpiritStatus,
+  type BottleStatus,
+  type CreateSpiritInput,
+  type UpdateSpiritInput,
 } from '@/modules/spirits/schema';
 
 // ============================================================================
@@ -46,6 +47,7 @@ export interface SpiritFilters {
   spiritType?: SpiritType;
   status?: SpiritStatus;
   bottleStatus?: BottleStatus;
+  includeInactive?: boolean;
   brand?: string;
   country?: string;
   region?: string;
@@ -55,6 +57,104 @@ export interface SpiritFilters {
   offset?: number;
   sortBy?: SpiritSortField;
   sortOrder?: SortOrder;
+}
+
+/**
+ * Keep `status` and `bottleStatus` mutually consistent across create and update writes.
+ *
+ * - `status = EMPTY` always requires `bottleStatus = EMPTY`
+ * - `status = OPENED` always requires `bottleStatus = OPENED`
+ * - Changing `bottleStatus` to `EMPTY` (for non-SOLD bottles) transitions `status` to `EMPTY`
+ * - Restoring a bottle from `EMPTY` back to an active collection status resets `bottleStatus` to `SEALED`
+ * - `status = SOLD` may stay `SEALED` (e.g. gifted or sold unopened)
+ */
+export function resolveSyncedSpiritStatuses(params: {
+  status?: SpiritStatus;
+  bottleStatus?: BottleStatus;
+  previousStatus?: SpiritStatus;
+  previousBottleStatus?: BottleStatus;
+}): { status: SpiritStatus; bottleStatus: BottleStatus } {
+  const { previousStatus, previousBottleStatus } = params;
+  const isCreate = previousStatus === undefined && previousBottleStatus === undefined;
+  const hasStatus = params.status !== undefined;
+  const hasBottleStatus = params.bottleStatus !== undefined;
+
+  let status: SpiritStatus = params.status ?? previousStatus ?? 'COLLECTION';
+  let bottleStatus: BottleStatus = params.bottleStatus ?? previousBottleStatus ?? 'SEALED';
+
+  const statusChanged = isCreate ? hasStatus : hasStatus && params.status !== previousStatus;
+  const bottleStatusChanged = isCreate
+    ? hasBottleStatus
+    : hasBottleStatus && params.bottleStatus !== previousBottleStatus;
+
+  if (statusChanged) {
+    if (status === 'EMPTY') {
+      bottleStatus = 'EMPTY';
+    } else if (status === 'OPENED') {
+      bottleStatus = 'OPENED';
+    } else if (
+      (status === 'COLLECTION' || status === 'AGING' || status === 'FOR_SALE') &&
+      bottleStatus === 'EMPTY'
+    ) {
+      if (isCreate && bottleStatusChanged) {
+        status = 'EMPTY';
+      } else {
+        bottleStatus = 'SEALED';
+      }
+    }
+  } else if (bottleStatusChanged) {
+    if (bottleStatus === 'EMPTY' && status !== 'SOLD') {
+      status = 'EMPTY';
+    } else if (bottleStatus === 'OPENED' && (status === 'EMPTY' || (isCreate && !hasStatus))) {
+      status = 'OPENED';
+    } else if (bottleStatus === 'SEALED' && (status === 'EMPTY' || status === 'OPENED')) {
+      status = 'COLLECTION';
+    }
+  }
+
+  return { status, bottleStatus };
+}
+
+function buildSpiritWhereClause(filters: SpiritFilters): SQL | undefined {
+  const {
+    spiritType,
+    status,
+    bottleStatus,
+    includeInactive,
+    brand,
+    country,
+    region,
+    limitedEdition,
+    search,
+  } = filters;
+
+  const conditions: SQL[] = [];
+  if (spiritType) conditions.push(eq(spirits.spiritType, spiritType));
+  if (status) conditions.push(eq(spirits.status, status));
+  if (bottleStatus) conditions.push(eq(spirits.bottleStatus, bottleStatus));
+  if (!status && !bottleStatus && includeInactive !== true) {
+    conditions.push(notInArray(spirits.status, [...INACTIVE_SPIRIT_STATUSES]));
+    conditions.push(ne(spirits.bottleStatus, 'EMPTY'));
+  }
+
+  const brandCondition = containsInsensitiveFilter(spirits.brand, brand);
+  if (brandCondition) conditions.push(brandCondition);
+
+  const countryCondition = containsInsensitiveFilter(spirits.country, country);
+  if (countryCondition) conditions.push(countryCondition);
+
+  const regionCondition = containsInsensitiveFilter(spirits.region, region);
+  if (regionCondition) conditions.push(regionCondition);
+
+  if (limitedEdition !== undefined) conditions.push(eq(spirits.limitedEdition, limitedEdition));
+
+  const searchCondition = searchAnyColumn(
+    [spirits.name, spirits.brand, spirits.distillery, spirits.notes],
+    search
+  );
+  if (searchCondition) conditions.push(searchCondition);
+
+  return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
 // ============================================================================
@@ -169,44 +269,9 @@ export async function getSpirits(filters: SpiritFilters = {}): Promise<Spirit[]>
   cacheTag(...tags);
 
   try {
-    const {
-      spiritType,
-      status,
-      bottleStatus,
-      brand,
-      country,
-      region,
-      limitedEdition,
-      search,
-      limit = 20,
-      offset = 0,
-      sortBy = 'createdAt',
-      sortOrder = 'desc',
-    } = filters;
+    const { limit = 20, offset = 0, sortBy = 'createdAt', sortOrder = 'desc' } = filters;
 
-    // Build query
-    const conditions = [];
-    if (spiritType) conditions.push(eq(spirits.spiritType, spiritType));
-    if (status) conditions.push(eq(spirits.status, status));
-    if (bottleStatus) conditions.push(eq(spirits.bottleStatus, bottleStatus));
-    const brandCondition = containsInsensitiveFilter(spirits.brand, brand);
-    if (brandCondition) conditions.push(brandCondition);
-
-    const countryCondition = containsInsensitiveFilter(spirits.country, country);
-    if (countryCondition) conditions.push(countryCondition);
-
-    const regionCondition = containsInsensitiveFilter(spirits.region, region);
-    if (regionCondition) conditions.push(regionCondition);
-
-    if (limitedEdition !== undefined) conditions.push(eq(spirits.limitedEdition, limitedEdition));
-
-    const searchCondition = searchAnyColumn(
-      [spirits.name, spirits.brand, spirits.distillery, spirits.notes],
-      search
-    );
-    if (searchCondition) conditions.push(searchCondition);
-
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const whereClause = buildSpiritWhereClause(filters);
 
     // Sort mapping
     const sortColumn =
@@ -247,34 +312,14 @@ export async function getSpirits(filters: SpiritFilters = {}): Promise<Spirit[]>
 export async function countSpirits(filters: SpiritFilters = {}): Promise<number> {
   'use cache';
   cacheLife('moduleList');
-  cacheTag(spiritsCacheTags.root, spiritsCacheTags.list);
+  const tags = [spiritsCacheTags.root, spiritsCacheTags.list];
+  if (filters.status) tags.push(spiritsCacheTags.slice('status', filters.status));
+  if (filters.spiritType) tags.push(spiritsCacheTags.slice('spiritType', filters.spiritType));
+  if (filters.bottleStatus) tags.push(spiritsCacheTags.slice('bottleStatus', filters.bottleStatus));
+  cacheTag(...tags);
 
   try {
-    const { spiritType, status, bottleStatus, brand, country, region, limitedEdition, search } =
-      filters;
-
-    const conditions = [];
-    if (spiritType) conditions.push(eq(spirits.spiritType, spiritType));
-    if (status) conditions.push(eq(spirits.status, status));
-    if (bottleStatus) conditions.push(eq(spirits.bottleStatus, bottleStatus));
-    const brandCondition = containsInsensitiveFilter(spirits.brand, brand);
-    if (brandCondition) conditions.push(brandCondition);
-
-    const countryCondition = containsInsensitiveFilter(spirits.country, country);
-    if (countryCondition) conditions.push(countryCondition);
-
-    const regionCondition = containsInsensitiveFilter(spirits.region, region);
-    if (regionCondition) conditions.push(regionCondition);
-
-    if (limitedEdition !== undefined) conditions.push(eq(spirits.limitedEdition, limitedEdition));
-
-    const searchCondition = searchAnyColumn(
-      [spirits.name, spirits.brand, spirits.distillery, spirits.notes],
-      search
-    );
-    if (searchCondition) conditions.push(searchCondition);
-
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const whereClause = buildSpiritWhereClause(filters);
 
     const result = await db
       .select({ count: sql<number>`count(*)` })
@@ -299,6 +344,11 @@ export async function countSpirits(filters: SpiritFilters = {}): Promise<number>
  */
 export async function createSpirit(data: CreateSpiritInput): Promise<Spirit> {
   try {
+    const syncedStatuses = resolveSyncedSpiritStatuses({
+      status: data.status,
+      bottleStatus: data.bottleStatus,
+    });
+
     const insertData = {
       name: data.name,
       spiritType: data.spiritType,
@@ -338,8 +388,8 @@ export async function createSpirit(data: CreateSpiritInput): Promise<Spirit> {
         data.estimatedValue !== undefined && data.estimatedValue !== null
           ? String(data.estimatedValue)
           : null,
-      status: data.status ?? 'COLLECTION',
-      bottleStatus: data.bottleStatus ?? 'SEALED',
+      status: syncedStatuses.status,
+      bottleStatus: syncedStatuses.bottleStatus,
       storageCondition: data.storageCondition ?? null,
       location: data.location ?? null,
       tastingNotes: data.tastingNotes ?? null,
@@ -465,8 +515,16 @@ export async function updateSpirit(id: string, data: UpdateSpiritInput): Promise
       if (data.estimatedValue !== undefined)
         updateData.estimatedValue =
           data.estimatedValue !== null ? String(data.estimatedValue) : null;
-      if (data.status !== undefined) updateData.status = data.status;
-      if (data.bottleStatus !== undefined) updateData.bottleStatus = data.bottleStatus;
+      if (data.status !== undefined || data.bottleStatus !== undefined) {
+        const syncedStatuses = resolveSyncedSpiritStatuses({
+          status: data.status,
+          bottleStatus: data.bottleStatus,
+          previousStatus: existingRow.status,
+          previousBottleStatus: existingRow.bottleStatus,
+        });
+        updateData.status = syncedStatuses.status;
+        updateData.bottleStatus = syncedStatuses.bottleStatus;
+      }
       if (data.storageCondition !== undefined)
         updateData.storageCondition = data.storageCondition ?? null;
       if (data.location !== undefined) updateData.location = data.location ?? null;
@@ -476,11 +534,7 @@ export async function updateSpirit(id: string, data: UpdateSpiritInput): Promise
       if (data.attachmentImages !== undefined)
         updateData.attachmentImages = data.attachmentImages ?? null;
 
-      const result = await tx
-        .update(spirits)
-        .set(updateData)
-        .where(eq(spirits.id, id))
-        .returning();
+      const result = await tx.update(spirits).set(updateData).where(eq(spirits.id, id)).returning();
 
       if (!result[0]) {
         throw new RecordNotFoundError('Spirit', id);

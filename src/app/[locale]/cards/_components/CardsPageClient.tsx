@@ -9,6 +9,7 @@ import type { GetCardsActionInput, GetCardsActionResult } from '@/app/actions/ca
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useCards } from '@/hooks/useCards';
 import { CardCard } from '@/modules/cards/ui/CardCard';
 import { CreateCardForm } from '../components/CreateCardForm';
@@ -27,12 +28,15 @@ export function CardsPageClient({ initialData }: CardsPageClientProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
   const [searchTerm, setSearchTerm] = useState('');
+  const [includeSold, setIncludeSold] = useState(false);
   const [filters, setFilters] = useState({
     sport: 'ALL',
     gradingCompany: 'ALL',
     status: 'ALL',
   });
   const [currentPage, setCurrentPage] = useState(initialData.page);
+
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
   const queryInput = useMemo<GetCardsActionInput>(() => {
     const filter: NonNullable<GetCardsActionInput['filter']> = {};
@@ -49,21 +53,43 @@ export function CardsPageClient({ initialData }: CardsPageClientProps) {
       filter.status = filters.status as NonNullable<GetCardsActionInput['filter']>['status'];
     }
 
+    const trimmedSearch = debouncedSearchTerm.trim();
+
     return {
-      search: searchTerm || undefined,
+      search: trimmedSearch || undefined,
       filter: Object.keys(filter).length > 0 ? filter : undefined,
+      ...(includeSold ? { includeSold: true } : {}),
       page: currentPage,
     };
-  }, [currentPage, filters, searchTerm]);
+  }, [currentPage, debouncedSearchTerm, filters, includeSold]);
 
-  const cardsQuery = useCards(queryInput, { initialData });
-  const cards = cardsQuery.data?.items ?? initialData.items;
-  const totalPages = cardsQuery.data?.totalPages ?? initialData.totalPages;
-  const totalItems = cardsQuery.data?.total ?? initialData.total;
+  const isInitialQuery =
+    !debouncedSearchTerm.trim() &&
+    filters.sport === 'ALL' &&
+    filters.gradingCompany === 'ALL' &&
+    filters.status === 'ALL' &&
+    !includeSold &&
+    currentPage === initialData.page;
+
+  const cardsQuery = useCards(queryInput, isInitialQuery ? { initialData } : undefined);
+  const cards = cardsQuery.data?.items ?? (isInitialQuery ? initialData.items : []);
+  const totalPages = cardsQuery.data?.totalPages ?? (isInitialQuery ? initialData.totalPages : 1);
+  const totalItems = cardsQuery.data?.total ?? (isInitialQuery ? initialData.total : 0);
   const loading = cardsQuery.isFetching && cards.length === 0;
+
+  const handleSearchChange = (term: string) => {
+    setSearchTerm(term);
+    setCurrentPage(1);
+  };
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value }));
+    setCurrentPage(1);
+  };
+
+  const handleIncludeSoldChange = (checked: boolean) => {
+    setIncludeSold(checked);
+    setFilters(prev => (prev.status !== 'ALL' ? { ...prev, status: 'ALL' } : prev));
     setCurrentPage(1);
   };
 
@@ -99,11 +125,13 @@ export function CardsPageClient({ initialData }: CardsPageClientProps) {
       <CardToolbar
         viewMode={viewMode}
         onViewChange={setViewMode}
-        onSearch={setSearchTerm}
+        searchTerm={searchTerm}
+        onSearch={handleSearchChange}
         onAdd={() => setDialogOpen(true)}
         filters={filters}
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        onFilterChange={handleFilterChange as any}
+        onFilterChange={handleFilterChange}
+        includeSold={includeSold}
+        onIncludeSoldChange={handleIncludeSoldChange}
       />
 
       {loading ? (

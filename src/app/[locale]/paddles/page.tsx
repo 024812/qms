@@ -1,6 +1,7 @@
 import { getPaddlesAction } from '@/app/actions/paddles';
 import type { PaddleSortField, SortOrder } from '@/lib/data/paddles';
 import type { PaddleSearchInput } from '@/app/actions/paddles';
+import { HANDLE_TYPES, PADDLE_SORT_FIELDS, PADDLE_STATUSES } from '@/modules/paddles/schema';
 import { PaddlesPageClient } from './_components/PaddlesPageClient';
 import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
@@ -21,13 +22,21 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+function pickEnum<T extends readonly string[]>(
+  allowed: T,
+  value: string | undefined
+): T[number] | undefined {
+  return value && (allowed as readonly string[]).includes(value) ? (value as T[number]) : undefined;
+}
+
 function parsePaddleSearchParams(searchParams: RawSearchParams): {
   searchInput?: PaddleSearchInput;
   initialSearchTerm: string;
 } {
-  const status = getParam(searchParams, 'status');
+  const status = pickEnum(PADDLE_STATUSES, getParam(searchParams, 'status'));
+  const includeSold = getParam(searchParams, 'includeSold') === 'true';
   const bladeBrand = getParam(searchParams, 'bladeBrand');
-  const handleType = getParam(searchParams, 'handleType');
+  const handleType = pickEnum(HANDLE_TYPES, getParam(searchParams, 'handleType'));
   const search = getParam(searchParams, 'search');
   const limit = Math.min(parsePositiveInt(getParam(searchParams, 'limit'), 20), 100);
   const offset = parsePositiveInt(getParam(searchParams, 'offset'), 0);
@@ -35,32 +44,27 @@ function parsePaddleSearchParams(searchParams: RawSearchParams): {
   const sortByParam = getParam(searchParams, 'sortBy');
   const sortOrderParam = getParam(searchParams, 'sortOrder');
 
-  const allowedSortBy: PaddleSortField[] = [
-    'itemNumber',
-    'name',
-    'bladeBrand',
-    'bladeWeightG',
-    'createdAt',
-    'updatedAt',
-  ];
-  const sortBy = allowedSortBy.includes(sortByParam as PaddleSortField)
-    ? (sortByParam as PaddleSortField)
-    : 'itemNumber';
+  const sortBy: PaddleSortField = pickEnum(PADDLE_SORT_FIELDS, sortByParam) ?? 'itemNumber';
   const sortOrder: SortOrder = sortOrderParam === 'desc' ? 'desc' : 'asc';
 
   const hasSearchInput = Boolean(
-    status || bladeBrand || handleType || search || offset || limit || sortBy || sortOrder
+    status ||
+    includeSold ||
+    bladeBrand ||
+    handleType ||
+    search ||
+    offset ||
+    limit ||
+    sortBy ||
+    sortOrder
   );
   const searchInput = hasSearchInput
     ? {
         filters: {
-          ...(status
-            ? { status: status as NonNullable<PaddleSearchInput['filters']>['status'] }
-            : {}),
+          ...(status ? { status } : {}),
+          ...(includeSold ? { includeSold: true } : {}),
           ...(bladeBrand ? { bladeBrand } : {}),
-          ...(handleType
-            ? { handleType: handleType as NonNullable<PaddleSearchInput['filters']>['handleType'] }
-            : {}),
+          ...(handleType ? { handleType } : {}),
           ...(search ? { search } : {}),
         },
         sortBy,

@@ -47,6 +47,9 @@ function parseSearchInput(request: NextRequest): SpiritSearchInput {
   const spiritType = getStringParam(searchParams, 'spiritType');
   const status = getStringParam(searchParams, 'status');
   const bottleStatus = getStringParam(searchParams, 'bottleStatus');
+  const includeInactiveParam = getStringParam(searchParams, 'includeInactive');
+  const includeInactive =
+    includeInactiveParam === 'true' ? true : includeInactiveParam === 'false' ? false : undefined;
   const brand = getStringParam(searchParams, 'brand');
   const country = getStringParam(searchParams, 'country');
   const region = getStringParam(searchParams, 'region');
@@ -71,6 +74,7 @@ function parseSearchInput(request: NextRequest): SpiritSearchInput {
             bottleStatus: bottleStatus as NonNullable<SpiritSearchInput['filters']>['bottleStatus'],
           }
         : {}),
+      ...(includeInactive !== undefined ? { includeInactive } : {}),
       ...(brand ? { brand } : {}),
       ...(country ? { country } : {}),
       ...(region ? { region } : {}),

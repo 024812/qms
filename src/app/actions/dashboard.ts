@@ -21,10 +21,11 @@ function buildDashboardStatsView(): Promise<DashboardStatsView> {
 
     return {
       overview: {
-        totalQuilts: dashboardStats.statusCounts.total,
+        totalQuilts: dashboardStats.statusCounts.total - dashboardStats.statusCounts.lost,
         inUseCount: dashboardStats.statusCounts.inUse,
         storageCount: dashboardStats.statusCounts.storage,
         maintenanceCount: dashboardStats.statusCounts.maintenance,
+        lostCount: dashboardStats.statusCounts.lost,
       },
       distribution: {
         seasonal: dashboardStats.seasonalCounts,

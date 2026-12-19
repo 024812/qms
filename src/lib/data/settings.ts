@@ -144,7 +144,10 @@ export async function updateAppSettings(input: UpdateAppSettingsInput): Promise<
 }
 
 export async function getDatabaseStats(): Promise<DatabaseStats> {
-  const [quiltCount, usageStats] = await Promise.all([countQuilts(), getSimpleUsageStats()]);
+  const [quiltCount, usageStats] = await Promise.all([
+    countQuilts({ includeLost: true }),
+    getSimpleUsageStats(),
+  ]);
 
   return {
     totalQuilts: quiltCount,

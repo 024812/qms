@@ -4,7 +4,12 @@ import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
 import { getSpiritsAction } from '@/app/actions/spirits';
 import { SpiritsPageClient } from './_components/SpiritsPageClient';
-import type { SpiritSearchInput } from '@/modules/spirits/schema';
+import {
+  SPIRIT_TYPES,
+  SPIRIT_STATUSES,
+  BOTTLE_STATUSES,
+  type SpiritSearchInput,
+} from '@/modules/spirits/schema';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -21,6 +26,7 @@ interface SearchParams {
   spiritType?: string;
   status?: string;
   bottleStatus?: string;
+  includeInactive?: string;
   brand?: string;
   country?: string;
   region?: string;
@@ -32,23 +38,6 @@ interface PageProps {
   params: Promise<{ locale: string }>;
   searchParams: Promise<SearchParams>;
 }
-
-const SPIRIT_TYPES = [
-  'WHISKY',
-  'COGNAC',
-  'BRANDY',
-  'RUM',
-  'VODKA',
-  'GIN',
-  'TEQUILA',
-  'BAIJIU',
-  'WINE',
-  'OTHER',
-] as const;
-
-const SPIRIT_STATUSES = ['COLLECTION', 'AGING', 'FOR_SALE', 'SOLD', 'OPENED', 'EMPTY'] as const;
-
-const BOTTLE_STATUSES = ['SEALED', 'OPENED', 'EMPTY'] as const;
 
 const ALLOWED_SORT_FIELDS = [
   'itemNumber',
@@ -89,18 +78,18 @@ export default async function SpiritsPage({ searchParams }: PageProps) {
   const sortBy = pickEnum(ALLOWED_SORT_FIELDS, sortByRaw) ?? 'createdAt';
   const sortOrder = sortOrderRaw === 'asc' ? ('asc' as const) : ('desc' as const);
 
+  const spiritType = pickEnum(SPIRIT_TYPES, resolvedParams.spiritType);
+  const status = pickEnum(SPIRIT_STATUSES, resolvedParams.status);
+  const bottleStatus = pickEnum(BOTTLE_STATUSES, resolvedParams.bottleStatus);
+  const includeInactive = resolvedParams.includeInactive === 'true';
+
   const searchInput: SpiritSearchInput = {
     filters: {
       ...(resolvedParams.search ? { search: resolvedParams.search } : {}),
-      ...(pickEnum(SPIRIT_TYPES, resolvedParams.spiritType)
-        ? { spiritType: pickEnum(SPIRIT_TYPES, resolvedParams.spiritType) }
-        : {}),
-      ...(pickEnum(SPIRIT_STATUSES, resolvedParams.status)
-        ? { status: pickEnum(SPIRIT_STATUSES, resolvedParams.status) }
-        : {}),
-      ...(pickEnum(BOTTLE_STATUSES, resolvedParams.bottleStatus)
-        ? { bottleStatus: pickEnum(BOTTLE_STATUSES, resolvedParams.bottleStatus) }
-        : {}),
+      ...(spiritType ? { spiritType } : {}),
+      ...(status ? { status } : {}),
+      ...(bottleStatus ? { bottleStatus } : {}),
+      ...(includeInactive ? { includeInactive: true } : {}),
       ...(resolvedParams.brand ? { brand: resolvedParams.brand } : {}),
       ...(resolvedParams.country ? { country: resolvedParams.country } : {}),
       ...(resolvedParams.region ? { region: resolvedParams.region } : {}),
@@ -132,9 +121,10 @@ export default async function SpiritsPage({ searchParams }: PageProps) {
         page,
         pageSize,
         search: resolvedParams.search,
-        spiritType: resolvedParams.spiritType,
-        status: resolvedParams.status,
-        bottleStatus: resolvedParams.bottleStatus,
+        spiritType,
+        status,
+        bottleStatus,
+        includeInactive,
         brand: resolvedParams.brand,
         country: resolvedParams.country,
         region: resolvedParams.region,

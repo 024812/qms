@@ -41,6 +41,8 @@ export type UsageType = (typeof UsageType)[keyof typeof UsageType];
  * literal list is exactly how they drift. `quilt-status-enum.test.ts` asserts
  * the parity mechanically.
  */
+export const SEASONS = [Season.WINTER, Season.SPRING_AUTUMN, Season.SUMMER] as const;
+
 export const QUILT_STATUSES = [
   QuiltStatus.IN_USE,
   QuiltStatus.STORAGE,
@@ -48,8 +50,22 @@ export const QUILT_STATUSES = [
   QuiltStatus.LOST,
 ] as const;
 
+export const QUILT_SORT_FIELDS = [
+  'itemNumber',
+  'name',
+  'season',
+  'lengthCm',
+  'weightGrams',
+  'fillMaterial',
+  'color',
+  'location',
+  'currentStatus',
+  'createdAt',
+  'updatedAt',
+] as const;
+
 // Zod schemas for enums
-export const SeasonSchema = z.enum(['WINTER', 'SPRING_AUTUMN', 'SUMMER']);
+export const SeasonSchema = z.enum(SEASONS);
 export const QuiltStatusSchema = z.enum(QUILT_STATUSES);
 export const UsageTypeSchema = z.enum([
   'REGULAR',
@@ -406,21 +422,27 @@ export const endCurrentUsageSchema = z.object({
 
 // Search and Filter Schemas
 export const quiltFiltersSchema = z.object({
-  season: z.enum(['WINTER', 'SPRING_AUTUMN', 'SUMMER']).optional(),
+  season: SeasonSchema.optional(),
+  seasons: z.array(SeasonSchema).optional(),
   status: QuiltStatusSchema.optional(),
+  statuses: z.array(QuiltStatusSchema).optional(),
+  includeLost: z.boolean().optional(),
   location: z.string().optional(),
   brand: z.string().optional(),
   minWeight: z.number().int().positive().optional(),
   maxWeight: z.number().int().positive().optional(),
+  minLength: z.number().int().positive().optional(),
+  maxLength: z.number().int().positive().optional(),
+  minWidth: z.number().int().positive().optional(),
+  maxWidth: z.number().int().positive().optional(),
+  colors: z.array(z.string()).optional(),
+  materials: z.array(z.string()).optional(),
   search: z.string().optional(),
 });
 
 export const quiltSearchSchema = z.object({
   filters: quiltFiltersSchema.optional().default({}),
-  sortBy: z
-    .enum(['itemNumber', 'name', 'season', 'weightGrams', 'createdAt', 'updatedAt'])
-    .optional()
-    .default('itemNumber'),
+  sortBy: z.enum(QUILT_SORT_FIELDS).optional().default('itemNumber'),
   sortOrder: z.enum(['asc', 'desc']).optional().default('asc'),
   skip: z.number().int().min(0).optional().default(0),
   take: z.number().int().min(1).max(100).optional().default(20),

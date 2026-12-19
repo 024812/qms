@@ -4,7 +4,7 @@ import { createQuiltAction, getQuiltsAction } from '@/app/actions/quilts';
 import { actionResultToApiResponse } from '@/lib/api/action-response';
 import { createBadRequestResponse, createSuccessResponse } from '@/lib/api/response';
 import { sanitizeSearchQuery } from '@/lib/sanitization';
-import type { QuiltSearchInput } from '@/lib/validations/quilt';
+import { QUILT_SORT_FIELDS, type QuiltSearchInput } from '@/lib/validations/quilt';
 
 import { applyQuiltCompatibilityHeaders } from './_shared';
 
@@ -30,17 +30,10 @@ function parseSearchInput(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const limit = Math.min(parseNonNegativeInt(getStringParam(searchParams, 'limit'), 20), 100);
   const offset = parseNonNegativeInt(getStringParam(searchParams, 'offset'), 0);
-  const allowedSortBy: NonNullable<QuiltSearchInput['sortBy']>[] = [
-    'itemNumber',
-    'name',
-    'season',
-    'weightGrams',
-    'createdAt',
-    'updatedAt',
-  ];
+  const allowedSortBy = QUILT_SORT_FIELDS;
   const sortByParam = getStringParam(searchParams, 'sortBy');
   const sortOrderParam = getStringParam(searchParams, 'sortOrder');
-  const sortBy = allowedSortBy.includes(sortByParam as NonNullable<QuiltSearchInput['sortBy']>)
+  const sortBy = (allowedSortBy as readonly string[]).includes(sortByParam ?? '')
     ? (sortByParam as NonNullable<QuiltSearchInput['sortBy']>)
     : 'itemNumber';
   const sortOrder: NonNullable<QuiltSearchInput['sortOrder']> =
@@ -48,6 +41,9 @@ function parseSearchInput(request: NextRequest) {
   const search = getStringParam(searchParams, 'search');
   const season = getStringParam(searchParams, 'season');
   const status = getStringParam(searchParams, 'status');
+  const includeLostParam = getStringParam(searchParams, 'includeLost');
+  const includeLost =
+    includeLostParam === 'true' ? true : includeLostParam === 'false' ? false : undefined;
   const location = getStringParam(searchParams, 'location');
   const brand = getStringParam(searchParams, 'brand');
 
@@ -63,6 +59,7 @@ function parseSearchInput(request: NextRequest) {
             status: status as NonNullable<QuiltSearchInput['filters']>['status'],
           }
         : {}),
+      ...(includeLost !== undefined ? { includeLost } : {}),
       ...(location ? { location } : {}),
       ...(brand ? { brand } : {}),
       ...(search ? { search: sanitizeSearchQuery(search) } : {}),

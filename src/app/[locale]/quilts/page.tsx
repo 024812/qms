@@ -1,6 +1,7 @@
 import { getQuiltsAction } from '@/app/actions/quilts';
 import { getAppSettingsAction } from '@/app/actions/settings';
 import type { QuiltSortField, SortOrder } from '@/lib/data/quilts';
+import { QUILT_SORT_FIELDS, QUILT_STATUSES, SEASONS } from '@/lib/validations/quilt';
 import type { QuiltSearchInput } from '@/types/quilt';
 import type { FilterCriteria } from '@/components/quilts/AdvancedFilters';
 import { QuiltsPageClient } from './_components/QuiltsPageClient';
@@ -23,13 +24,22 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+function pickEnum<T extends readonly string[]>(
+  allowed: T,
+  value: string | undefined
+): T[number] | undefined {
+  return value && (allowed as readonly string[]).includes(value) ? (value as T[number]) : undefined;
+}
+
 function parseQuiltSearchParams(searchParams: RawSearchParams): {
   searchInput?: QuiltSearchInput;
   initialSearchTerm: string;
   initialFilters: FilterCriteria;
+  initialIncludeLost: boolean;
 } {
-  const season = getParam(searchParams, 'season');
-  const status = getParam(searchParams, 'status');
+  const season = pickEnum(SEASONS, getParam(searchParams, 'season'));
+  const status = pickEnum(QUILT_STATUSES, getParam(searchParams, 'status'));
+  const includeLost = getParam(searchParams, 'includeLost') === 'true';
   const location = getParam(searchParams, 'location');
   const brand = getParam(searchParams, 'brand');
   const search = getParam(searchParams, 'search');
@@ -39,17 +49,7 @@ function parseQuiltSearchParams(searchParams: RawSearchParams): {
   const sortByParam = getParam(searchParams, 'sortBy');
   const sortOrderParam = getParam(searchParams, 'sortOrder');
 
-  const allowedSortBy: QuiltSortField[] = [
-    'itemNumber',
-    'name',
-    'season',
-    'weightGrams',
-    'createdAt',
-    'updatedAt',
-  ];
-  const sortBy = allowedSortBy.includes(sortByParam as QuiltSortField)
-    ? (sortByParam as QuiltSortField)
-    : 'itemNumber';
+  const sortBy: QuiltSortField = pickEnum(QUILT_SORT_FIELDS, sortByParam) ?? 'itemNumber';
   const sortOrder: SortOrder = sortOrderParam === 'desc' ? 'desc' : 'asc';
 
   const initialFilters: FilterCriteria = {
@@ -59,33 +59,26 @@ function parseQuiltSearchParams(searchParams: RawSearchParams): {
     materials: [],
   };
 
-  const hasSearchInput = Boolean(
-    season || status || location || brand || search || offset || limit || sortBy || sortOrder
-  );
-  const searchInput = hasSearchInput
-    ? {
-        filters: {
-          ...(season
-            ? { season: season as NonNullable<QuiltSearchInput['filters']>['season'] }
-            : {}),
-          ...(status
-            ? { status: status as NonNullable<QuiltSearchInput['filters']>['status'] }
-            : {}),
-          ...(location ? { location } : {}),
-          ...(brand ? { brand } : {}),
-          ...(search ? { search } : {}),
-        },
-        sortBy,
-        sortOrder,
-        skip: offset,
-        take: limit,
-      }
-    : undefined;
+  const searchInput: QuiltSearchInput = {
+    filters: {
+      ...(season ? { season } : {}),
+      ...(status ? { status } : {}),
+      ...(includeLost ? { includeLost: true } : {}),
+      ...(location ? { location } : {}),
+      ...(brand ? { brand } : {}),
+      ...(search ? { search } : {}),
+    },
+    sortBy,
+    sortOrder,
+    skip: offset,
+    take: limit,
+  };
 
   return {
     searchInput,
     initialSearchTerm: search || '',
     initialFilters,
+    initialIncludeLost: includeLost,
   };
 }
 
@@ -96,7 +89,7 @@ export default async function QuiltsPage({
 }) {
   const resolvedSearchParams = (await searchParams) ?? {};
   requirePageModuleAccess(await auth(), 'quilts');
-  const { searchInput, initialSearchTerm, initialFilters } =
+  const { searchInput, initialSearchTerm, initialFilters, initialIncludeLost } =
     parseQuiltSearchParams(resolvedSearchParams);
 
   const [quiltsResult, appSettingsResult] = await Promise.all([
@@ -121,6 +114,7 @@ export default async function QuiltsPage({
       initialSearchParams={searchInput}
       initialSearchTerm={initialSearchTerm}
       initialFilters={initialFilters}
+      initialIncludeLost={initialIncludeLost}
     />
   );
 }

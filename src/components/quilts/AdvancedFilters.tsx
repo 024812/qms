@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -30,54 +30,23 @@ export interface FilterCriteria {
 }
 
 interface AdvancedFiltersProps {
+  filters: FilterCriteria;
   onFilterChange: (filters: FilterCriteria) => void;
   availableColors: string[];
   availableMaterials: string[];
 }
 
-const STORAGE_KEY = 'qms-quilt-filters';
-
 export function AdvancedFilters({
+  filters,
   onFilterChange,
   availableColors,
   availableMaterials,
 }: AdvancedFiltersProps) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
-  const [filters, setFilters] = useState<FilterCriteria>({
-    seasons: [],
-    statuses: [],
-    colors: [],
-    materials: [],
-  });
-
-  // Load saved filters from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // Use setTimeout to avoid setState in effect warning
-        setTimeout(() => {
-          setFilters(parsed);
-          onFilterChange(parsed);
-        }, 0);
-      }
-    } catch {
-      // Error loading saved filters - use defaults
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleFilterChange = (newFilters: FilterCriteria) => {
-    setFilters(newFilters);
     onFilterChange(newFilters);
-    // Save to localStorage
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newFilters));
-    } catch {
-      // Error saving filters - continue without saving
-    }
   };
 
   const handleSeasonToggle = (season: string) => {

@@ -1,8 +1,11 @@
 'use client';
 
+import { useId } from 'react';
 import { Search, LayoutGrid, List as ListIcon, Plus, Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -30,21 +33,28 @@ interface CardFilterState {
 interface CardToolbarProps {
   viewMode: 'list' | 'grid';
   onViewChange: (mode: 'list' | 'grid') => void;
+  searchTerm: string;
   onSearch: (term: string) => void;
   onAdd: () => void;
   filters: CardFilterState;
   onFilterChange: (key: keyof CardFilterState, value: string) => void;
+  includeSold: boolean;
+  onIncludeSoldChange: (checked: boolean) => void;
 }
 
 export function CardToolbar({
   viewMode,
   onViewChange,
+  searchTerm,
   onSearch,
   onAdd,
   filters,
   onFilterChange,
+  includeSold,
+  onIncludeSoldChange,
 }: CardToolbarProps) {
   const t = useTranslations('cards');
+  const showSoldSwitchId = useId();
   const hasActiveFilters =
     filters.sport !== 'ALL' || filters.gradingCompany !== 'ALL' || filters.status !== 'ALL';
 
@@ -57,8 +67,8 @@ export function CardToolbar({
   return (
     <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-card text-card-foreground p-3.5 rounded-lg border border-border">
       {/* Search and Filters Group */}
-      <div className="flex flex-1 items-center gap-3 w-full sm:w-auto">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-1 flex-wrap items-center gap-3 w-full sm:w-auto">
+        <div className="relative flex-1 min-w-[200px] max-w-md">
           <Search
             className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
             aria-hidden="true"
@@ -66,6 +76,7 @@ export function CardToolbar({
           <Input
             type="search"
             placeholder={t('toolbar.searchPlaceholder')}
+            value={searchTerm}
             className="pl-9 w-full bg-muted/40 border-border"
             onChange={e => onSearch(e.target.value)}
           />
@@ -80,6 +91,7 @@ export function CardToolbar({
             <SelectItem value="ALL">{t('toolbar.allSports')}</SelectItem>
             <SelectItem value="BASKETBALL">{t('toolbar.basketball')}</SelectItem>
             <SelectItem value="SOCCER">{t('toolbar.soccer')}</SelectItem>
+            <SelectItem value="OTHER">{t('toolbar.otherSport')}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -116,6 +128,18 @@ export function CardToolbar({
               BGS
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
+              checked={filters.gradingCompany === 'SGC'}
+              onCheckedChange={() => onFilterChange('gradingCompany', 'SGC')}
+            >
+              SGC
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={filters.gradingCompany === 'CGC'}
+              onCheckedChange={() => onFilterChange('gradingCompany', 'CGC')}
+            >
+              CGC
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
               checked={filters.gradingCompany === 'UNGRADED'}
               onCheckedChange={() => onFilterChange('gradingCompany', 'UNGRADED')}
             >
@@ -128,13 +152,25 @@ export function CardToolbar({
               checked={filters.status === 'ALL'}
               onCheckedChange={() => onFilterChange('status', 'ALL')}
             >
-              {t('toolbar.allStatus')}
+              {includeSold ? t('toolbar.allStatus') : t('toolbar.inCollectionStatus')}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={filters.status === 'COLLECTION'}
               onCheckedChange={() => onFilterChange('status', 'COLLECTION')}
             >
               {t('toolbar.collection')}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={filters.status === 'GRADING'}
+              onCheckedChange={() => onFilterChange('status', 'GRADING')}
+            >
+              {t('toolbar.gradingStatus')}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={filters.status === 'DISPLAY'}
+              onCheckedChange={() => onFilterChange('status', 'DISPLAY')}
+            >
+              {t('toolbar.displayStatus')}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={filters.status === 'FOR_SALE'}
@@ -150,6 +186,20 @@ export function CardToolbar({
             </DropdownMenuCheckboxItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <div className="flex items-center gap-2">
+          <Switch
+            id={showSoldSwitchId}
+            checked={includeSold}
+            onCheckedChange={onIncludeSoldChange}
+          />
+          <Label
+            htmlFor={showSoldSwitchId}
+            className="cursor-pointer text-sm text-muted-foreground"
+          >
+            {t('toolbar.showSold')}
+          </Label>
+        </div>
 
         {hasActiveFilters && (
           <Button

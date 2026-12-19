@@ -51,13 +51,17 @@ async function requireAuthenticatedUser() {
   }
 }
 
-function normalizePaddleInputDates<T extends Record<string, unknown> & { purchaseDate?: unknown }>(
-  input: T
-): T {
+function normalizePaddleInputDates<
+  T extends Record<string, unknown> & { purchaseDate?: unknown; soldDate?: unknown },
+>(input: T): T {
   const normalized = { ...input };
 
   if (typeof normalized.purchaseDate === 'string') {
     normalized.purchaseDate = new Date(normalized.purchaseDate);
+  }
+
+  if (typeof normalized.soldDate === 'string') {
+    normalized.soldDate = new Date(normalized.soldDate);
   }
 
   return normalized;
@@ -70,6 +74,9 @@ function normalizePaddleInputDates<T extends Record<string, unknown> & { purchas
 function toDataLayerFilters(input?: PaddleSearchInput): PaddleFilters {
   return {
     ...(input?.filters?.status ? { status: input.filters.status } : {}),
+    ...(input?.filters?.includeSold !== undefined
+      ? { includeSold: input.filters.includeSold }
+      : {}),
     ...(input?.filters?.bladeBrand ? { bladeBrand: input.filters.bladeBrand } : {}),
     ...(input?.filters?.handleType ? { handleType: input.filters.handleType } : {}),
     ...(input?.filters?.search ? { search: input.filters.search } : {}),
@@ -96,10 +103,7 @@ export async function getPaddlesAction(
     const validationResult = paddleSearchSchema.safeParse(sanitizedInput);
 
     if (!validationResult.success) {
-      return validationErrorResult(
-        '查询参数校验失败',
-        zodFieldErrors(validationResult.error)
-      );
+      return validationErrorResult('查询参数校验失败', zodFieldErrors(validationResult.error));
     }
 
     const filters = toDataLayerFilters(validationResult.data);
@@ -107,13 +111,14 @@ export async function getPaddlesAction(
       getPaddles(filters),
       countPaddles({
         status: filters.status,
+        includeSold: filters.includeSold,
         bladeBrand: filters.bladeBrand,
         handleType: filters.handleType,
         search: filters.search,
       }),
     ]);
 
-    const skip = input?.skip || 0;
+    const skip = filters.offset ?? 0;
     const hasMore = skip + paddles.length < total;
 
     return {
@@ -176,10 +181,7 @@ export async function createPaddleAction(
     const validationResult = createPaddleSchema.safeParse(sanitizedInput);
 
     if (!validationResult.success) {
-      return validationErrorResult(
-        '底板数据校验失败',
-        zodFieldErrors(validationResult.error)
-      );
+      return validationErrorResult('底板数据校验失败', zodFieldErrors(validationResult.error));
     }
 
     const paddle = await createPaddleData(validationResult.data);
@@ -208,10 +210,7 @@ export async function updatePaddleAction(
     const validationResult = updatePaddleSchema.safeParse(sanitizedInput);
 
     if (!validationResult.success) {
-      return validationErrorResult(
-        '底板数据校验失败',
-        zodFieldErrors(validationResult.error)
-      );
+      return validationErrorResult('底板数据校验失败', zodFieldErrors(validationResult.error));
     }
 
     const { id, ...updateData } = validationResult.data;

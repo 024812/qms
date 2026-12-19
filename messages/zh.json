@@ -83,6 +83,10 @@
     "count": "共 {count} 个底板",
     "notFound": "底板不存在",
     "searchPlaceholder": "搜索底板名称、品牌、型号、胶皮...",
+    "filters": {
+      "inStock": "在库（不含已售）",
+      "showSold": "显示已售出"
+    },
     "actions": {
       "add": "新增底板",
       "addFirst": "添加第一个底板"
@@ -243,6 +247,10 @@
     "count": "共 {count} 件藏品",
     "notFound": "文玩不存在",
     "searchPlaceholder": "搜索名称、材质、备注...",
+    "filters": {
+      "inStock": "在库（不含已售）",
+      "showSold": "显示已售出"
+    },
     "actions": {
       "add": "添加文玩"
     },
@@ -451,6 +459,10 @@
     "selectedInfo": "已选择 {count} 项",
     "notFound": "地图不存在",
     "searchPlaceholder": "搜索地图...",
+    "filters": {
+      "inStock": "在库（不含已售）",
+      "showSold": "显示已售出"
+    },
     "actions": {
       "add": "添加地图",
       "selectAll": "全选",
@@ -671,6 +683,10 @@
     "count": "共 {count} 件藏酒",
     "notFound": "藏酒不存在",
     "searchPlaceholder": "名称、品牌、酒厂...",
+    "filters": {
+      "inStock": "在库（不含已饮完/已售出）",
+      "showInactive": "显示已饮完/已售出"
+    },
     "actions": {
       "add": "添加藏酒"
     },
@@ -969,14 +985,19 @@
       "allSports": "所有运动",
       "basketball": "篮球",
       "soccer": "足球",
+      "otherSport": "其他",
       "grading": "评级机构",
       "anyGrading": "不限",
       "ungraded": "未评级",
       "status": "状态",
       "allStatus": "所有状态",
+      "inCollectionStatus": "在库状态（不含已售）",
       "collection": "收藏中",
+      "gradingStatus": "评级中",
+      "displayStatus": "展示中",
       "forSale": "待售",
       "sold": "已售出",
+      "showSold": "显示已售出",
       "clearFilters": "清除筛选",
       "activeFilters": "已选筛选"
     },
@@ -1328,7 +1349,8 @@
       "fillMaterial": "填充材料",
       "color": "颜色",
       "min": "最小",
-      "max": "最大"
+      "max": "最大",
+      "showLost": "显示已丢失"
     },
     "actions": {
       "add": "添加被子",

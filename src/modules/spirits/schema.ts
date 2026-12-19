@@ -12,7 +12,7 @@ import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/
 // Enums
 // ============================================================================
 
-export const SpiritTypeSchema = z.enum([
+export const SPIRIT_TYPES = [
   'WHISKY',
   'COGNAC',
   'BRANDY',
@@ -23,18 +23,26 @@ export const SpiritTypeSchema = z.enum([
   'BAIJIU',
   'WINE',
   'OTHER',
-]);
+] as const;
 
-export const SpiritStatusSchema = z.enum([
+export const SPIRIT_STATUSES = [
   'COLLECTION',
   'AGING',
   'FOR_SALE',
   'SOLD',
   'OPENED',
   'EMPTY',
-]);
+] as const;
 
-export const BottleStatusSchema = z.enum(['SEALED', 'OPENED', 'EMPTY']);
+export const INACTIVE_SPIRIT_STATUSES = ['EMPTY', 'SOLD'] as const;
+
+export const BOTTLE_STATUSES = ['SEALED', 'OPENED', 'EMPTY'] as const;
+
+export const SpiritTypeSchema = z.enum(SPIRIT_TYPES);
+
+export const SpiritStatusSchema = z.enum(SPIRIT_STATUSES);
+
+export const BottleStatusSchema = z.enum(BOTTLE_STATUSES);
 
 export type SpiritType = z.infer<typeof SpiritTypeSchema>;
 export type SpiritStatus = z.infer<typeof SpiritStatusSchema>;
@@ -140,6 +148,7 @@ export const spiritFiltersSchema = z.object({
   spiritType: SpiritTypeSchema.optional(),
   status: SpiritStatusSchema.optional(),
   bottleStatus: BottleStatusSchema.optional(),
+  includeInactive: z.boolean().optional(),
   brand: z.string().optional(),
   country: z.string().optional(),
   region: z.string().optional(),

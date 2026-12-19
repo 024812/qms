@@ -1,14 +1,21 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { ModuleItemDialog } from '@/modules/core/ui/ModuleItemDialog';
 import { antiqueModule } from '@/modules/antiques/config';
 import { createAntiqueAction } from '@/app/actions/antiques';
-import type { AntiqueItem, CreateAntiqueInput } from '@/modules/antiques/schema';
+import {
+  ANTIQUE_CATEGORIES,
+  ANTIQUE_STATUSES,
+  type AntiqueItem,
+  type CreateAntiqueInput,
+} from '@/modules/antiques/schema';
 import { AntiqueCard } from '@/modules/antiques/ui/AntiqueCard';
 import { useLocalizedFields } from '@/hooks/useLocalizedFields';
 
@@ -20,20 +27,8 @@ interface AntiquesPageClientProps {
   initialSearch?: string;
   initialCategory?: string;
   initialStatus?: string;
+  initialIncludeSold?: boolean;
 }
-
-const CATEGORY_VALUES = [
-  'JADE',
-  'WOOD',
-  'CERAMIC',
-  'METAL',
-  'STONE',
-  'PAPER',
-  'TOOL',
-  'OTHER',
-] as const;
-
-const STATUS_VALUES = ['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'APPRAISAL'] as const;
 
 export function AntiquesPageClient({
   initialAntiques,
@@ -43,6 +38,7 @@ export function AntiquesPageClient({
   initialSearch,
   initialCategory,
   initialStatus,
+  initialIncludeSold = false,
 }: AntiquesPageClientProps) {
   const t = useTranslations('antiques');
   const tc = useTranslations('common');
@@ -52,12 +48,18 @@ export function AntiquesPageClient({
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const showSoldSwitchId = useId();
 
   const formFields = useLocalizedFields('antiques', antiqueModule.formFields);
 
   const [search, setSearch] = useState(initialSearch || '');
-  const [category, setCategory] = useState(initialCategory || '');
-  const [status, setStatus] = useState(initialStatus || '');
+  const category = initialCategory || '';
+  const status = initialStatus || '';
+  const includeSold = Boolean(initialIncludeSold);
+
+  useEffect(() => {
+    setSearch(initialSearch || '');
+  }, [initialSearch]);
 
   const totalPages = Math.ceil(initialTotal / initialPageSize);
 
@@ -72,8 +74,9 @@ export function AntiquesPageClient({
       }
     });
 
+    const queryString = newParams.toString();
     startTransition(() => {
-      router.push(`${pathname}?${newParams.toString()}`);
+      router.push(queryString ? `${pathname}?${queryString}` : pathname);
     });
   };
 
@@ -83,13 +86,19 @@ export function AntiquesPageClient({
   };
 
   const handleCategoryChange = (value: string) => {
-    setCategory(value);
     updateUrl({ category: value || undefined, page: '1' });
   };
 
   const handleStatusChange = (value: string) => {
-    setStatus(value);
     updateUrl({ status: value || undefined, page: '1' });
+  };
+
+  const handleIncludeSoldChange = (checked: boolean) => {
+    updateUrl({
+      includeSold: checked ? 'true' : undefined,
+      status: undefined,
+      page: '1',
+    });
   };
 
   const handlePageChange = (page: number) => {
@@ -134,7 +143,7 @@ export function AntiquesPageClient({
           </Button>
         </form>
 
-        <div className="flex gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label className="mb-1 block text-sm font-medium">{t('fields.category.label')}</label>
             <select
@@ -144,7 +153,7 @@ export function AntiquesPageClient({
               disabled={isPending}
             >
               <option value="">{tc('all')}</option>
-              {CATEGORY_VALUES.map(value => (
+              {ANTIQUE_CATEGORIES.map(value => (
                 <option key={value} value={value}>
                   {t(`enums.category.${value}`)}
                 </option>
@@ -160,13 +169,28 @@ export function AntiquesPageClient({
               className="w-full rounded-md border bg-background px-3 py-2"
               disabled={isPending}
             >
-              <option value="">{tc('all')}</option>
-              {STATUS_VALUES.map(value => (
+              <option value="">{includeSold ? tc('all') : t('filters.inStock')}</option>
+              {ANTIQUE_STATUSES.map(value => (
                 <option key={value} value={value}>
                   {t(`enums.status.${value}`)}
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="flex items-center gap-2 pb-2">
+            <Switch
+              id={showSoldSwitchId}
+              checked={includeSold}
+              onCheckedChange={handleIncludeSoldChange}
+              disabled={isPending}
+            />
+            <Label
+              htmlFor={showSoldSwitchId}
+              className="cursor-pointer text-sm text-muted-foreground"
+            >
+              {t('filters.showSold')}
+            </Label>
           </div>
         </div>
       </div>
@@ -186,21 +210,11 @@ export function AntiquesPageClient({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {initialAntiques.map(antique => (
-            <div
+            <AntiqueCard
               key={antique.id}
-              className="cursor-pointer transition-transform hover:scale-105"
+              item={antique}
               onClick={() => router.push(`${pathname}/${antique.id}`)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  router.push(`${pathname}/${antique.id}`);
-                }
-              }}
-              role="button"
-              tabIndex={0}
-            >
-              <AntiqueCard item={antique} />
-            </div>
+            />
           ))}
         </div>
       )}

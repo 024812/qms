@@ -23,7 +23,7 @@ import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
 import { db, Tx } from '@/db';
 import { quilts, usageRecords } from '@/db/schema';
-import { eq, sql, desc, and, isNull } from 'drizzle-orm';
+import { eq, ne, inArray, gte, lte, sql, desc, and, isNull, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { ConflictError, RecordNotFoundError } from '@/lib/data/errors';
 import { containsInsensitiveFilter, searchAnyColumn } from '@/lib/data/search';
@@ -73,20 +73,106 @@ export class QuiltBusinessRuleError extends Error {
 // ============================================================================
 
 export type QuiltSortField =
-  'itemNumber' | 'name' | 'season' | 'weightGrams' | 'createdAt' | 'updatedAt';
+  | 'itemNumber'
+  | 'name'
+  | 'season'
+  | 'lengthCm'
+  | 'weightGrams'
+  | 'fillMaterial'
+  | 'color'
+  | 'location'
+  | 'currentStatus'
+  | 'createdAt'
+  | 'updatedAt';
 
 export type SortOrder = 'asc' | 'desc';
 
 export interface QuiltFilters {
   season?: Season;
+  seasons?: Season[];
   status?: QuiltStatus;
+  statuses?: QuiltStatus[];
+  includeLost?: boolean;
   location?: string;
   brand?: string;
+  minWeight?: number;
+  maxWeight?: number;
+  minLength?: number;
+  maxLength?: number;
+  minWidth?: number;
+  maxWidth?: number;
+  colors?: string[];
+  materials?: string[];
   search?: string;
   limit?: number;
   offset?: number;
   sortBy?: QuiltSortField;
   sortOrder?: SortOrder;
+}
+
+function buildQuiltWhereClause(filters: QuiltFilters): SQL | undefined {
+  const {
+    season,
+    seasons,
+    status,
+    statuses,
+    includeLost,
+    location,
+    brand,
+    minWeight,
+    maxWeight,
+    minLength,
+    maxLength,
+    minWidth,
+    maxWidth,
+    colors,
+    materials,
+    search,
+  } = filters;
+
+  const conditions: SQL[] = [];
+
+  if (seasons && seasons.length > 0) {
+    conditions.push(inArray(quilts.season, seasons));
+  } else if (season) {
+    conditions.push(eq(quilts.season, season));
+  }
+
+  if (statuses && statuses.length > 0) {
+    conditions.push(inArray(quilts.currentStatus, statuses));
+  } else if (status) {
+    conditions.push(eq(quilts.currentStatus, status));
+  } else if (includeLost !== true) {
+    conditions.push(ne(quilts.currentStatus, 'LOST'));
+  }
+
+  if (minWeight !== undefined) conditions.push(gte(quilts.weightGrams, minWeight));
+  if (maxWeight !== undefined) conditions.push(lte(quilts.weightGrams, maxWeight));
+  if (minLength !== undefined) conditions.push(gte(quilts.lengthCm, minLength));
+  if (maxLength !== undefined) conditions.push(lte(quilts.lengthCm, maxLength));
+  if (minWidth !== undefined) conditions.push(gte(quilts.widthCm, minWidth));
+  if (maxWidth !== undefined) conditions.push(lte(quilts.widthCm, maxWidth));
+
+  if (colors && colors.length > 0) {
+    conditions.push(inArray(quilts.color, colors));
+  }
+  if (materials && materials.length > 0) {
+    conditions.push(inArray(quilts.fillMaterial, materials));
+  }
+
+  const locationCondition = containsInsensitiveFilter(quilts.location, location);
+  if (locationCondition) conditions.push(locationCondition);
+
+  const brandCondition = containsInsensitiveFilter(quilts.brand, brand);
+  if (brandCondition) conditions.push(brandCondition);
+
+  const searchCondition = searchAnyColumn(
+    [quilts.name, quilts.color, quilts.fillMaterial, quilts.notes],
+    search
+  );
+  if (searchCondition) conditions.push(searchCondition);
+
+  return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
 export interface CreateQuiltData {
@@ -393,35 +479,9 @@ export async function getQuilts(filters: QuiltFilters = {}): Promise<Quilt[]> {
   cacheTag(...tags);
 
   try {
-    const {
-      season,
-      status,
-      location,
-      brand,
-      search,
-      limit = 20,
-      offset = 0,
-      sortBy = 'createdAt',
-      sortOrder = 'desc',
-    } = filters;
+    const { limit = 20, offset = 0, sortBy = 'createdAt', sortOrder = 'desc' } = filters;
 
-    // Build query
-    const conditions = [];
-    if (season) conditions.push(eq(quilts.season, season));
-    if (status) conditions.push(eq(quilts.currentStatus, status));
-    const locationCondition = containsInsensitiveFilter(quilts.location, location);
-    if (locationCondition) conditions.push(locationCondition);
-
-    const brandCondition = containsInsensitiveFilter(quilts.brand, brand);
-    if (brandCondition) conditions.push(brandCondition);
-
-    const searchCondition = searchAnyColumn(
-      [quilts.name, quilts.color, quilts.fillMaterial, quilts.notes],
-      search
-    );
-    if (searchCondition) conditions.push(searchCondition);
-
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const whereClause = buildQuiltWhereClause(filters);
 
     // Sort mapping
     const sortColumn =
@@ -429,7 +489,12 @@ export async function getQuilts(filters: QuiltFilters = {}): Promise<Quilt[]> {
         itemNumber: quilts.itemNumber,
         name: quilts.name,
         season: quilts.season,
+        lengthCm: quilts.lengthCm,
         weightGrams: quilts.weightGrams,
+        fillMaterial: quilts.fillMaterial,
+        color: quilts.color,
+        location: quilts.location,
+        currentStatus: quilts.currentStatus,
         createdAt: quilts.createdAt,
         updatedAt: quilts.updatedAt,
       }[sortBy] || quilts.createdAt;
@@ -507,25 +572,7 @@ export async function getQuiltsBySeason(season: Season): Promise<Quilt[]> {
  */
 export async function countQuilts(filters: QuiltFilters = {}): Promise<number> {
   try {
-    const { season, status, location, brand, search } = filters;
-
-    // Build query conditions
-    const conditions = [];
-    if (season) conditions.push(eq(quilts.season, season));
-    if (status) conditions.push(eq(quilts.currentStatus, status));
-    const locationCondition = containsInsensitiveFilter(quilts.location, location);
-    if (locationCondition) conditions.push(locationCondition);
-
-    const brandCondition = containsInsensitiveFilter(quilts.brand, brand);
-    if (brandCondition) conditions.push(brandCondition);
-
-    const searchCondition = searchAnyColumn(
-      [quilts.name, quilts.color, quilts.fillMaterial, quilts.notes],
-      search
-    );
-    if (searchCondition) conditions.push(searchCondition);
-
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const whereClause = buildQuiltWhereClause(filters);
 
     const result = await db
       .select({ count: sql<number>`count(*)` })

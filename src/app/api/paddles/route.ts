@@ -48,6 +48,9 @@ function parseSearchInput(request: NextRequest): PaddleSearchInput {
 
   const search = getStringParam(searchParams, 'search');
   const status = getStringParam(searchParams, 'status');
+  const includeSoldParam = getStringParam(searchParams, 'includeSold');
+  const includeSold =
+    includeSoldParam === 'true' ? true : includeSoldParam === 'false' ? false : undefined;
   const bladeBrand = getStringParam(searchParams, 'bladeBrand');
   const handleType = getStringParam(searchParams, 'handleType');
 
@@ -58,6 +61,7 @@ function parseSearchInput(request: NextRequest): PaddleSearchInput {
             status: status as NonNullable<PaddleSearchInput['filters']>['status'],
           }
         : {}),
+      ...(includeSold !== undefined ? { includeSold } : {}),
       ...(bladeBrand ? { bladeBrand } : {}),
       ...(handleType
         ? {

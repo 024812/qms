@@ -85,6 +85,7 @@ const toolSchema = z.object({
 const quiltSearchSchema = z.object({
   season: z.enum(['WINTER', 'SPRING_AUTUMN', 'SUMMER']).optional(),
   status: z.enum(QUILT_STATUSES).optional(),
+  includeLost: z.boolean().optional(),
   location: z.string().optional(),
   brand: z.string().optional(),
   search: z.string().optional(),
@@ -227,6 +228,7 @@ const cardWriteSchema = z.object({
 
 const paddleSearchSchema = z.object({
   status: z.enum(['ACTIVE', 'RETIRED', 'FOR_SALE', 'SOLD', 'DISPLAY']).optional(),
+  includeSold: z.boolean().optional(),
   bladeBrand: z.string().optional(),
   handleType: z.enum(['FL', 'ST', 'CS', 'AN']).optional(),
   search: z.string().optional(),
@@ -271,6 +273,7 @@ const antiqueSearchSchema = z.object({
     .enum(['JADE', 'WOOD', 'CERAMIC', 'METAL', 'STONE', 'PAPER', 'TOOL', 'OTHER'])
     .optional(),
   status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'APPRAISAL']).optional(),
+  includeSold: z.boolean().optional(),
   era: z.string().optional(),
   dynasty: z.string().optional(),
   search: z.string().optional(),
@@ -336,6 +339,7 @@ const mapSearchSchema = z.object({
     ])
     .optional(),
   status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED']).optional(),
+  includeSold: z.boolean().optional(),
   material: z.enum(['PAPER', 'CLOTH', 'DIGITAL', 'OTHER']).optional(),
   region: z.string().optional(),
   country: z.string().optional(),
@@ -428,6 +432,7 @@ const spiritSearchSchema = z.object({
     .optional(),
   status: z.enum(['COLLECTION', 'AGING', 'FOR_SALE', 'SOLD', 'OPENED', 'EMPTY']).optional(),
   bottleStatus: z.enum(['SEALED', 'OPENED', 'EMPTY']).optional(),
+  includeInactive: z.boolean().optional(),
   brand: z.string().optional(),
   country: z.string().optional(),
   region: z.string().optional(),

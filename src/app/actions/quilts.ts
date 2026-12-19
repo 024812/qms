@@ -20,7 +20,12 @@ import {
   quiltSearchSchema,
   updateQuiltSchema,
 } from '@/lib/validations/quilt';
-import type { Quilt, CreateQuiltInput, QuiltStatus, UpdateQuiltInput } from '@/lib/validations/quilt';
+import type {
+  Quilt,
+  CreateQuiltInput,
+  QuiltStatus,
+  UpdateQuiltInput,
+} from '@/lib/validations/quilt';
 import type { QuiltSearchInput } from '@/types/quilt';
 import type { QuiltFilters } from '@/lib/data/quilts';
 import {
@@ -75,9 +80,22 @@ async function requireAuthenticatedUser() {
 function toDataLayerFilters(input?: QuiltSearchInput): QuiltFilters {
   return {
     ...(input?.filters?.season ? { season: input.filters.season } : {}),
+    ...(input?.filters?.seasons?.length ? { seasons: input.filters.seasons } : {}),
     ...(input?.filters?.status ? { status: input.filters.status } : {}),
+    ...(input?.filters?.statuses?.length ? { statuses: input.filters.statuses } : {}),
+    ...(input?.filters?.includeLost !== undefined
+      ? { includeLost: input.filters.includeLost }
+      : {}),
     ...(input?.filters?.location ? { location: input.filters.location } : {}),
     ...(input?.filters?.brand ? { brand: input.filters.brand } : {}),
+    ...(input?.filters?.minWeight !== undefined ? { minWeight: input.filters.minWeight } : {}),
+    ...(input?.filters?.maxWeight !== undefined ? { maxWeight: input.filters.maxWeight } : {}),
+    ...(input?.filters?.minLength !== undefined ? { minLength: input.filters.minLength } : {}),
+    ...(input?.filters?.maxLength !== undefined ? { maxLength: input.filters.maxLength } : {}),
+    ...(input?.filters?.minWidth !== undefined ? { minWidth: input.filters.minWidth } : {}),
+    ...(input?.filters?.maxWidth !== undefined ? { maxWidth: input.filters.maxWidth } : {}),
+    ...(input?.filters?.colors?.length ? { colors: input.filters.colors } : {}),
+    ...(input?.filters?.materials?.length ? { materials: input.filters.materials } : {}),
     ...(input?.filters?.search ? { search: input.filters.search } : {}),
     ...(input?.take !== undefined ? { limit: input.take } : {}),
     ...(input?.skip !== undefined ? { offset: input.skip } : {}),
@@ -105,10 +123,7 @@ export async function saveQuiltAction(
       : createQuiltSchema.safeParse(sanitizedInput);
 
     if (!validationResult.success) {
-      return validationErrorResult(
-        '被子数据校验失败',
-        zodFieldErrors(validationResult.error)
-      );
+      return validationErrorResult('被子数据校验失败', zodFieldErrors(validationResult.error));
     }
 
     const result = await saveQuilt(validationResult.data as CreateQuiltInput | UpdateQuiltInput);
@@ -187,10 +202,7 @@ export async function changeQuiltStatusAction(input: {
     const validationResult = changeQuiltStatusSchema.safeParse(sanitizeApiInput(input));
 
     if (!validationResult.success) {
-      return validationErrorResult(
-        '状态数据校验失败',
-        zodFieldErrors(validationResult.error)
-      );
+      return validationErrorResult('状态数据校验失败', zodFieldErrors(validationResult.error));
     }
 
     const { quiltId, status, usageType, notes, startDate, endDate } = validationResult.data;
@@ -259,10 +271,7 @@ export async function getQuiltsAction(
     const validationResult = quiltSearchSchema.safeParse(sanitizedInput);
 
     if (!validationResult.success) {
-      return validationErrorResult(
-        '被子查询参数校验失败',
-        zodFieldErrors(validationResult.error)
-      );
+      return validationErrorResult('被子查询参数校验失败', zodFieldErrors(validationResult.error));
     }
 
     const filters = toDataLayerFilters(validationResult.data);

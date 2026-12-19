@@ -5,6 +5,7 @@
  */
 
 import { useLocale, useTranslations } from 'next-intl';
+import { uniqueImageRefs } from '@/lib/image-utils';
 import type { PaddleItem } from '../schema';
 
 export interface PaddleDetailProps {
@@ -16,9 +17,36 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
   const tc = useTranslations('common');
   const locale = useLocale();
   const dateLocale = locale === 'zh' ? 'zh-CN' : 'en-US';
+  const attachmentImages = uniqueImageRefs(item.attachmentImages);
 
   return (
     <div className="space-y-6">
+      {/* Images */}
+      {(item.mainImage || attachmentImages.length > 0) && (
+        <div className="space-y-4">
+          {item.mainImage && (
+            <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.mainImage} alt={item.name} className="h-full w-full object-contain" />
+            </div>
+          )}
+
+          {attachmentImages.length > 0 && (
+            <div className="grid grid-cols-4 gap-2">
+              {attachmentImages.map((img, idx) => (
+                <div key={img} className="aspect-square overflow-hidden rounded-md bg-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={img}
+                    alt={`${item.name} - ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {/* Header */}
       <div className="border-b border-border pb-4">
         <div className="flex justify-between items-start gap-2">
@@ -66,6 +94,12 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
             <>
               <dt className="text-muted-foreground">{t('fields.bladeWeightG.label')}</dt>
               <dd>{item.bladeWeightG}g</dd>
+            </>
+          )}
+          {item.thicknessMm && (
+            <>
+              <dt className="text-muted-foreground">{t('fields.thicknessMm.label')}</dt>
+              <dd>{item.thicknessMm}mm</dd>
             </>
           )}
           {item.handleType && (
@@ -146,7 +180,12 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
       )}
 
       {/* Purchase and Value */}
-      {(item.purchaseDate || item.purchasePrice || item.currentValue) && (
+      {(item.purchaseDate ||
+        item.purchasePrice ||
+        item.acquiredFrom ||
+        item.currentValue ||
+        item.soldPrice ||
+        item.soldDate) && (
         <section>
           <h2 className="text-lg font-semibold mb-3">{t('sections.value')}</h2>
           <dl className="grid grid-cols-2 gap-4">
@@ -162,10 +201,28 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
                 <dd>¥{item.purchasePrice.toFixed(2)}</dd>
               </>
             )}
+            {item.acquiredFrom && (
+              <>
+                <dt className="text-muted-foreground">{t('fields.acquiredFrom.label')}</dt>
+                <dd>{item.acquiredFrom}</dd>
+              </>
+            )}
             {item.currentValue && (
               <>
                 <dt className="text-muted-foreground">{t('fields.currentValue.label')}</dt>
                 <dd>¥{item.currentValue.toFixed(2)}</dd>
+              </>
+            )}
+            {item.soldPrice && (
+              <>
+                <dt className="text-muted-foreground">{t('fields.soldPrice.label')}</dt>
+                <dd>¥{item.soldPrice.toFixed(2)}</dd>
+              </>
+            )}
+            {item.soldDate && (
+              <>
+                <dt className="text-muted-foreground">{t('fields.soldDate.label')}</dt>
+                <dd>{new Date(item.soldDate).toLocaleDateString(dateLocale)}</dd>
               </>
             )}
           </dl>
@@ -200,7 +257,7 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
       )}
 
       {/* Timestamps */}
-      <section className="text-sm text-gray-500 border-t pt-4">
+      <section className="text-sm text-muted-foreground border-t pt-4">
         <div className="flex justify-between">
           <span>
             {tc('createdAt')}: {new Date(item.createdAt).toLocaleString(dateLocale)}

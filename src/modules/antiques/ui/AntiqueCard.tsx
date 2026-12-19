@@ -7,13 +7,15 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { InteractiveCard } from '@/modules/core/ui';
 import type { AntiqueItem } from '../schema';
 
 interface AntiqueCardProps {
   item: AntiqueItem;
+  onClick?: () => void;
 }
 
-export function AntiqueCard({ item }: AntiqueCardProps) {
+export function AntiqueCard({ item, onClick }: AntiqueCardProps) {
   const t = useTranslations('antiques');
 
   const formatValue = (value: string | null) => {
@@ -23,7 +25,10 @@ export function AntiqueCard({ item }: AntiqueCardProps) {
   };
 
   return (
-    <div className="rounded-lg border border-border bg-card text-card-foreground p-4 shadow-sm">
+    <InteractiveCard
+      onClick={onClick}
+      className="h-full rounded-lg border border-border bg-card text-card-foreground p-4 shadow-sm transition-shadow hover:shadow-md"
+    >
       {item.mainImage && (
         <div className="mb-3 aspect-video w-full overflow-hidden rounded-md bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,6 +77,6 @@ export function AntiqueCard({ item }: AntiqueCardProps) {
           </p>
         )}
       </div>
-    </div>
+    </InteractiveCard>
   );
 }

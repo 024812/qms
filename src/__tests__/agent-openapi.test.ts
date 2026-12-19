@@ -71,6 +71,19 @@ describe('agent OpenAPI route', () => {
     expect(body.components.schemas.QuiltSearchInput.properties.status.enum).toContain('LOST');
   });
 
+  it('documents opt-in flags for hidden terminal statuses across all collection search schemas', async () => {
+    const response = await GET();
+    const body = await response.json();
+    const schemas = body.components.schemas;
+
+    expect(schemas.QuiltSearchInput.properties.includeLost.type).toBe('boolean');
+    expect(schemas.CardSearchInput.properties.includeSold.type).toBe('boolean');
+    expect(schemas.PaddleSearchInput.properties.includeSold.type).toBe('boolean');
+    expect(schemas.AntiqueSearchInput.properties.includeSold.type).toBe('boolean');
+    expect(schemas.MapSearchInput.properties.includeSold.type).toBe('boolean');
+    expect(schemas.SpiritSearchInput.properties.includeInactive.type).toBe('boolean');
+  });
+
   it('advertises usage record get, update, and delete tools and input schemas', async () => {
     const response = await GET();
     const body = await response.json();

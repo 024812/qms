@@ -29,7 +29,7 @@ export interface QuiltReportItem {
 export interface InventoryReport {
   summary: {
     totalQuilts: number;
-    byStatus: { inUse: number; storage: number; maintenance: number };
+    byStatus: { inUse: number; storage: number; maintenance: number; lost: number };
     bySeason: { winter: number; springAutumn: number; summer: number };
   };
   quilts: QuiltReportItem[];
@@ -79,14 +79,14 @@ export interface StatusReportItem {
 }
 
 export interface StatusReport {
-  summary: { inUse: number; storage: number; maintenance: number };
+  summary: { inUse: number; storage: number; maintenance: number; lost: number };
   quilts: StatusReportItem[];
 }
 
 export interface AnalyticsReport {
   inventory: {
     total: number;
-    statusDistribution: { inUse: number; storage: number; maintenance: number };
+    statusDistribution: { inUse: number; storage: number; maintenance: number; lost: number };
     seasonDistribution: { winter: number; springAutumn: number; summer: number };
   };
   usage: {
@@ -111,6 +111,7 @@ export async function getInventoryReport(): Promise<InventoryReport> {
         inUse: statusCounts.inUse,
         storage: statusCounts.storage,
         maintenance: statusCounts.maintenance,
+        lost: statusCounts.lost,
       },
       bySeason: {
         winter: seasonCounts.WINTER,
@@ -206,6 +207,7 @@ export async function getAnalyticsReport(): Promise<AnalyticsReport> {
         inUse: statusCounts.inUse,
         storage: statusCounts.storage,
         maintenance: statusCounts.maintenance,
+        lost: statusCounts.lost,
       },
       seasonDistribution: {
         winter: seasonCounts.WINTER,
@@ -252,6 +254,7 @@ export async function getStatusReport(): Promise<StatusReport> {
       inUse: statusCounts.inUse,
       storage: statusCounts.storage,
       maintenance: statusCounts.maintenance,
+      lost: statusCounts.lost,
     },
     quilts: quiltsList.map(quilt => ({
       itemNumber: quilt.itemNumber,

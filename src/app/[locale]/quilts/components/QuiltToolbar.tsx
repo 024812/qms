@@ -1,5 +1,8 @@
+import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Search, Plus, RotateCcw, Grid3x3, List, Trash2 } from 'lucide-react';
 import { AdvancedFilters, type FilterCriteria } from '@/components/quilts/AdvancedFilters';
 import type { ViewMode } from '@/types/quilt';
@@ -18,6 +21,8 @@ interface QuiltToolbarProps {
   onAddQuilt: () => void;
   filters: FilterCriteria;
   onFiltersChange: (filters: FilterCriteria) => void;
+  includeLost: boolean;
+  onIncludeLostChange: (checked: boolean) => void;
   availableColors: string[];
   availableMaterials: string[];
 }
@@ -33,12 +38,15 @@ export function QuiltToolbar({
   selectedCount,
   onBatchDelete,
   onAddQuilt,
-  filters: _filters,
+  filters,
   onFiltersChange,
+  includeLost,
+  onIncludeLostChange,
   availableColors,
   availableMaterials,
 }: QuiltToolbarProps) {
   const t = useTranslations();
+  const showLostSwitchId = useId();
 
   return (
     <div className="space-y-4">
@@ -101,12 +109,29 @@ export function QuiltToolbar({
         </Button>
       </div>
 
-      {/* Advanced Filters */}
-      <AdvancedFilters
-        onFilterChange={onFiltersChange}
-        availableColors={availableColors}
-        availableMaterials={availableMaterials}
-      />
+      {/* Advanced Filters & Show Lost Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AdvancedFilters
+          filters={filters}
+          onFilterChange={onFiltersChange}
+          availableColors={availableColors}
+          availableMaterials={availableMaterials}
+        />
+
+        <div className="flex items-center gap-2">
+          <Switch
+            id={showLostSwitchId}
+            checked={includeLost}
+            onCheckedChange={onIncludeLostChange}
+          />
+          <Label
+            htmlFor={showLostSwitchId}
+            className="cursor-pointer text-sm text-muted-foreground"
+          >
+            {t('quilts.filters.showLost')}
+          </Label>
+        </div>
+      </div>
 
       {/* Batch Actions Bar */}
       {isSelectMode && (

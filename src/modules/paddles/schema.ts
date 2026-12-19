@@ -25,7 +25,9 @@ export const PaddleStatus = {
 
 export type PaddleStatus = (typeof PaddleStatus)[keyof typeof PaddleStatus];
 
-export const PaddleStatusSchema = z.enum(['ACTIVE', 'RETIRED', 'FOR_SALE', 'SOLD', 'DISPLAY']);
+export const PADDLE_STATUSES = ['ACTIVE', 'RETIRED', 'FOR_SALE', 'SOLD', 'DISPLAY'] as const;
+
+export const PaddleStatusSchema = z.enum(PADDLE_STATUSES);
 
 /**
  * Handle types
@@ -39,7 +41,9 @@ export const HandleType = {
 
 export type HandleType = (typeof HandleType)[keyof typeof HandleType];
 
-export const HandleTypeSchema = z.enum(['FL', 'ST', 'CS', 'AN']);
+export const HANDLE_TYPES = ['FL', 'ST', 'CS', 'AN'] as const;
+
+export const HandleTypeSchema = z.enum(HANDLE_TYPES);
 
 // ============================================================================
 // Paddle Attributes Schema
@@ -170,6 +174,7 @@ export type UpdatePaddleInput = z.infer<typeof updatePaddleSchema>;
  */
 export const paddleFiltersSchema = z.object({
   status: PaddleStatusSchema.optional(),
+  includeSold: z.boolean().optional(),
   bladeBrand: z.string().optional(),
   handleType: HandleTypeSchema.optional(),
   search: z.string().optional(),

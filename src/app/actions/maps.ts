@@ -46,6 +46,7 @@ const MapSearchInputSchema = z.object({
         ])
         .optional(),
       status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED']).optional(),
+      includeSold: z.boolean().optional(),
       material: z.enum(['PAPER', 'CLOTH', 'DIGITAL', 'OTHER']).optional(),
       region: z.string().optional(),
       country: z.string().optional(),
@@ -89,6 +90,9 @@ function toDataLayerFilters(input?: MapSearchInput): MapFilters {
   return {
     ...(input?.filters?.mapType ? { mapType: input.filters.mapType } : {}),
     ...(input?.filters?.status ? { status: input.filters.status } : {}),
+    ...(input?.filters?.includeSold !== undefined
+      ? { includeSold: input.filters.includeSold }
+      : {}),
     ...(input?.filters?.material ? { material: input.filters.material } : {}),
     ...(input?.filters?.region ? { region: input.filters.region } : {}),
     ...(input?.filters?.country ? { country: input.filters.country } : {}),
@@ -133,10 +137,7 @@ export async function getMapsAction(
     const filters = toDataLayerFilters(validatedInput);
     const [mapsList, total] = await Promise.all([getMaps(filters), countMaps(filters)]);
 
-    const hasMore =
-      filters.limit && filters.offset !== undefined
-        ? filters.offset + filters.limit < total
-        : false;
+    const hasMore = (filters.offset ?? 0) + mapsList.length < total;
 
     return {
       success: true,

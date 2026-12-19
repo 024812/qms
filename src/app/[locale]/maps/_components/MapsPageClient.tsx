@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { Loader2, Plus, Search, Trash2 } from 'lucide-react';
@@ -16,10 +16,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { ModuleItemDialog } from '@/modules/core/ui/ModuleItemDialog';
 import { mapsModule } from '@/modules/maps/config';
 import { createMapAction, deleteMapAction } from '@/app/actions/maps';
-import type { CreateMapInput } from '@/modules/maps/schema';
+import { MAP_STATUSES, MAP_TYPES, type CreateMapInput } from '@/modules/maps/schema';
 import type { MapDTO } from '@/lib/data/maps';
 import { useLocalizedFields } from '@/hooks/useLocalizedFields';
 import { toast } from '@/lib/toast';
@@ -34,6 +36,7 @@ interface MapsPageClientProps {
     filters?: {
       mapType?: string;
       status?: string;
+      includeSold?: boolean;
       material?: string;
       region?: string;
       country?: string;
@@ -49,19 +52,13 @@ interface MapsPageClientProps {
 
 const PAGE_SIZE = 20;
 
-const MAP_TYPE_VALUES = [
-  'TOPOGRAPHIC',
-  'ROAD',
-  'CITY',
-  'HISTORICAL',
-  'THEMATIC',
-  'NAUTICAL',
-  'AERONAUTICAL',
-  'ATLAS',
-  'OTHER',
-] as const;
-
-const STATUS_VALUES = ['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED'] as const;
+const MAP_STATUS_BADGE_CLASSES: Record<string, string> = {
+  COLLECTION: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+  FOR_SALE: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
+  SOLD: 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300',
+  DISPLAY: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300',
+  FRAMED: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+};
 
 export function MapsPageClient({
   initialData,
@@ -78,9 +75,11 @@ export function MapsPageClient({
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [batchDeleteDialogOpen, setBatchDeleteDialogOpen] = useState(false);
   const [isBatchDeleting, setIsBatchDeleting] = useState(false);
+  const showSoldSwitchId = useId();
 
   const formFields = useLocalizedFields('maps', mapsModule.formFields);
 
+  const includeSold = Boolean(initialSearchParams?.filters?.includeSold);
   const currentOffset = initialSearchParams?.skip ?? 0;
   const currentPage = Math.floor(currentOffset / PAGE_SIZE) + 1;
   const totalPages = Math.max(1, Math.ceil(initialData.total / PAGE_SIZE));
@@ -91,13 +90,20 @@ export function MapsPageClient({
       search: searchTerm || undefined,
       mapType: initialSearchParams?.filters?.mapType,
       status: initialSearchParams?.filters?.status,
+      includeSold: includeSold ? 'true' : undefined,
+      material: initialSearchParams?.filters?.material,
+      region: initialSearchParams?.filters?.region,
+      country: initialSearchParams?.filters?.country,
+      sortBy: initialSearchParams?.sortBy,
+      sortOrder: initialSearchParams?.sortOrder,
       ...params,
     };
     Object.entries(merged).forEach(([key, value]) => {
       if (value) search.set(key, value);
     });
+    const queryString = search.toString();
     startTransition(() => {
-      router.push(`/maps?${search.toString()}`);
+      router.push(queryString ? `/maps?${queryString}` : '/maps');
     });
   };
 
@@ -108,6 +114,14 @@ export function MapsPageClient({
 
   const handleFilterChange = (key: string, value: string) => {
     updateUrl({ [key]: value || undefined, offset: '0' });
+  };
+
+  const handleIncludeSoldChange = (checked: boolean) => {
+    updateUrl({
+      includeSold: checked ? 'true' : undefined,
+      status: undefined,
+      offset: '0',
+    });
   };
 
   const handlePageChange = (page: number) => {
@@ -202,7 +216,7 @@ export function MapsPageClient({
           className="rounded-md border border-input bg-background px-4 py-2 text-sm"
         >
           <option value="">{tc('all')}</option>
-          {MAP_TYPE_VALUES.map(value => (
+          {MAP_TYPES.map(value => (
             <option key={value} value={value}>
               {t(`enums.mapType.${value}`)}
             </option>
@@ -215,13 +229,28 @@ export function MapsPageClient({
           disabled={isPending}
           className="rounded-md border border-input bg-background px-4 py-2 text-sm"
         >
-          <option value="">{tc('all')}</option>
-          {STATUS_VALUES.map(value => (
+          <option value="">{includeSold ? tc('all') : t('filters.inStock')}</option>
+          {MAP_STATUSES.map(value => (
             <option key={value} value={value}>
               {t(`enums.status.${value}`)}
             </option>
           ))}
         </select>
+
+        <div className="flex items-center gap-2">
+          <Switch
+            id={showSoldSwitchId}
+            checked={includeSold}
+            onCheckedChange={handleIncludeSoldChange}
+            disabled={isPending}
+          />
+          <Label
+            htmlFor={showSoldSwitchId}
+            className="cursor-pointer text-sm text-muted-foreground"
+          >
+            {t('filters.showSold')}
+          </Label>
+        </div>
 
         {/* Actions */}
         <Button onClick={() => setIsCreateDialogOpen(true)}>
@@ -290,9 +319,7 @@ export function MapsPageClient({
               <div
                 key={map.id}
                 className={`relative rounded-lg border bg-card transition-colors hover:border-foreground/25 ${
-                  selectedMapIds.has(map.id)
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border'
+                  selectedMapIds.has(map.id) ? 'border-primary bg-primary/5' : 'border-border'
                 }`}
               >
                 <div className="absolute right-3 top-3 z-20">
@@ -331,6 +358,25 @@ export function MapsPageClient({
                   <h2 className="mb-2 line-clamp-2 text-base font-semibold text-foreground pr-6">
                     {map.name}
                   </h2>
+
+                  {/* Type & Status Badges */}
+                  <div className="mb-2 flex flex-wrap items-center gap-1.5 text-xs">
+                    {map.mapType && (
+                      <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">
+                        {t(`enums.mapType.${map.mapType}`)}
+                      </span>
+                    )}
+                    {map.status && (
+                      <span
+                        className={`rounded px-2 py-0.5 ${
+                          MAP_STATUS_BADGE_CLASSES[map.status] ??
+                          'bg-secondary text-secondary-foreground'
+                        }`}
+                      >
+                        {t(`enums.status.${map.status}`)}
+                      </span>
+                    )}
+                  </div>
 
                   {/* Details */}
                   <div className="space-y-1 text-sm text-muted-foreground">

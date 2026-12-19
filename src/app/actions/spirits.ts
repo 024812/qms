@@ -55,6 +55,9 @@ function toDataLayerFilters(input?: SpiritSearchInput): SpiritFilters {
     ...(input?.filters?.spiritType ? { spiritType: input.filters.spiritType } : {}),
     ...(input?.filters?.status ? { status: input.filters.status } : {}),
     ...(input?.filters?.bottleStatus ? { bottleStatus: input.filters.bottleStatus } : {}),
+    ...(input?.filters?.includeInactive !== undefined
+      ? { includeInactive: input.filters.includeInactive }
+      : {}),
     ...(input?.filters?.brand ? { brand: input.filters.brand } : {}),
     ...(input?.filters?.country ? { country: input.filters.country } : {}),
     ...(input?.filters?.region ? { region: input.filters.region } : {}),

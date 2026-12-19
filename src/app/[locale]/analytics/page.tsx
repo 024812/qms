@@ -13,15 +13,17 @@ export default async function AnalyticsPage() {
 
   requirePageModuleAccess(await auth(), 'quilts');
 
-  const [analyticsData, totalQuilts, usageRecords] = await Promise.all([
+  // countQuilts() / getQuilts() exclude LOST quilts by default so already-lost
+  // quilts are not flagged as "consider removal" in usage frequency rankings.
+  const [analyticsData, activeQuiltCount, usageRecords] = await Promise.all([
     getAnalyticsData(),
     countQuilts(),
     getUsageRecords(),
   ]);
 
-  const quilts = totalQuilts
+  const quilts = activeQuiltCount
     ? await getQuilts({
-        limit: totalQuilts,
+        limit: activeQuiltCount,
         sortBy: 'itemNumber',
         sortOrder: 'asc',
       })

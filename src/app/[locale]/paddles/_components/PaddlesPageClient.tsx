@@ -7,16 +7,18 @@
  * Handles UI state, dialogs, and interactions.
  */
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { ModuleItemDialog } from '@/modules/core/ui/ModuleItemDialog';
 import { paddleModule } from '@/modules/paddles/config';
 import { createPaddleAction } from '@/app/actions/paddles';
-import type { PaddleItem, CreatePaddleInput } from '@/modules/paddles/schema';
+import { PADDLE_STATUSES, type PaddleItem, type CreatePaddleInput } from '@/modules/paddles/schema';
 import { PaddleCard } from '@/modules/paddles/ui/PaddleCard';
 import { useLocalizedFields } from '@/hooks/useLocalizedFields';
 import type { PaddleSearchInput } from '@/app/actions/paddles';
@@ -33,8 +35,6 @@ interface PaddlesPageClientProps {
 
 const PAGE_SIZE = 20;
 
-const STATUS_VALUES = ['ACTIVE', 'RETIRED', 'FOR_SALE', 'SOLD', 'DISPLAY'] as const;
-
 export function PaddlesPageClient({
   initialData,
   initialSearchParams,
@@ -47,10 +47,12 @@ export function PaddlesPageClient({
   const [isPending, startTransition] = useTransition();
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const showSoldSwitchId = useId();
 
   const formFields = useLocalizedFields('paddles', paddleModule.formFields);
 
   const currentStatus = initialSearchParams?.filters?.status;
+  const includeSold = Boolean(initialSearchParams?.filters?.includeSold);
   const currentOffset = initialSearchParams?.skip ?? 0;
   const currentPage = Math.floor(currentOffset / PAGE_SIZE) + 1;
   const totalPages = Math.max(1, Math.ceil(initialData.total / PAGE_SIZE));
@@ -60,6 +62,11 @@ export function PaddlesPageClient({
     const merged: Record<string, string | undefined> = {
       search: searchTerm || undefined,
       status: currentStatus,
+      includeSold: includeSold ? 'true' : undefined,
+      bladeBrand: initialSearchParams?.filters?.bladeBrand,
+      handleType: initialSearchParams?.filters?.handleType,
+      sortBy: initialSearchParams?.sortBy,
+      sortOrder: initialSearchParams?.sortOrder,
       ...params,
     };
     Object.entries(merged).forEach(([key, value]) => {
@@ -77,6 +84,14 @@ export function PaddlesPageClient({
 
   const handleStatusFilter = (value: string | undefined) => {
     navigate({ status: value, offset: '0' });
+  };
+
+  const handleIncludeSoldChange = (checked: boolean) => {
+    navigate({
+      includeSold: checked ? 'true' : undefined,
+      status: undefined,
+      offset: '0',
+    });
   };
 
   const handlePageChange = (page: number) => {
@@ -125,33 +140,52 @@ export function PaddlesPageClient({
         </Button>
       </form>
 
-      {/* Status Filter */}
-      <div className="mb-6 flex flex-wrap gap-2">
-        <button
-          onClick={() => handleStatusFilter(undefined)}
-          className={`rounded px-3 py-1 text-sm transition-colors ${
-            !currentStatus
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:bg-muted/80'
-          }`}
-          disabled={isPending}
-        >
-          {tc('all')}
-        </button>
-        {STATUS_VALUES.map(value => (
+      {/* Status Filter & Show Sold Toggle */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
           <button
-            key={value}
-            onClick={() => handleStatusFilter(value)}
+            type="button"
+            onClick={() => handleStatusFilter(undefined)}
             className={`rounded px-3 py-1 text-sm transition-colors ${
-              currentStatus === value
+              !currentStatus
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}
             disabled={isPending}
           >
-            {t(`enums.status.${value}`)}
+            {includeSold ? tc('all') : t('filters.inStock')}
           </button>
-        ))}
+          {PADDLE_STATUSES.map(value => (
+            <button
+              type="button"
+              key={value}
+              onClick={() => handleStatusFilter(value)}
+              className={`rounded px-3 py-1 text-sm transition-colors ${
+                currentStatus === value
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+              }`}
+              disabled={isPending}
+            >
+              {t(`enums.status.${value}`)}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Switch
+            id={showSoldSwitchId}
+            checked={includeSold}
+            onCheckedChange={handleIncludeSoldChange}
+            disabled={isPending}
+          />
+          <Label
+            htmlFor={showSoldSwitchId}
+            className="cursor-pointer text-sm text-muted-foreground"
+          >
+            {t('filters.showSold')}
+          </Label>
+        </div>
       </div>
 
       {/* Loading State */}

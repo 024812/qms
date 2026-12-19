@@ -78,11 +78,7 @@ function buildCardsActionInput(request: NextRequest): GetCardsActionInput {
     ...(Object.keys(filter).length > 0 ? { filter } : {}),
     ...(page !== undefined ? { page } : hasExplicitQuery ? { page: 1 } : {}),
     ...(pageSize !== undefined ? { pageSize } : hasExplicitQuery ? {} : { pageSize: 1000 }),
-    ...(includeSold !== undefined
-      ? { includeSold }
-      : hasExplicitQuery
-        ? {}
-        : { includeSold: true }),
+    ...(includeSold !== undefined ? { includeSold } : {}),
   };
 }
 

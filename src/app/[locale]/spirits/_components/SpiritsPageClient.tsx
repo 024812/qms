@@ -1,15 +1,23 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { InteractiveCard } from '@/modules/core/ui';
 import { ModuleItemDialog } from '@/modules/core/ui/ModuleItemDialog';
 import { spiritModule } from '@/modules/spirits/config';
 import { createSpiritAction } from '@/app/actions/spirits';
-import type { Spirit, CreateSpiritInput } from '@/modules/spirits/schema';
+import {
+  SPIRIT_TYPES,
+  SPIRIT_STATUSES,
+  type Spirit,
+  type CreateSpiritInput,
+} from '@/modules/spirits/schema';
 import { useLocalizedFields } from '@/hooks/useLocalizedFields';
 
 interface SpiritsPageClientProps {
@@ -23,6 +31,7 @@ interface SpiritsPageClientProps {
     spiritType?: string;
     status?: string;
     bottleStatus?: string;
+    includeInactive?: boolean;
     brand?: string;
     country?: string;
     region?: string;
@@ -30,21 +39,6 @@ interface SpiritsPageClientProps {
     sort: string;
   };
 }
-
-const SPIRIT_TYPE_VALUES = [
-  'WHISKY',
-  'COGNAC',
-  'BRANDY',
-  'RUM',
-  'VODKA',
-  'GIN',
-  'TEQUILA',
-  'BAIJIU',
-  'WINE',
-  'OTHER',
-] as const;
-
-const STATUS_VALUES = ['COLLECTION', 'AGING', 'FOR_SALE', 'SOLD', 'OPENED', 'EMPTY'] as const;
 
 export function SpiritsPageClient({
   initialSpirits,
@@ -58,9 +52,12 @@ export function SpiritsPageClient({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState(initialFilters.search ?? '');
-  const [spiritType, setSpiritType] = useState(initialFilters.spiritType ?? '');
-  const [status, setStatus] = useState(initialFilters.status ?? '');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const showInactiveSwitchId = useId();
+
+  const spiritType = initialFilters.spiritType ?? '';
+  const status = initialFilters.status ?? '';
+  const includeInactive = Boolean(initialFilters.includeInactive);
 
   const formFields = useLocalizedFields('spirits', spiritModule.formFields);
 
@@ -72,6 +69,12 @@ export function SpiritsPageClient({
       search: search || undefined,
       spiritType: spiritType || undefined,
       status: status || undefined,
+      bottleStatus: initialFilters.bottleStatus,
+      includeInactive: includeInactive ? 'true' : undefined,
+      brand: initialFilters.brand,
+      country: initialFilters.country,
+      region: initialFilters.region,
+      limitedEdition: initialFilters.limitedEdition,
       sort: initialFilters.sort,
       ...params,
     };
@@ -86,6 +89,23 @@ export function SpiritsPageClient({
   const handleSearch = (event: React.FormEvent) => {
     event.preventDefault();
     navigate({ page: '1' });
+  };
+
+  const handleSpiritTypeChange = (value: string) => {
+    navigate({ spiritType: value || undefined, page: '1' });
+  };
+
+  const handleStatusChange = (value: string) => {
+    navigate({ status: value || undefined, page: '1' });
+  };
+
+  const handleIncludeInactiveChange = (checked: boolean) => {
+    navigate({
+      includeInactive: checked ? 'true' : undefined,
+      status: undefined,
+      bottleStatus: undefined,
+      page: '1',
+    });
   };
 
   const handlePageChange = (page: number) => {
@@ -134,12 +154,12 @@ export function SpiritsPageClient({
               </label>
               <select
                 value={spiritType}
-                onChange={e => setSpiritType(e.target.value)}
+                onChange={e => handleSpiritTypeChange(e.target.value)}
                 disabled={isPending}
-                className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+                className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
               >
                 <option value="">{tc('all')}</option>
-                {SPIRIT_TYPE_VALUES.map(value => (
+                {SPIRIT_TYPES.map(value => (
                   <option key={value} value={value}>
                     {t(`enums.spiritType.${value}`)}
                   </option>
@@ -153,12 +173,12 @@ export function SpiritsPageClient({
               </label>
               <select
                 value={status}
-                onChange={e => setStatus(e.target.value)}
+                onChange={e => handleStatusChange(e.target.value)}
                 disabled={isPending}
-                className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+                className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
               >
-                <option value="">{tc('all')}</option>
-                {STATUS_VALUES.map(value => (
+                <option value="">{includeInactive ? tc('all') : t('filters.inStock')}</option>
+                {SPIRIT_STATUSES.map(value => (
                   <option key={value} value={value}>
                     {t(`enums.status.${value}`)}
                   </option>
@@ -173,6 +193,21 @@ export function SpiritsPageClient({
               </Button>
             </div>
           </form>
+
+          <div className="mt-4 flex items-center gap-2 border-t border-border/60 pt-3">
+            <Switch
+              id={showInactiveSwitchId}
+              checked={includeInactive}
+              onCheckedChange={handleIncludeInactiveChange}
+              disabled={isPending}
+            />
+            <Label
+              htmlFor={showInactiveSwitchId}
+              className="cursor-pointer text-sm text-muted-foreground"
+            >
+              {t('filters.showInactive')}
+            </Label>
+          </div>
         </div>
 
         {/* Stats */}
@@ -190,18 +225,10 @@ export function SpiritsPageClient({
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {initialSpirits.map(spirit => (
-            <div
+            <InteractiveCard
               key={spirit.id}
-              className="cursor-pointer rounded-lg border bg-card p-4 shadow transition-shadow hover:shadow-lg"
+              className="rounded-lg border bg-card p-4 shadow transition-shadow hover:shadow-lg"
               onClick={() => router.push(`/spirits/${spirit.id}`)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  router.push(`/spirits/${spirit.id}`);
-                }
-              }}
-              role="button"
-              tabIndex={0}
             >
               {spirit.mainImage && (
                 <div className="mb-3">
@@ -244,9 +271,12 @@ export function SpiritsPageClient({
                     {t('fields.abv.label')}: {spirit.abv}%
                   </div>
                 )}
-                <div className="flex gap-2 text-sm">
+                <div className="flex flex-wrap gap-2 text-xs font-medium">
                   <span className="rounded bg-blue-100 px-2 py-1 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                     {t(`enums.status.${spirit.status}`)}
+                  </span>
+                  <span className="rounded bg-muted px-2 py-1 text-muted-foreground">
+                    {t(`enums.bottleStatus.${spirit.bottleStatus}`)}
                   </span>
                   {spirit.limitedEdition && (
                     <span className="rounded bg-amber-100 px-2 py-1 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
@@ -255,7 +285,7 @@ export function SpiritsPageClient({
                   )}
                 </div>
               </div>
-            </div>
+            </InteractiveCard>
           ))}
         </div>
       )}

@@ -676,7 +676,9 @@ export async function getCardStats(): Promise<CardStats> {
 
   const [stats] = await db
     .select({
-      totalCards: count(),
+      totalCards: sql<number>`
+        COUNT(*) FILTER (WHERE ${cards.status} <> 'SOLD')
+      `.mapWith(Number),
       collectionCost: sql<number>`
         COALESCE(
           SUM(

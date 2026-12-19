@@ -1,6 +1,13 @@
 import { getMapsAction } from '@/app/actions/maps';
 import type { MapFilters } from '@/lib/data/maps';
-import type { MapType, MapStatus, MapMaterial } from '@/modules/maps/schema';
+import {
+  MAP_MATERIALS,
+  MAP_STATUSES,
+  MAP_TYPES,
+  type MapType,
+  type MapStatus,
+  type MapMaterial,
+} from '@/modules/maps/schema';
 import { MapsPageClient } from './_components/MapsPageClient';
 import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
@@ -21,11 +28,19 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+function pickEnum<T extends readonly string[]>(
+  allowed: T,
+  value: string | undefined
+): T[number] | undefined {
+  return value && (allowed as readonly string[]).includes(value) ? (value as T[number]) : undefined;
+}
+
 function parseMapSearchParams(searchParams: RawSearchParams): {
   searchInput?: {
     filters?: {
       mapType?: MapType;
       status?: MapStatus;
+      includeSold?: boolean;
       material?: MapMaterial;
       region?: string;
       country?: string;
@@ -38,9 +53,10 @@ function parseMapSearchParams(searchParams: RawSearchParams): {
   };
   initialSearchTerm: string;
 } {
-  const mapType = getParam(searchParams, 'mapType');
-  const status = getParam(searchParams, 'status');
-  const material = getParam(searchParams, 'material');
+  const mapType = pickEnum(MAP_TYPES, getParam(searchParams, 'mapType'));
+  const status = pickEnum(MAP_STATUSES, getParam(searchParams, 'status'));
+  const includeSold = getParam(searchParams, 'includeSold') === 'true';
+  const material = pickEnum(MAP_MATERIALS, getParam(searchParams, 'material'));
   const region = getParam(searchParams, 'region');
   const country = getParam(searchParams, 'country');
   const search = getParam(searchParams, 'search');
@@ -67,6 +83,7 @@ function parseMapSearchParams(searchParams: RawSearchParams): {
   const hasSearchInput = Boolean(
     mapType ||
     status ||
+    includeSold ||
     material ||
     region ||
     country ||
@@ -80,9 +97,10 @@ function parseMapSearchParams(searchParams: RawSearchParams): {
   const searchInput = hasSearchInput
     ? {
         filters: {
-          ...(mapType ? { mapType: mapType as MapType } : {}),
-          ...(status ? { status: status as MapStatus } : {}),
-          ...(material ? { material: material as MapMaterial } : {}),
+          ...(mapType ? { mapType } : {}),
+          ...(status ? { status } : {}),
+          ...(includeSold ? { includeSold: true } : {}),
+          ...(material ? { material } : {}),
           ...(region ? { region } : {}),
           ...(country ? { country } : {}),
           ...(search ? { search } : {}),

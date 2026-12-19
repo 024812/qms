@@ -35,6 +35,7 @@ export function useQuilts(
       return result.data;
     },
     ...(options?.initialData ? { initialData: options.initialData } : {}),
+    placeholderData: previousData => previousData,
     staleTime: 60000,
   });
 }

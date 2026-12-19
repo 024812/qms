@@ -59,6 +59,9 @@ function parseSearchInput(request: NextRequest) {
   const search = getStringParam(searchParams, 'search');
   const category = getStringParam(searchParams, 'category');
   const status = getStringParam(searchParams, 'status');
+  const includeSoldParam = getStringParam(searchParams, 'includeSold');
+  const includeSold =
+    includeSoldParam === 'true' ? true : includeSoldParam === 'false' ? false : undefined;
   const era = getStringParam(searchParams, 'era');
   const dynasty = getStringParam(searchParams, 'dynasty');
   const minValue = parseNonNegativeFloat(getStringParam(searchParams, 'minValue'));
@@ -67,6 +70,7 @@ function parseSearchInput(request: NextRequest) {
   return {
     category: category ? (category as AntiqueCategory) : undefined,
     status: status ? (status as AntiqueStatus) : undefined,
+    ...(includeSold !== undefined ? { includeSold } : {}),
     era,
     dynasty,
     search: search ? sanitizeSearchQuery(search) : undefined,

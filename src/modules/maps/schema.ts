@@ -31,7 +31,7 @@ export const MapType = {
 
 export type MapType = (typeof MapType)[keyof typeof MapType];
 
-export const MapTypeSchema = z.enum([
+export const MAP_TYPES = [
   'TOPOGRAPHIC',
   'ROAD',
   'CITY',
@@ -41,7 +41,9 @@ export const MapTypeSchema = z.enum([
   'AERONAUTICAL',
   'ATLAS',
   'OTHER',
-]);
+] as const;
+
+export const MapTypeSchema = z.enum(MAP_TYPES);
 
 /**
  * Map materials
@@ -55,7 +57,9 @@ export const MapMaterial = {
 
 export type MapMaterial = (typeof MapMaterial)[keyof typeof MapMaterial];
 
-export const MapMaterialSchema = z.enum(['PAPER', 'CLOTH', 'DIGITAL', 'OTHER']);
+export const MAP_MATERIALS = ['PAPER', 'CLOTH', 'DIGITAL', 'OTHER'] as const;
+
+export const MapMaterialSchema = z.enum(MAP_MATERIALS);
 
 /**
  * Map status
@@ -70,7 +74,9 @@ export const MapStatus = {
 
 export type MapStatus = (typeof MapStatus)[keyof typeof MapStatus];
 
-export const MapStatusSchema = z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED']);
+export const MAP_STATUSES = ['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED'] as const;
+
+export const MapStatusSchema = z.enum(MAP_STATUSES);
 
 // ============================================================================
 // Map Attributes Schema
@@ -382,7 +388,7 @@ export type UpdateMapInput = z.infer<typeof UpdateMapInputSchema>;
  */
 export function formatCurrency(value: number | null | undefined): string {
   if (value === null || value === undefined) return '-';
-  return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 /**

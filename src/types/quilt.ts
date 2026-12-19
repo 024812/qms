@@ -13,8 +13,10 @@
 // Using a single export handles both the value and type
 export {
   Season,
+  SEASONS,
   QuiltStatus,
   QUILT_STATUSES,
+  QUILT_SORT_FIELDS,
   UsageType,
   SeasonSchema,
   QuiltStatusSchema,

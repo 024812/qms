@@ -21,7 +21,7 @@ import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 
 import { db } from '@/db';
 import { antiques } from '@/db/schema';
-import { eq, sql, desc, asc, and, gte, lte } from 'drizzle-orm';
+import { eq, ne, sql, desc, asc, and, gte, lte, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
 import { searchAnyColumn } from '@/lib/data/search';
@@ -40,6 +40,7 @@ export type SortOrder = 'asc' | 'desc';
 export interface AntiqueFilters {
   category?: AntiqueCategory;
   status?: AntiqueStatus;
+  includeSold?: boolean;
   era?: string;
   dynasty?: string;
   search?: string;
@@ -49,6 +50,49 @@ export interface AntiqueFilters {
   offset?: number;
   sortBy?: AntiqueSortField;
   sortOrder?: SortOrder;
+}
+
+function buildAntiqueWhereClause(filters?: AntiqueFilters): SQL | undefined {
+  const conditions: SQL[] = [];
+
+  if (filters?.category) {
+    conditions.push(eq(antiques.category, filters.category));
+  }
+  if (filters?.status) {
+    conditions.push(eq(antiques.status, filters.status));
+  } else if (filters?.includeSold !== true) {
+    conditions.push(ne(antiques.status, 'SOLD'));
+  }
+  if (filters?.era) {
+    conditions.push(eq(antiques.era, filters.era));
+  }
+  if (filters?.dynasty) {
+    conditions.push(eq(antiques.dynasty, filters.dynasty));
+  }
+  const searchCondition = searchAnyColumn(
+    [
+      antiques.name,
+      antiques.brand,
+      antiques.model,
+      antiques.subCategory,
+      antiques.material,
+      antiques.era,
+      antiques.dynasty,
+      antiques.notes,
+    ],
+    filters?.search
+  );
+  if (searchCondition) {
+    conditions.push(searchCondition);
+  }
+  if (filters?.minValue !== undefined) {
+    conditions.push(gte(antiques.currentValue, filters.minValue.toString()));
+  }
+  if (filters?.maxValue !== undefined) {
+    conditions.push(lte(antiques.currentValue, filters.maxValue.toString()));
+  }
+
+  return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
 export interface CreateAntiqueData {
@@ -252,35 +296,7 @@ export async function getAntiques(filters?: AntiqueFilters): Promise<AntiqueItem
   }
 
   try {
-    const conditions = [];
-
-    if (filters?.category) {
-      conditions.push(eq(antiques.category, filters.category));
-    }
-    if (filters?.status) {
-      conditions.push(eq(antiques.status, filters.status));
-    }
-    if (filters?.era) {
-      conditions.push(eq(antiques.era, filters.era));
-    }
-    if (filters?.dynasty) {
-      conditions.push(eq(antiques.dynasty, filters.dynasty));
-    }
-    const searchCondition = searchAnyColumn(
-      [antiques.name, antiques.material, antiques.notes],
-      filters?.search
-    );
-    if (searchCondition) {
-      conditions.push(searchCondition);
-    }
-    if (filters?.minValue !== undefined) {
-      conditions.push(gte(antiques.currentValue, filters.minValue.toString()));
-    }
-    if (filters?.maxValue !== undefined) {
-      conditions.push(lte(antiques.currentValue, filters.maxValue.toString()));
-    }
-
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const whereClause = buildAntiqueWhereClause(filters);
 
     const sortBy = filters?.sortBy || 'itemNumber';
     const sortOrder = filters?.sortOrder || 'desc';
@@ -345,35 +361,7 @@ export async function countAntiques(
   }
 
   try {
-    const conditions = [];
-
-    if (filters?.category) {
-      conditions.push(eq(antiques.category, filters.category));
-    }
-    if (filters?.status) {
-      conditions.push(eq(antiques.status, filters.status));
-    }
-    if (filters?.era) {
-      conditions.push(eq(antiques.era, filters.era));
-    }
-    if (filters?.dynasty) {
-      conditions.push(eq(antiques.dynasty, filters.dynasty));
-    }
-    const searchCondition = searchAnyColumn(
-      [antiques.name, antiques.material, antiques.notes],
-      filters?.search
-    );
-    if (searchCondition) {
-      conditions.push(searchCondition);
-    }
-    if (filters?.minValue !== undefined) {
-      conditions.push(gte(antiques.currentValue, filters.minValue.toString()));
-    }
-    if (filters?.maxValue !== undefined) {
-      conditions.push(lte(antiques.currentValue, filters.maxValue.toString()));
-    }
-
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const whereClause = buildAntiqueWhereClause(filters);
 
     const result = await db
       .select({ count: sql<number>`count(*)::int` })
@@ -525,7 +513,11 @@ export async function updateAntique(data: UpdateAntiqueData): Promise<AntiqueIte
 
       const updateValues = buildAntiqueUpdateValues(updateData);
 
-      const rows = await tx.update(antiques).set(updateValues).where(eq(antiques.id, id)).returning();
+      const rows = await tx
+        .update(antiques)
+        .set(updateValues)
+        .where(eq(antiques.id, id))
+        .returning();
 
       if (!rows[0]) {
         throw new RecordNotFoundError('Antique', id);

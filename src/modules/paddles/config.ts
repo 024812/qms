@@ -445,7 +445,7 @@ export const paddleModule: ModuleDefinition<PaddleItem> = {
         key: 'totalValue',
         label: '总估值',
         calculate: items => {
-          const itemsWithValue = items.filter(i => i.currentValue);
+          const itemsWithValue = items.filter(i => i.status !== 'SOLD' && i.currentValue);
           if (itemsWithValue.length === 0) return '无数据';
           const sum = itemsWithValue.reduce((acc, i) => acc + (i.currentValue || 0), 0);
           return `¥${sum.toFixed(2)}`;

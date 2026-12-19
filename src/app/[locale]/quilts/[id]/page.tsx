@@ -1,5 +1,9 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { ArrowLeft } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 import { getQuiltById } from '@/lib/data/quilts';
+import { VALID_QUILT_ID_REGEX } from '@/lib/validations/quilt';
 import { QuiltDetail } from '@/modules/quilts/ui/QuiltDetail';
 import type { QuiltItem } from '@/modules/quilts/schema';
 import { auth } from '@/auth';
@@ -15,13 +19,17 @@ interface QuiltPageProps {
 export default async function QuiltPage({ params }: QuiltPageProps) {
   requirePageModuleAccess(await auth(), 'quilts');
   const { id } = await params;
-  const quilt = await getQuiltById(id);
+
+  if (!VALID_QUILT_ID_REGEX.test(id)) {
+    notFound();
+  }
+
+  const [quilt, tc] = await Promise.all([getQuiltById(id), getTranslations('common')]);
 
   if (!quilt) {
     notFound();
   }
 
-  // Convert to QuiltItem format for QuiltDetail component
   const quiltItem: QuiltItem = {
     id: quilt.id,
     type: 'quilt',
@@ -39,18 +47,22 @@ export default async function QuiltPage({ params }: QuiltPageProps) {
     location: quilt.location,
     packagingInfo: quilt.packagingInfo,
     purchaseDate: quilt.purchaseDate,
-    groupId: quilt.groupId,
     mainImage: quilt.mainImage,
     attachmentImages: quilt.attachmentImages,
     notes: quilt.notes,
-    imageUrl: quilt.imageUrl ?? null,
-    thumbnailUrl: quilt.thumbnailUrl ?? null,
     createdAt: quilt.createdAt,
     updatedAt: quilt.updatedAt,
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl">
+    <div className="container mx-auto max-w-4xl space-y-4 px-4 py-6">
+      <Link
+        href="/quilts"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {tc('backToList')}
+      </Link>
       <QuiltDetail item={quiltItem} />
     </div>
   );

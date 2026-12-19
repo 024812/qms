@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ModuleImageField } from '@/modules/core/ui/ModuleImageField';
 import { toast } from '@/lib/toast';
 import type { FormFieldConfig } from '@/modules/types';
 
@@ -117,6 +118,18 @@ export function ModuleItemDialog({
     for (const field of editableFields) {
       if (readOnlyFields.includes(field.name)) continue;
       const value = values[field.name] ?? '';
+      if (field.name === 'attachmentImages') {
+        if (value.trim() === '') {
+          if (isEdit) payload[field.name] = [];
+          continue;
+        }
+        payload[field.name] = value
+          .split('\n')
+          .map(line => line.trim())
+          .filter(Boolean);
+        continue;
+      }
+
       // In edit mode, clearing an optional text/number/date/textarea field
       // sends null so the stored value is removed. Enum selects and booleans
       // treat an empty selection as "leave unchanged".
@@ -134,11 +147,6 @@ export function ModuleItemDialog({
         } else if (canClear) {
           payload[field.name] = null;
         }
-      } else if (field.name === 'attachmentImages') {
-        payload[field.name] = value
-          .split('\n')
-          .map(line => line.trim())
-          .filter(Boolean);
       } else if (isBooleanSelect(field)) {
         payload[field.name] = value === 'true';
       } else {
@@ -157,7 +165,19 @@ export function ModuleItemDialog({
     try {
       const result = await onSubmit(buildPayload());
       if (!result.success) {
-        setError(result.error?.message ?? errorMessage);
+        const fieldErrorDetails = result.error?.fieldErrors
+          ? Object.entries(result.error.fieldErrors)
+              .flatMap(([fieldName, messages]) =>
+                (messages ?? []).map(message => `${fieldName}: ${message}`)
+              )
+              .slice(0, 3)
+          : [];
+        const baseMessage = result.error?.message ?? errorMessage;
+        setError(
+          fieldErrorDetails.length > 0
+            ? `${baseMessage} (${fieldErrorDetails.join('; ')})`
+            : baseMessage
+        );
         return;
       }
       toast.success(successMessage);
@@ -190,17 +210,27 @@ export function ModuleItemDialog({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {editableFields.map(field => {
               const isReadOnly = readOnlyFields.includes(field.name);
+              const isImageField = field.name === 'mainImage' || field.name === 'attachmentImages';
               return (
                 <div
                   key={field.name}
-                  className={`space-y-2 ${field.type === 'textarea' || field.name === 'attachmentImages' ? 'sm:col-span-2' : ''}`}
+                  className={`space-y-2 ${field.type === 'textarea' || isImageField ? 'sm:col-span-2' : ''}`}
                 >
                   <Label htmlFor={`field-${field.name}`}>
                     {field.label}
                     {field.required && <span className="text-destructive"> *</span>}
                   </Label>
 
-                  {field.type === 'textarea' || field.name === 'attachmentImages' ? (
+                  {isImageField ? (
+                    <ModuleImageField
+                      id={`field-${field.name}`}
+                      mode={field.name === 'attachmentImages' ? 'multiple' : 'single'}
+                      value={values[field.name] ?? ''}
+                      onChange={nextValue => handleChange(field.name, nextValue)}
+                      placeholder={field.placeholder}
+                      disabled={isReadOnly || loading}
+                    />
+                  ) : field.type === 'textarea' ? (
                     <Textarea
                       id={`field-${field.name}`}
                       value={values[field.name] ?? ''}
@@ -208,7 +238,7 @@ export function ModuleItemDialog({
                       placeholder={field.placeholder}
                       required={field.required && !isReadOnly}
                       disabled={isReadOnly || loading}
-                      rows={field.name === 'attachmentImages' ? 3 : 4}
+                      rows={4}
                     />
                   ) : field.type === 'select' ? (
                     <select

@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Package, Calendar, Ruler, Weight, Palette, MapPin, Box } from 'lucide-react';
 import Image from 'next/image';
+import { uniqueImageRefs } from '@/lib/image-utils';
 import type { QuiltItem } from '../schema';
 
 interface QuiltDetailProps {
@@ -52,6 +53,8 @@ function getStatusColor(status: string) {
       return 'bg-muted text-muted-foreground';
     case 'MAINTENANCE':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300';
+    case 'LOST':
+      return 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300';
     default:
       return 'bg-muted text-muted-foreground';
   }
@@ -77,6 +80,7 @@ function getStatusLabel(status: string): string {
     IN_USE: '使用中',
     STORAGE: '存储中',
     MAINTENANCE: '维护中',
+    LOST: '已丢失',
   };
   return statusMap[status] || status;
 }
@@ -135,14 +139,11 @@ function DetailField({
  * - Bottom: Usage history (if available)
  */
 export function QuiltDetail({ item }: QuiltDetailProps) {
-  // Collect all images (main + attachments)
-  const allImages: string[] = [];
-  if (item.mainImage) {
-    allImages.push(item.mainImage);
-  }
-  if (item.attachmentImages && item.attachmentImages.length > 0) {
-    allImages.push(...item.attachmentImages);
-  }
+  // Collect and deduplicate all images (main + attachments)
+  const allImages = uniqueImageRefs([
+    ...(item.mainImage ? [item.mainImage] : []),
+    ...(item.attachmentImages ?? []),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -165,6 +166,8 @@ export function QuiltDetail({ item }: QuiltDetailProps) {
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    priority={index === 0}
+                    loading={index === 0 ? undefined : 'lazy'}
                   />
                   {index === 0 && (
                     <div className="absolute top-2 left-2">
@@ -205,7 +208,6 @@ export function QuiltDetail({ item }: QuiltDetailProps) {
                 </Badge>
               }
             />
-            {item.groupId && <DetailField label="分组ID" value={item.groupId} />}
           </div>
         </CardContent>
       </Card>

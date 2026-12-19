@@ -12,7 +12,11 @@ vi.mock('@/lib/data/user-api-keys', () => ({
 vi.mock('@/lib/rate-limit', () => ({
   rateLimiters: {
     agent: { check: vi.fn().mockResolvedValue({ allowed: true }) },
+    api: { check: vi.fn().mockResolvedValue({ allowed: true }) },
   },
+  withRateLimit: vi.fn(
+    async (_request: unknown, _limiter: unknown, handler: () => Promise<Response>) => handler()
+  ),
 }));
 
 // Mock DB for agent idempotency keys & audit

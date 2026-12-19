@@ -3,7 +3,7 @@
 import { z } from 'zod';
 
 import { auth } from '@/auth';
-import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
+import { authorizeModuleSession } from '@/lib/module-access';
 import {
   QuiltBusinessRuleError,
   countQuilts,
@@ -16,6 +16,7 @@ import { sanitizeApiInput } from '@/lib/sanitization';
 import { ConflictError, RecordNotFoundError } from '@/lib/data/errors';
 import {
   QuiltStatusSchema,
+  VALID_QUILT_ID_REGEX,
   createQuiltSchema,
   quiltSearchSchema,
   updateQuiltSchema,
@@ -32,14 +33,15 @@ import {
   conflictErrorResult,
   internalErrorResult,
   notFoundErrorResult,
-  unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
   type ActionResult,
 } from '@/lib/api/action-result';
 
+const quiltIdSchema = z.string().regex(VALID_QUILT_ID_REGEX, '被子 ID 无效');
+
 const changeQuiltStatusSchema = z.object({
-  quiltId: z.string().min(1, '被子 ID 无效'),
+  quiltId: quiltIdSchema,
   status: QuiltStatusSchema,
   usageType: z
     .enum(['REGULAR', 'GUEST', 'SPECIAL_OCCASION', 'SEASONAL_ROTATION'])
@@ -63,18 +65,7 @@ function normalizeQuiltInputDates<T extends Record<string, unknown> & { purchase
 }
 
 async function requireAuthenticatedUser() {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return null;
-  }
-
-  try {
-    return requireModuleAccess(session, 'quilts');
-  } catch (error) {
-    if (error instanceof ModuleAccessError) return null;
-    throw error;
-  }
+  return authorizeModuleSession(await auth(), 'quilts');
 }
 
 function toDataLayerFilters(input?: QuiltSearchInput): QuiltFilters {
@@ -108,10 +99,10 @@ export async function saveQuiltAction(
   input: CreateQuiltInput | UpdateQuiltInput
 ): Promise<ActionResult<Quilt>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const sanitizedInput = normalizeQuiltInputDates(sanitizeApiInput(input));
@@ -158,17 +149,18 @@ export async function updateQuiltAction(input: UpdateQuiltInput): Promise<Action
 
 export async function deleteQuiltAction(id: string): Promise<ActionResult<{ deleted: boolean }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = quiltIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('被子 ID 无效');
     }
 
-    const deleted = await deleteQuiltData(id);
+    const deleted = await deleteQuiltData(parsedId.data);
 
     if (!deleted) {
       return notFoundErrorResult('被子不存在');
@@ -193,10 +185,10 @@ export async function changeQuiltStatusAction(input: {
   endDate?: Date | string;
 }): Promise<ActionResult<{ quilt: Quilt; usageRecord: unknown | null }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = changeQuiltStatusSchema.safeParse(sanitizeApiInput(input));
@@ -235,17 +227,18 @@ export async function changeQuiltStatusAction(input: {
 
 export async function getQuiltAction(id: string): Promise<ActionResult<Quilt | null>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = quiltIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('被子 ID 无效');
     }
 
-    const quilt = await getQuiltById(id);
+    const quilt = await getQuiltById(parsedId.data);
 
     return {
       success: true,
@@ -261,10 +254,10 @@ export async function getQuiltsAction(
   input?: QuiltSearchInput
 ): Promise<ActionResult<{ quilts: Quilt[]; total: number; hasMore: boolean }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const sanitizedInput = sanitizeApiInput(input ?? {});

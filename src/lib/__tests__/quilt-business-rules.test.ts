@@ -78,7 +78,6 @@ const validCreatePayload = {
 const storedQuilt = {
   id: 'q-1',
   itemNumber: 1,
-  groupId: null,
   name: 'Stored Quilt',
   season: 'WINTER',
   lengthCm: 200,
@@ -93,8 +92,6 @@ const storedQuilt = {
   packagingInfo: null,
   currentStatus: 'STORAGE',
   notes: null,
-  imageUrl: null,
-  thumbnailUrl: null,
   mainImage: null,
   attachmentImages: null,
   createdAt: new Date('2026-01-01'),

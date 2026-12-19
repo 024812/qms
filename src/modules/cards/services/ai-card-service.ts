@@ -2,8 +2,7 @@ import OpenAI from 'openai';
 import { z } from 'zod';
 import { ebayProvider, web130Provider, CardDetails, eBaySalesResult } from './price-data-providers';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { analysisCacheService } from './analysis-cache-service';
-import { systemSettingsRepository } from '@/lib/repositories/system-settings.repository';
+import { getAzureOpenAIConfig, getRapidApiKey, getTavilyApiKey } from '@/lib/data/settings';
 
 // Zod schema for validating AI response
 const CardRecognitionSchema = z.object({
@@ -154,7 +153,7 @@ export class AICardService {
 
     try {
       // 1. Try Config from DB
-      const config = await systemSettingsRepository.getAzureOpenAIConfig();
+      const config = await getAzureOpenAIConfig();
       apiKey = config.apiKey || undefined;
       endpoint = config.endpoint || undefined;
       deployment = config.deployment || undefined;
@@ -629,7 +628,12 @@ export class AICardService {
     };
   }
   private analysisCache = new Map<string, QuickAnalysisResult>();
+  private playerStatsCache = new Map<
+    string,
+    { data: PlayerStatsAnalysisResult; expiresAt: number }
+  >();
   private readonly CACHE_TTL = 24 * 60 * 60 * 1000; // 24 Hours
+  private readonly PLAYER_STATS_CACHE_TTL = 60 * 60 * 1000; // 1 Hour
 
   /**
    * Quick Comprehensive Analysis (Phase 1)
@@ -647,20 +651,11 @@ export class AICardService {
   ): Promise<QuickAnalysisResult> {
     const cacheKey = this.generateAnalysisCacheKey(cardDetails);
 
-    // 1. Check Cache - try memory first, then persistent storage
-    // Skip if forceRefresh is true
+    // 1. Check in-memory cache unless forceRefresh is true
     if (!cardDetails.forceRefresh) {
       const memoryCached = this.analysisCache.get(cacheKey);
       if (memoryCached && Date.now() - memoryCached.lastUpdated < this.CACHE_TTL) {
         return memoryCached;
-      }
-
-      // Try persistent cache (survives server restarts)
-      const dbCached = await analysisCacheService.get<QuickAnalysisResult>(cacheKey);
-      if (dbCached && Date.now() - dbCached.lastUpdated < this.CACHE_TTL) {
-        // Populate memory cache for faster subsequent access
-        this.analysisCache.set(cacheKey, dbCached);
-        return dbCached;
       }
     }
 
@@ -734,12 +729,8 @@ export class AICardService {
       lastUpdated: Date.now(),
     };
 
-    // 5. Cache & Return (both memory and persistent)
+    // 5. Cache & Return
     this.analysisCache.set(cacheKey, result);
-    // Fire-and-forget persistent cache update
-    analysisCacheService
-      .set(cacheKey, result as unknown as Record<string, unknown>)
-      .catch(() => {});
     return result;
   }
 
@@ -932,8 +923,7 @@ export class AICardService {
 
     // 2. Try NBA API Free Data (RapidAPI) - Fallback
     if (!statsData) {
-      const rapidApiKey =
-        (await systemSettingsRepository.getRapidApiKey()) || process.env.RAPID_API_KEY;
+      const rapidApiKey = (await getRapidApiKey()) || process.env.RAPID_API_KEY;
       if (rapidApiKey) {
         try {
           statsData = await this.fetchNbaApiFreeData(playerName, rapidApiKey);
@@ -968,15 +958,22 @@ export class AICardService {
   }
 
   private async getCachedStats(playerName: string): Promise<PlayerStatsAnalysisResult | null> {
-    return analysisCacheService.get<PlayerStatsAnalysisResult>(`stats|${playerName}|2025`);
+    const key = `stats|${playerName}|2025`;
+    const cached = this.playerStatsCache.get(key);
+    if (!cached) return null;
+    if (Date.now() > cached.expiresAt) {
+      this.playerStatsCache.delete(key);
+      return null;
+    }
+    return cached.data;
   }
 
   private async cacheStats(playerName: string, data: PlayerStatsAnalysisResult): Promise<void> {
-    await analysisCacheService.set(
-      `stats|${playerName}|2025`,
-      data as unknown as Record<string, unknown>,
-      3600 * 1000
-    );
+    const key = `stats|${playerName}|2025`;
+    this.playerStatsCache.set(key, {
+      data,
+      expiresAt: Date.now() + this.PLAYER_STATS_CACHE_TTL,
+    });
   }
 
   /**
@@ -986,7 +983,7 @@ export class AICardService {
   private async fetchPlayerStatsViaTavily(
     playerName: string
   ): Promise<PlayerStatsAnalysisResult | null> {
-    const tavilyKey = await systemSettingsRepository.getTavilyApiKey();
+    const tavilyKey = await getTavilyApiKey();
     if (!tavilyKey) return null;
 
     try {

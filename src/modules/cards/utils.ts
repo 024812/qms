@@ -5,14 +5,12 @@
  * Eliminates duplicate utility functions in CardCard, CardListView, CardDetail.
  */
 
+import { formatOptionalCurrency } from '@/lib/formatters';
+
 // ========== Currency Formatting ==========
 
 export function formatCurrency(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '-';
-  return `$${value.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return formatOptionalCurrency(value, { currency: 'USD', locale: 'en-US' });
 }
 
 // ========== Display Name Helpers ==========

@@ -327,7 +327,7 @@ export const spiritModule: ModuleDefinition<SpiritItem> = {
     },
     {
       key: 'age',
-      label: '年份',
+      label: '陈年',
       render: value => (value ? `${value}年` : '-'),
     },
     {

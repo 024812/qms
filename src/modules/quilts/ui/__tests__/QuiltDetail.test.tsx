@@ -17,7 +17,6 @@ describe('QuiltDetail', () => {
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-15'),
     itemNumber: 1,
-    groupId: null,
     name: '测试冬季羽绒被',
     season: 'WINTER',
     lengthCm: 200,
@@ -32,8 +31,6 @@ describe('QuiltDetail', () => {
     packagingInfo: '真空压缩袋',
     currentStatus: 'IN_USE',
     notes: '非常保暖，适合冬季使用',
-    imageUrl: null,
-    thumbnailUrl: null,
     mainImage: 'https://example.com/main.jpg',
     attachmentImages: ['https://example.com/detail1.jpg', 'https://example.com/detail2.jpg'],
   };
@@ -121,7 +118,6 @@ describe('QuiltDetail', () => {
       createdAt: new Date('2024-01-01'),
       updatedAt: new Date('2024-01-01'),
       itemNumber: 2,
-      groupId: null,
       name: '简单被子',
       season: 'SUMMER',
       lengthCm: null,
@@ -136,8 +132,6 @@ describe('QuiltDetail', () => {
       packagingInfo: null,
       currentStatus: 'STORAGE',
       notes: null,
-      imageUrl: null,
-      thumbnailUrl: null,
       mainImage: null,
       attachmentImages: null,
     };
@@ -174,14 +168,14 @@ describe('QuiltDetail', () => {
     expect(dateElements.length).toBeGreaterThan(0);
   });
 
-  it('should display group ID when provided', () => {
-    const quiltWithGroup: QuiltItem = {
+  it('should display LOST status badge cleanly', () => {
+    const lostQuilt: QuiltItem = {
       ...mockQuiltItem,
-      groupId: 5,
+      currentStatus: 'LOST',
     };
 
-    render(<QuiltDetail item={quiltWithGroup} />);
+    render(<QuiltDetail item={lostQuilt} />);
 
-    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(screen.getByText('已丢失')).toBeInTheDocument();
   });
 });

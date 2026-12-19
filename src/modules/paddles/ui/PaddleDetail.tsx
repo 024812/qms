@@ -5,6 +5,7 @@
  */
 
 import { useLocale, useTranslations } from 'next-intl';
+import { formatOptionalCurrency } from '@/lib/formatters';
 import { uniqueImageRefs } from '@/lib/image-utils';
 import type { PaddleItem } from '../schema';
 
@@ -27,7 +28,12 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
           {item.mainImage && (
             <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.mainImage} alt={item.name} className="h-full w-full object-contain" />
+              <img
+                src={item.mainImage}
+                alt={item.name}
+                fetchPriority="high"
+                className="h-full w-full object-contain"
+              />
             </div>
           )}
 
@@ -39,6 +45,7 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
                   <img
                     src={img}
                     alt={`${item.name} - ${idx + 1}`}
+                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -181,10 +188,10 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
 
       {/* Purchase and Value */}
       {(item.purchaseDate ||
-        item.purchasePrice ||
+        (item.purchasePrice !== null && item.purchasePrice !== undefined) ||
         item.acquiredFrom ||
-        item.currentValue ||
-        item.soldPrice ||
+        (item.currentValue !== null && item.currentValue !== undefined) ||
+        (item.soldPrice !== null && item.soldPrice !== undefined) ||
         item.soldDate) && (
         <section>
           <h2 className="text-lg font-semibold mb-3">{t('sections.value')}</h2>
@@ -195,10 +202,10 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
                 <dd>{new Date(item.purchaseDate).toLocaleDateString(dateLocale)}</dd>
               </>
             )}
-            {item.purchasePrice && (
+            {item.purchasePrice !== null && item.purchasePrice !== undefined && (
               <>
                 <dt className="text-muted-foreground">{t('fields.purchasePrice.label')}</dt>
-                <dd>¥{item.purchasePrice.toFixed(2)}</dd>
+                <dd>{formatOptionalCurrency(item.purchasePrice, { currency: 'CNY' })}</dd>
               </>
             )}
             {item.acquiredFrom && (
@@ -207,16 +214,16 @@ export function PaddleDetail({ item }: PaddleDetailProps) {
                 <dd>{item.acquiredFrom}</dd>
               </>
             )}
-            {item.currentValue && (
+            {item.currentValue !== null && item.currentValue !== undefined && (
               <>
                 <dt className="text-muted-foreground">{t('fields.currentValue.label')}</dt>
-                <dd>¥{item.currentValue.toFixed(2)}</dd>
+                <dd>{formatOptionalCurrency(item.currentValue, { currency: 'CNY' })}</dd>
               </>
             )}
-            {item.soldPrice && (
+            {item.soldPrice !== null && item.soldPrice !== undefined && (
               <>
                 <dt className="text-muted-foreground">{t('fields.soldPrice.label')}</dt>
-                <dd>¥{item.soldPrice.toFixed(2)}</dd>
+                <dd>{formatOptionalCurrency(item.soldPrice, { currency: 'CNY' })}</dd>
               </>
             )}
             {item.soldDate && (

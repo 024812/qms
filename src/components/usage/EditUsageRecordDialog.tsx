@@ -89,33 +89,34 @@ export function EditUsageRecordDialog({
     try {
       // Validate dates
       if (formData.endDate && new Date(formData.startDate) > new Date(formData.endDate)) {
-        toast.error('End date cannot be before start date');
+        toast.error(t('usage.edit.dateError'));
         return;
       }
 
+      const trimmedNotes = formData.notes.trim();
       await updateMutation.mutateAsync({
         id: record.id,
         startDate: new Date(formData.startDate),
-        endDate: formData.endDate ? new Date(formData.endDate) : undefined,
-        notes: formData.notes || undefined,
+        endDate: formData.endDate ? new Date(formData.endDate) : null,
+        notes: trimmedNotes ? trimmedNotes : null,
       });
 
-      toast.success('usage.edit.updated');
+      toast.success(t('usage.edit.updated'));
       setOpen(false);
       onUpdate?.();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'usage.edit.updateFailed');
+      toast.error(error instanceof Error ? error.message : t('usage.edit.updateFailed'));
     }
   };
 
   const handleDelete = async () => {
     try {
       await deleteMutation.mutateAsync({ id: record.id });
-      toast.success('usage.edit.deleted');
+      toast.success(t('usage.edit.deleted'));
       setOpen(false);
       onDelete?.();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'usage.edit.deleteFailed');
+      toast.error(error instanceof Error ? error.message : t('usage.edit.deleteFailed'));
     } finally {
       setShowDeleteConfirm(false);
     }

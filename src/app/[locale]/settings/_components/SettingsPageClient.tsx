@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChangePasswordDialog } from '@/components/settings/ChangePasswordDialog';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { useAppSettings, useDatabaseStats, useSystemInfo } from '@/hooks/useSettings';
+import { useDatabaseStats, useSystemInfo } from '@/hooks/useSettings';
 import { toast } from '@/lib/toast';
 import { getAllModules } from '@/modules/registry';
 import { getUserActiveModules, toggleModuleSubscription } from '@/app/actions/modules';
@@ -33,11 +33,11 @@ import {
   revokeUserApiKeyAction,
 } from '@/app/actions/settings';
 
-import type { AppSettings, DatabaseStats, SystemInfo } from '@/lib/types/settings';
+import type { DatabaseStats, SystemInfo } from '@/lib/types/settings';
 import type { UserApiKeySummary } from '@/lib/data/user-api-keys';
 
 interface SettingsPageClientProps {
-  initialAppSettings: AppSettings | null;
+  isAdmin: boolean;
   initialDatabaseStats: DatabaseStats | null;
   initialSystemInfo: SystemInfo | null;
   initialApiKeys: UserApiKeySummary[];
@@ -45,7 +45,7 @@ interface SettingsPageClientProps {
 }
 
 export function SettingsPageClient({
-  initialAppSettings,
+  isAdmin,
   initialDatabaseStats,
   initialSystemInfo,
   initialApiKeys,
@@ -64,14 +64,13 @@ export function SettingsPageClient({
 
   const allModules = getAllModules();
 
-  const { isLoading: settingsLoading } = useAppSettings({
-    initialData: initialAppSettings ?? undefined,
-  });
   const { data: dbStats, isLoading: dbLoading } = useDatabaseStats({
     initialData: initialDatabaseStats ?? undefined,
+    enabled: isAdmin,
   });
   const { data: systemInfo, isLoading: systemLoading } = useSystemInfo({
     initialData: initialSystemInfo ?? undefined,
+    enabled: isAdmin,
   });
 
   const refreshActiveModules = async () => {
@@ -167,7 +166,7 @@ export function SettingsPageClient({
     toast.success(t('settings.sections.apiKeys.copiedToastTitle'));
   };
 
-  if (settingsLoading || dbLoading || systemLoading) {
+  if (isAdmin && (dbLoading || systemLoading)) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
@@ -378,56 +377,60 @@ export function SettingsPageClient({
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Info className="h-5 w-5" aria-hidden="true" />
-              <span>{t('settings.sections.database.title')}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
-              <div>
-                <span className="text-muted-foreground">{t('settings.sections.app.version')}</span>
-                <p className="font-medium">{systemInfo?.version || '-'}</p>
-              </div>
-              <div>
-                <span className="text-muted-foreground">
-                  {t('settings.sections.database.deployment')}
-                </span>
-                <p className="font-medium">{systemInfo?.deployment || 'Vercel'}</p>
-              </div>
-              <div>
-                <span className="text-muted-foreground">
-                  {t('settings.sections.database.status')}
-                </span>
-                <div className="flex items-center gap-1">
-                  <div
-                    className={`h-2 w-2 rounded-full ${
-                      dbStats?.connected ? 'bg-emerald-500' : 'bg-destructive'
-                    }`}
-                  />
-                  <span className="font-medium">
-                    {dbStats?.connected
-                      ? t('settings.sections.database.connected')
-                      : t('settings.sections.database.disconnected')}
+        {isAdmin && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Info className="h-5 w-5" aria-hidden="true" />
+                <span>{t('settings.sections.database.title')}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
+                <div>
+                  <span className="text-muted-foreground">
+                    {t('settings.sections.app.version')}
                   </span>
+                  <p className="font-medium">{systemInfo?.version || '-'}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">
+                    {t('settings.sections.database.deployment')}
+                  </span>
+                  <p className="font-medium">{systemInfo?.deployment || 'Vercel'}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">
+                    {t('settings.sections.database.status')}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <div
+                      className={`h-2 w-2 rounded-full ${
+                        dbStats?.connected ? 'bg-emerald-500' : 'bg-destructive'
+                      }`}
+                    />
+                    <span className="font-medium">
+                      {dbStats?.connected
+                        ? t('settings.sections.database.connected')
+                        : t('settings.sections.database.disconnected')}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">
+                    {t('settings.sections.database.environment')}
+                  </span>
+                  <Badge
+                    variant={systemInfo?.environment === 'production' ? 'default' : 'secondary'}
+                    className="capitalize"
+                  >
+                    {systemInfo?.environment || 'production'}
+                  </Badge>
                 </div>
               </div>
-              <div>
-                <span className="text-muted-foreground">
-                  {t('settings.sections.database.environment')}
-                </span>
-                <Badge
-                  variant={systemInfo?.environment === 'production' ? 'default' : 'secondary'}
-                  className="capitalize"
-                >
-                  {systemInfo?.environment || 'production'}
-                </Badge>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

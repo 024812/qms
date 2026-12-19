@@ -27,7 +27,7 @@ export const cardModule: ModuleDefinition<CardItem> = {
   name: '球星卡管理',
   description: '管理体育球星卡收藏，追踪价值和评级信息',
   icon: 'CreditCard',
-  color: 'purple',
+  color: '#7C3AED',
 
   attributesSchema: cardAttributesSchema,
 

@@ -7,6 +7,7 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { formatOptionalCurrency } from '@/lib/formatters';
 import { InteractiveCard } from '@/modules/core/ui';
 import type { AntiqueItem } from '../schema';
 
@@ -18,11 +19,13 @@ interface AntiqueCardProps {
 export function AntiqueCard({ item, onClick }: AntiqueCardProps) {
   const t = useTranslations('antiques');
 
-  const formatValue = (value: string | null) => {
-    if (!value) return null;
-    const num = parseFloat(value);
-    return `¥${num.toLocaleString()}`;
-  };
+  const formatValue = (value: string | null) =>
+    formatOptionalCurrency(value, {
+      currency: 'CNY',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+      fallback: '',
+    });
 
   return (
     <InteractiveCard
@@ -32,7 +35,12 @@ export function AntiqueCard({ item, onClick }: AntiqueCardProps) {
       {item.mainImage && (
         <div className="mb-3 aspect-video w-full overflow-hidden rounded-md bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.mainImage} alt={item.name} className="h-full w-full object-cover" />
+          <img
+            src={item.mainImage}
+            alt={item.name}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
         </div>
       )}
 

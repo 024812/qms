@@ -46,28 +46,39 @@ describe('Server Action error mapping', () => {
   });
 
   describe('deleteAntiqueAction', () => {
+    const antiqueId = '11111111-1111-4111-8111-111111111111';
+    const missingId = '22222222-2222-4222-8222-222222222222';
+
+    it('rejects a malformed non-UUID id with VALIDATION_FAILED before touching the DAL', async () => {
+      const result = await deleteAntiqueAction('not-a-uuid');
+
+      expect(result.success).toBe(false);
+      if (!result.success) expect(result.error.code).toBe('VALIDATION_FAILED');
+      expect(deleteAntiqueMock).not.toHaveBeenCalled();
+    });
+
     it('reports a removed row as success', async () => {
       deleteAntiqueMock.mockResolvedValue(true);
 
-      await expect(deleteAntiqueAction('a-1')).resolves.toEqual({
+      await expect(deleteAntiqueAction(antiqueId)).resolves.toEqual({
         success: true,
-        data: { id: 'a-1' },
+        data: { id: antiqueId },
       });
     });
 
     it('maps a false delete result to NOT_FOUND', async () => {
       deleteAntiqueMock.mockResolvedValue(false);
 
-      const result = await deleteAntiqueAction('missing');
+      const result = await deleteAntiqueAction(missingId);
 
       expect(result.success).toBe(false);
       if (!result.success) expect(result.error.code).toBe('NOT_FOUND');
     });
 
     it('maps a thrown RecordNotFoundError to NOT_FOUND', async () => {
-      deleteAntiqueMock.mockRejectedValue(new RecordNotFoundError('Antique', 'a-1'));
+      deleteAntiqueMock.mockRejectedValue(new RecordNotFoundError('Antique', antiqueId));
 
-      const result = await deleteAntiqueAction('a-1');
+      const result = await deleteAntiqueAction(antiqueId);
 
       expect(result.success).toBe(false);
       if (!result.success) expect(result.error.code).toBe('NOT_FOUND');
@@ -76,9 +87,9 @@ describe('Server Action error mapping', () => {
     it('does not treat a plain Error as a missing record', async () => {
       // The old message-matching implementation returned NOT_FOUND here, which
       // reported a genuine database fault to the user as "文玩不存在".
-      deleteAntiqueMock.mockRejectedValue(new Error('Antique a-1 not found'));
+      deleteAntiqueMock.mockRejectedValue(new Error(`Antique ${antiqueId} not found`));
 
-      const result = await deleteAntiqueAction('a-1');
+      const result = await deleteAntiqueAction(antiqueId);
 
       expect(result.success).toBe(false);
       if (!result.success) expect(result.error.code).toBe('INTERNAL_ERROR');

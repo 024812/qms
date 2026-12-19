@@ -50,6 +50,8 @@ function getStatusColor(status: string) {
       return 'bg-muted text-muted-foreground';
     case 'MAINTENANCE':
       return 'bg-yellow-100 text-yellow-800 dark:bg-amber-950/60 dark:text-amber-300';
+    case 'LOST':
+      return 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300';
     default:
       return 'bg-muted text-muted-foreground';
   }
@@ -75,6 +77,7 @@ function getStatusLabel(status: string): string {
     IN_USE: '使用中',
     STORAGE: '存储中',
     MAINTENANCE: '维护中',
+    LOST: '已丢失',
   };
   return statusMap[status] || status;
 }

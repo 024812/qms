@@ -19,10 +19,10 @@ export const usersCacheTag = usersCacheTags.root;
  * transaction could clear caches while leaving the data unchanged.
  */
 function invalidateUserWriteTags(id?: string): void {
-  revalidateTag(usersCacheTags.root, 'max');
-  revalidateTag(usersCacheTags.list, 'max');
+  revalidateTag(usersCacheTags.root, { expire: 0 });
+  revalidateTag(usersCacheTags.list, { expire: 0 });
   if (id) {
-    revalidateTag(usersCacheTags.item(id), 'max');
+    revalidateTag(usersCacheTags.item(id), { expire: 0 });
   }
 }
 

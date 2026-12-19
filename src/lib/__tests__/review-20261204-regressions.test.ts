@@ -113,7 +113,7 @@ describe('2026-12-04 review security and architecture regressions', () => {
     const result = await getDashboardStatsAction();
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.code).toBe('UNAUTHORIZED');
+      expect(result.error.code).toBe('FORBIDDEN');
     }
   });
 

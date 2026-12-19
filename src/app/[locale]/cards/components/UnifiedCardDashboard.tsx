@@ -12,6 +12,7 @@
 
 import { useState, useCallback } from 'react';
 import { Link, useRouter } from '@/i18n/routing';
+import { useQueryClient } from '@tanstack/react-query';
 import { FormProvider } from 'react-hook-form';
 import { useTranslations, useLocale } from 'next-intl';
 import { toast } from 'sonner';
@@ -63,6 +64,7 @@ import {
   analyzePlayerStatsAction,
 } from '@/app/actions/ai-card-actions';
 import { deleteCardAction } from '@/app/actions/cards';
+import { cardsQueryKeys } from '@/modules/cards/blueprint';
 import type { FormValues } from './form-schema';
 import type {
   QuickAnalysisResult,
@@ -95,6 +97,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
   const shouldReduceMotion = useReducedMotion();
   const locale = useLocale();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   // Form Hook
   const {
@@ -312,6 +315,7 @@ export function UnifiedCardDashboard({ initialData }: UnifiedCardDashboardProps)
         throw new Error(result.error.message);
       }
 
+      await queryClient.invalidateQueries({ queryKey: cardsQueryKeys.root });
       toast.success(tCards('success.deleted'));
       router.push('/cards');
     } catch (err) {

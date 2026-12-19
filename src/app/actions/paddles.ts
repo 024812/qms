@@ -1,7 +1,8 @@
 'use server';
 
+import { z } from 'zod';
 import { auth } from '@/auth';
-import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
+import { authorizeModuleSession } from '@/lib/module-access';
 import {
   countPaddles,
   createPaddle as createPaddleData,
@@ -15,7 +16,6 @@ import { RecordNotFoundError } from '@/lib/data/errors';
 import {
   internalErrorResult,
   notFoundErrorResult,
-  unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
   type ActionResult,
@@ -36,19 +36,10 @@ import {
 // `paddleFiltersSchema`, so the filter enums have a single definition.
 export type { PaddleSearchInput };
 
+const paddleIdSchema = z.uuid('底板 ID 无效');
+
 async function requireAuthenticatedUser() {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return null;
-  }
-
-  try {
-    return requireModuleAccess(session, 'paddles');
-  } catch (error) {
-    if (error instanceof ModuleAccessError) return null;
-    throw error;
-  }
+  return authorizeModuleSession(await auth(), 'paddles');
 }
 
 function normalizePaddleInputDates<
@@ -91,10 +82,10 @@ export async function getPaddlesAction(
   input?: PaddleSearchInput
 ): Promise<ActionResult<{ paddles: PaddleItem[]; total: number; hasMore: boolean }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     // Sanitise before validating, matching `getQuiltsAction`. Without this the search
@@ -137,17 +128,18 @@ export async function getPaddlesAction(
 
 export async function getPaddleAction(id: string): Promise<ActionResult<PaddleItem>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = paddleIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('底板 ID 无效');
     }
 
-    const paddle = await getPaddleById(id);
+    const paddle = await getPaddleById(parsedId.data);
 
     if (!paddle) {
       return notFoundErrorResult('底板不存在');
@@ -171,10 +163,10 @@ export async function createPaddleAction(
   input: CreatePaddleInput
 ): Promise<ActionResult<PaddleItem>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const sanitizedInput = normalizePaddleInputDates(sanitizeApiInput(input));
@@ -200,10 +192,10 @@ export async function updatePaddleAction(
   input: UpdatePaddleInput
 ): Promise<ActionResult<PaddleItem>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const sanitizedInput = normalizePaddleInputDates(sanitizeApiInput(input));
@@ -231,17 +223,18 @@ export async function updatePaddleAction(
 
 export async function deletePaddleAction(id: string): Promise<ActionResult<{ deleted: boolean }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = paddleIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('底板 ID 无效');
     }
 
-    const deleted = await deletePaddleData(id);
+    const deleted = await deletePaddleData(parsedId.data);
 
     if (!deleted) {
       return notFoundErrorResult('底板不存在');

@@ -24,7 +24,7 @@ import { antiques } from '@/db/schema';
 import { eq, ne, sql, desc, asc, and, gte, lte, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
-import { searchAnyColumn } from '@/lib/data/search';
+import { containsInsensitiveFilter, searchAnyColumn } from '@/lib/data/search';
 import { antiquesCacheTags } from '@/modules/core/cache-tags';
 import type { AntiqueItem, AntiqueCategory, AntiqueStatus } from '@/modules/antiques/schema';
 
@@ -63,11 +63,13 @@ function buildAntiqueWhereClause(filters?: AntiqueFilters): SQL | undefined {
   } else if (filters?.includeSold !== true) {
     conditions.push(ne(antiques.status, 'SOLD'));
   }
-  if (filters?.era) {
-    conditions.push(eq(antiques.era, filters.era));
+  const eraCondition = containsInsensitiveFilter(antiques.era, filters?.era);
+  if (eraCondition) {
+    conditions.push(eraCondition);
   }
-  if (filters?.dynasty) {
-    conditions.push(eq(antiques.dynasty, filters.dynasty));
+  const dynastyCondition = containsInsensitiveFilter(antiques.dynasty, filters?.dynasty);
+  if (dynastyCondition) {
+    conditions.push(dynastyCondition);
   }
   const searchCondition = searchAnyColumn(
     [
@@ -230,7 +232,9 @@ function buildAntiqueUpdateValues(data: Partial<CreateAntiqueData>): AntiqueMuta
   if (data.location !== undefined) updateValues.location = data.location;
   if (data.notes !== undefined) updateValues.notes = data.notes;
   if (data.mainImage !== undefined) updateValues.mainImage = data.mainImage;
-  if (data.attachmentImages !== undefined) updateValues.attachmentImages = data.attachmentImages;
+  if (data.attachmentImages !== undefined) {
+    updateValues.attachmentImages = data.attachmentImages ?? [];
+  }
 
   return updateValues;
 }
@@ -304,11 +308,14 @@ export async function getAntiques(filters?: AntiqueFilters): Promise<AntiqueItem
     const orderClause = sortOrder === 'desc' ? desc(sortColumn) : asc(sortColumn);
     const tieBreaker = sortOrder === 'desc' ? desc(antiques.id) : asc(antiques.id);
 
-    let query = db.select().from(antiques).where(whereClause).orderBy(orderClause, tieBreaker);
+    const limit = filters?.limit ?? 50;
+    let query = db
+      .select()
+      .from(antiques)
+      .where(whereClause)
+      .orderBy(orderClause, tieBreaker)
+      .limit(limit);
 
-    if (filters?.limit !== undefined) {
-      query = query.limit(filters.limit) as typeof query;
-    }
     if (filters?.offset !== undefined) {
       query = query.offset(filters.offset) as typeof query;
     }
@@ -436,11 +443,11 @@ export async function createAntique(data: CreateAntiqueData): Promise<AntiqueIte
     const rows = await db.insert(antiques).values(insertValues).returning();
     const newAntique = rowToAntiqueItem(rows[0]);
 
-    // Invalidate cache
-    revalidateTag(antiquesCacheTags.root, 'max');
-    revalidateTag(antiquesCacheTags.list, 'max');
-    revalidateTag(antiquesCacheTags.slice('status', newAntique.status), 'max');
-    revalidateTag(antiquesCacheTags.slice('category', newAntique.category), 'max');
+    // Invalidate cache immediately for read-your-own-writes consistency
+    revalidateTag(antiquesCacheTags.root, { expire: 0 });
+    revalidateTag(antiquesCacheTags.list, { expire: 0 });
+    revalidateTag(antiquesCacheTags.slice('status', newAntique.status), { expire: 0 });
+    revalidateTag(antiquesCacheTags.slice('category', newAntique.category), { expire: 0 });
 
     dbLogger.info('Antique created successfully', {
       id: newAntique.id,
@@ -466,19 +473,19 @@ function invalidateAntiqueWriteTags(input: {
   statuses: Array<AntiqueItem['status'] | null | undefined>;
   categories: Array<AntiqueItem['category'] | null | undefined>;
 }) {
-  revalidateTag(antiquesCacheTags.root, 'max');
-  revalidateTag(antiquesCacheTags.list, 'max');
-  revalidateTag(antiquesCacheTags.item(input.id), 'max');
+  revalidateTag(antiquesCacheTags.root, { expire: 0 });
+  revalidateTag(antiquesCacheTags.list, { expire: 0 });
+  revalidateTag(antiquesCacheTags.item(input.id), { expire: 0 });
 
   for (const status of input.statuses) {
     if (status) {
-      revalidateTag(antiquesCacheTags.slice('status', status), 'max');
+      revalidateTag(antiquesCacheTags.slice('status', status), { expire: 0 });
     }
   }
 
   for (const category of input.categories) {
     if (category) {
-      revalidateTag(antiquesCacheTags.slice('category', category), 'max');
+      revalidateTag(antiquesCacheTags.slice('category', category), { expire: 0 });
     }
   }
 }

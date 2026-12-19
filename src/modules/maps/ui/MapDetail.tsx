@@ -39,23 +39,27 @@ export function MapDetail({ item }: MapDetailProps) {
       </div>
 
       {/* Images */}
-      {item.mainImage && (
+      {(item.mainImage || attachmentImages.length > 0) && (
         <div>
           <h2 className="text-xl font-semibold mb-3">{t('sections.images')}</h2>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={item.mainImage}
-            alt={item.name}
-            className="w-full max-w-2xl rounded-lg shadow-md"
-          />
+          {item.mainImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={item.mainImage}
+              alt={item.name}
+              fetchPriority="high"
+              className="w-full max-w-2xl rounded-lg shadow-md"
+            />
+          )}
           {attachmentImages.length > 0 && (
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className={`${item.mainImage ? 'mt-4 ' : ''}grid grid-cols-3 gap-2`}>
               {attachmentImages.map((img, idx) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   key={img}
                   src={img}
                   alt={`${item.name} - ${idx + 1}`}
+                  loading="lazy"
                   className="w-full h-32 object-cover rounded shadow-sm"
                 />
               ))}
@@ -87,7 +91,23 @@ export function MapDetail({ item }: MapDetailProps) {
               <dt className="text-sm font-medium text-muted-foreground">
                 {t('fields.publishedYear.label')}
               </dt>
-              <dd className="mt-1 text-sm text-foreground">{item.publishedYear}</dd>
+              <dd className="mt-1 text-sm text-foreground">
+                {item.publishedMonth
+                  ? `${item.publishedYear}-${String(item.publishedMonth).padStart(2, '0')}`
+                  : item.publishedYear}
+              </dd>
+            </div>
+          )}
+          {item.printYear && (
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.printYear.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">
+                {item.printMonth
+                  ? `${item.printYear}-${String(item.printMonth).padStart(2, '0')}`
+                  : item.printYear}
+              </dd>
             </div>
           )}
           {item.publisher && (
@@ -96,6 +116,22 @@ export function MapDetail({ item }: MapDetailProps) {
                 {t('fields.publisher.label')}
               </dt>
               <dd className="mt-1 text-sm text-foreground">{item.publisher}</dd>
+            </div>
+          )}
+          {item.series && (
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.series.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{item.series}</dd>
+            </div>
+          )}
+          {item.isbn && (
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">
+                {t('fields.isbn.label')}
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">{item.isbn}</dd>
             </div>
           )}
           <div>
@@ -124,24 +160,40 @@ export function MapDetail({ item }: MapDetailProps) {
       </div>
 
       {/* Geographic Information */}
-      {(item.region || item.country || item.language) && (
+      {(item.region || item.country || item.province || item.city || item.language) && (
         <div>
           <h2 className="text-xl font-semibold mb-3">{t('sections.geography')}</h2>
           <dl className="grid grid-cols-2 gap-4">
-            {item.region && (
-              <div>
-                <dt className="text-sm font-medium text-muted-foreground">
-                  {t('fields.region.label')}
-                </dt>
-                <dd className="mt-1 text-sm text-foreground">{item.region}</dd>
-              </div>
-            )}
             {item.country && (
               <div>
                 <dt className="text-sm font-medium text-muted-foreground">
                   {t('fields.country.label')}
                 </dt>
                 <dd className="mt-1 text-sm text-foreground">{item.country}</dd>
+              </div>
+            )}
+            {item.province && (
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('fields.province.label')}
+                </dt>
+                <dd className="mt-1 text-sm text-foreground">{item.province}</dd>
+              </div>
+            )}
+            {item.city && (
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('fields.city.label')}
+                </dt>
+                <dd className="mt-1 text-sm text-foreground">{item.city}</dd>
+              </div>
+            )}
+            {item.region && (
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('fields.region.label')}
+                </dt>
+                <dd className="mt-1 text-sm text-foreground">{item.region}</dd>
               </div>
             )}
             {item.language && (
@@ -188,7 +240,10 @@ export function MapDetail({ item }: MapDetailProps) {
       </div>
 
       {/* Value Information */}
-      {(item.purchasePrice !== null || item.currentValue !== null) && (
+      {(item.acquiredDate ||
+        item.originalPrice !== null ||
+        item.purchasePrice !== null ||
+        item.currentValue !== null) && (
         <div>
           <h2 className="text-xl font-semibold mb-3">{t('sections.value')}</h2>
           <dl className="grid grid-cols-2 gap-4">
@@ -199,6 +254,16 @@ export function MapDetail({ item }: MapDetailProps) {
                 </dt>
                 <dd className="mt-1 text-sm text-foreground">
                   {new Date(item.acquiredDate).toLocaleDateString(dateLocale)}
+                </dd>
+              </div>
+            )}
+            {item.originalPrice !== null && (
+              <div>
+                <dt className="text-sm font-medium text-muted-foreground">
+                  {t('fields.originalPrice.label')}
+                </dt>
+                <dd className="mt-1 text-sm text-foreground">
+                  {formatCurrency(item.originalPrice)}
                 </dd>
               </div>
             )}

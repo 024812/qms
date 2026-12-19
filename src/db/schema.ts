@@ -345,8 +345,6 @@ export const quilts = pgTable(
     notes: text('notes'),
 
     // Images
-    imageUrl: text('image_url'),
-    thumbnailUrl: text('thumbnail_url'),
     mainImage: text('main_image'),
     attachmentImages: text('attachment_images').array().default([]),
 
@@ -389,34 +387,6 @@ export const usageRecords = pgTable(
       .where(sql`${table.endDate} IS NULL`),
     index('usage_records_start_date_idx').on(table.startDate),
     index('usage_records_end_date_idx').on(table.endDate),
-  ]
-);
-
-/**
- * Maintenance records table
- * Tracks maintenance history for quilts
- */
-export const maintenanceRecords = pgTable(
-  'maintenance_records',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    quiltId: uuid('quilt_id')
-      .notNull()
-      .references(() => quilts.id, { onDelete: 'cascade' }),
-
-    maintenanceType: text('maintenance_type').notNull(),
-    description: text('description').notNull(),
-    performedAt: timestamp('performed_at').notNull(),
-    cost: numeric('cost', { precision: 10, scale: 2 }),
-    nextDueDate: timestamp('next_due_date'),
-
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at').notNull().defaultNow(),
-  },
-  table => [
-    index('maintenance_records_quilt_idx').on(table.quiltId),
-    index('maintenance_records_performed_at_idx').on(table.performedAt),
-    index('maintenance_records_next_due_date_idx').on(table.nextDueDate),
   ]
 );
 
@@ -834,94 +804,6 @@ export const systemSettings = pgTable('system_settings', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
-/**
- * Notification priority enumeration
- */
-export const notificationPriorityEnum = pgEnum('notification_priority', ['high', 'medium', 'low']);
-
-/**
- * Notification type enumeration
- */
-export const notificationTypeEnum = pgEnum('notification_type', [
-  'weather_change',
-  'maintenance_reminder',
-  'disposal_suggestion',
-]);
-
-/**
- * Notifications table
- * In-app notification system for users
- */
-export const notifications = pgTable(
-  'notifications',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    type: text('type').notNull(), // varchar in DB, using text for compat
-    priority: text('priority').notNull().default('medium'),
-    title: text('title').notNull(),
-    message: text('message').notNull(),
-    quiltId: uuid('quilt_id'), // updated to uuid to match quilts.id
-    isRead: boolean('is_read').notNull().default(false),
-    actionUrl: text('action_url'),
-    metadata: jsonb('metadata').$type<Record<string, unknown>>().default({}),
-    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
-  },
-  table => [
-    index('idx_notifications_type').on(table.type),
-    index('idx_notifications_priority').on(table.priority),
-    index('idx_notifications_is_read').on(table.isRead),
-    index('idx_notifications_quilt_id').on(table.quiltId),
-    index('idx_notifications_created_at').on(table.createdAt),
-  ]
-);
-
-/**
- * Seasonal recommendations table
- * Configuration for quilt recommendations by season
- */
-export const seasonalRecommendations = pgTable(
-  'seasonal_recommendations',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    season: seasonEnum('season').notNull(),
-    minWeight: integer('min_weight').notNull(),
-    maxWeight: integer('max_weight').notNull(),
-    recommendedMaterials: text('recommended_materials').notNull(),
-    description: text('description').notNull(),
-    priority: integer('priority').notNull().default(0),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at').notNull().defaultNow(),
-  },
-  table => [index('seasonal_recommendations_season_idx').on(table.season)]
-);
-
-/**
- * Usage periods table (Removed - Legacy)
- * Historical usage tracking - data migrated to usage_records
- * @deprecated Table removed in favor of usage_records
- */
-
-/**
- * Analysis cache table
- * Persistent storage for card analysis results
- * Improves cache survival across server restarts
- */
-export const analysisCache = pgTable(
-  'analysis_cache',
-  {
-    id: uuid('id').defaultRandom().primaryKey(),
-    cacheKey: text('cache_key').notNull().unique(),
-    result: jsonb('result').$type<Record<string, unknown>>().notNull(),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    expiresAt: timestamp('expires_at').notNull(),
-  },
-  table => [
-    index('analysis_cache_key_idx').on(table.cacheKey),
-    index('analysis_cache_expires_idx').on(table.expiresAt),
-  ]
-);
-
 // Type exports for use in application code
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
@@ -931,9 +813,6 @@ export type NewQuilt = typeof quilts.$inferInsert;
 
 export type UsageRecord = typeof usageRecords.$inferSelect;
 export type NewUsageRecord = typeof usageRecords.$inferInsert;
-
-export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
-export type NewMaintenanceRecord = typeof maintenanceRecords.$inferInsert;
 
 export type Card = typeof cards.$inferSelect;
 export type NewCard = typeof cards.$inferInsert;
@@ -956,15 +835,6 @@ export type NewAuditLog = typeof auditLogs.$inferInsert;
 export type AgentIdempotencyKey = typeof agentIdempotencyKeys.$inferSelect;
 export type NewAgentIdempotencyKey = typeof agentIdempotencyKeys.$inferInsert;
 
-export type Notification = typeof notifications.$inferSelect;
-export type NewNotification = typeof notifications.$inferInsert;
-
-export type SeasonalRecommendation = typeof seasonalRecommendations.$inferSelect;
-export type NewSeasonalRecommendation = typeof seasonalRecommendations.$inferInsert;
-
-export type AnalysisCache = typeof analysisCache.$inferSelect;
-export type NewAnalysisCache = typeof analysisCache.$inferInsert;
-
 // ============================================================================
 // Drizzle ORM Relations
 // ============================================================================
@@ -976,16 +846,10 @@ export const usersRelations = relations(users, ({ many }) => ({
 
 export const quiltsRelations = relations(quilts, ({ many }) => ({
   usageRecords: many(usageRecords),
-  maintenanceRecords: many(maintenanceRecords),
-  notifications: many(notifications),
 }));
 
 export const usageRecordsRelations = relations(usageRecords, ({ one }) => ({
   quilt: one(quilts, { fields: [usageRecords.quiltId], references: [quilts.id] }),
-}));
-
-export const maintenanceRecordsRelations = relations(maintenanceRecords, ({ one }) => ({
-  quilt: one(quilts, { fields: [maintenanceRecords.quiltId], references: [quilts.id] }),
 }));
 
 export const cardsRelations = relations(cards, ({ one }) => ({
@@ -994,8 +858,4 @@ export const cardsRelations = relations(cards, ({ one }) => ({
 
 export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
   user: one(users, { fields: [auditLogs.userId], references: [users.id] }),
-}));
-
-export const notificationsRelations = relations(notifications, ({ one }) => ({
-  quilt: one(quilts, { fields: [notifications.quiltId], references: [quilts.id] }),
 }));

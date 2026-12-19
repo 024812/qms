@@ -1153,6 +1153,7 @@
     "enums": {
       "sport": {
         "BASKETBALL": "篮球",
+        "SOCCER": "足球",
         "FOOTBALL": "足球",
         "BASEBALL": "棒球",
         "HOCKEY": "冰球",
@@ -2326,6 +2327,17 @@
     "notRecorded": "未记录",
     "createdAt": "创建时间",
     "updatedAt": "更新时间",
+    "imageUpload": {
+      "upload": "上传图片",
+      "uploading": "压缩中...",
+      "uploadFailed": "图片上传失败",
+      "maxReached": "最多上传 {max} 张图片",
+      "remove": "移除图片",
+      "addUrl": "添加图片链接",
+      "urlPlaceholder": "或粘贴图片链接 (https://...)",
+      "uploadedPlaceholder": "已上传压缩图片（粘贴链接可替换）",
+      "previewAlt": "图片预览 {index}"
+    },
     "years": "年",
     "pagination": {
       "prev": "上一页",

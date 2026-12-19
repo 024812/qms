@@ -404,12 +404,12 @@ export async function createSpirit(data: CreateSpiritInput): Promise<Spirit> {
       throw new Error('Failed to create spirit');
     }
 
-    // Invalidate cache
-    revalidateTag(spiritsCacheTags.root, 'max');
-    revalidateTag(spiritsCacheTags.list, 'max');
-    revalidateTag(spiritsCacheTags.slice('status', insertData.status), 'max');
-    revalidateTag(spiritsCacheTags.slice('spiritType', insertData.spiritType), 'max');
-    revalidateTag(spiritsCacheTags.slice('bottleStatus', insertData.bottleStatus), 'max');
+    // Invalidate cache immediately for read-your-own-writes consistency
+    revalidateTag(spiritsCacheTags.root, { expire: 0 });
+    revalidateTag(spiritsCacheTags.list, { expire: 0 });
+    revalidateTag(spiritsCacheTags.slice('status', insertData.status), { expire: 0 });
+    revalidateTag(spiritsCacheTags.slice('spiritType', insertData.spiritType), { expire: 0 });
+    revalidateTag(spiritsCacheTags.slice('bottleStatus', insertData.bottleStatus), { expire: 0 });
 
     const row = result[0];
     return rowToSpirit(row);
@@ -433,20 +433,22 @@ function invalidateSpiritWriteTags(input: {
   spiritTypes: Array<SpiritType | null | undefined>;
   bottleStatuses: Array<BottleStatus | null | undefined>;
 }) {
-  revalidateTag(spiritsCacheTags.root, 'max');
-  revalidateTag(spiritsCacheTags.list, 'max');
-  revalidateTag(spiritsCacheTags.item(input.id), 'max');
+  revalidateTag(spiritsCacheTags.root, { expire: 0 });
+  revalidateTag(spiritsCacheTags.list, { expire: 0 });
+  revalidateTag(spiritsCacheTags.item(input.id), { expire: 0 });
 
   for (const status of input.statuses) {
-    if (status) revalidateTag(spiritsCacheTags.slice('status', status), 'max');
+    if (status) revalidateTag(spiritsCacheTags.slice('status', status), { expire: 0 });
   }
 
   for (const spiritType of input.spiritTypes) {
-    if (spiritType) revalidateTag(spiritsCacheTags.slice('spiritType', spiritType), 'max');
+    if (spiritType) revalidateTag(spiritsCacheTags.slice('spiritType', spiritType), { expire: 0 });
   }
 
   for (const bottleStatus of input.bottleStatuses) {
-    if (bottleStatus) revalidateTag(spiritsCacheTags.slice('bottleStatus', bottleStatus), 'max');
+    if (bottleStatus) {
+      revalidateTag(spiritsCacheTags.slice('bottleStatus', bottleStatus), { expire: 0 });
+    }
   }
 }
 

@@ -159,7 +159,6 @@ const baseQuiltSchemaObject = z.object({
     .positive('Item number must be positive')
     .max(99999, 'Item number must be less than 100000')
     .optional(), // Optional for create, will be auto-generated
-  groupId: z.number().int().positive().optional(),
   name: z
     .string()
     .min(1, 'Name is required')
@@ -220,8 +219,6 @@ const baseQuiltSchemaObject = z.object({
     .optional(),
   currentStatus: QuiltStatusSchema.optional(),
   notes: z.string().max(1000, 'Notes too long (max 1000 characters)').nullable().optional(),
-  imageUrl: z.union([z.url('Invalid image URL'), z.literal('')]).optional(),
-  thumbnailUrl: z.union([z.url('Invalid thumbnail URL'), z.literal('')]).optional(),
   mainImage: imageReferenceSchema.optional().nullable(),
   attachmentImages: attachmentImagesSchema.optional().nullable(),
 });
@@ -248,6 +245,8 @@ export const updateQuiltSchema = baseQuiltSchemaObject
   })
   .superRefine(refineQuiltBusinessRules);
 
+export const VALID_QUILT_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
+
 const recordIdSchema = z.string().min(1, 'ID is required');
 
 // ============================================================================
@@ -261,7 +260,6 @@ const recordIdSchema = z.string().min(1, 'ID is required');
 export const QuiltSchema = z.object({
   id: recordIdSchema,
   itemNumber: z.number().int().positive(),
-  groupId: z.number().int().positive().nullable(),
   name: z.string(),
   season: SeasonSchema,
   lengthCm: z.number().int().positive(),
@@ -276,8 +274,6 @@ export const QuiltSchema = z.object({
   packagingInfo: z.string().nullable(),
   currentStatus: QuiltStatusSchema,
   notes: z.string().nullable(),
-  imageUrl: z.string().nullable(),
-  thumbnailUrl: z.string().nullable(),
   mainImage: z.string().nullable(),
   attachmentImages: z.array(z.string()).nullable(),
   createdAt: z.date(),
@@ -307,26 +303,6 @@ export const UsageRecordSchema = z.object({
  * UsageRecord type derived from UsageRecordSchema
  */
 export type UsageRecord = z.infer<typeof UsageRecordSchema>;
-
-/**
- * MaintenanceRecord Schema representing a maintenance record from the database.
- */
-export const MaintenanceRecordSchema = z.object({
-  id: recordIdSchema,
-  quiltId: recordIdSchema,
-  maintenanceType: z.string(),
-  description: z.string(),
-  performedAt: z.date(),
-  cost: z.number().nullable(),
-  nextDueDate: z.date().nullable(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
-
-/**
- * MaintenanceRecord type derived from MaintenanceRecordSchema
- */
-export type MaintenanceRecord = z.infer<typeof MaintenanceRecordSchema>;
 
 // Usage Schemas with enhanced validation
 export const createUsagePeriodSchema = z
@@ -448,16 +424,6 @@ export const quiltSearchSchema = z.object({
   take: z.number().int().min(1).max(100).optional().default(20),
 });
 
-// Maintenance Schemas
-export const createMaintenanceRecordSchema = z.object({
-  quiltId: z.string(),
-  type: z.string().min(1, 'Maintenance type is required'),
-  description: z.string().min(1, 'Description is required'),
-  performedAt: z.date(),
-  cost: z.number().positive().optional(),
-  nextDueDate: z.date().optional(),
-});
-
 // Analytics Schemas
 export const analyticsDateRangeSchema = z.object({
   startDate: z.date(),
@@ -477,6 +443,5 @@ export type CreateCurrentUsageInput = z.infer<typeof createCurrentUsageSchema>;
 export type EndCurrentUsageInput = z.infer<typeof endCurrentUsageSchema>;
 export type QuiltFiltersInput = z.infer<typeof quiltFiltersSchema>;
 export type QuiltSearchInput = z.infer<typeof quiltSearchSchema>;
-export type CreateMaintenanceRecordInput = z.infer<typeof createMaintenanceRecordSchema>;
 export type AnalyticsDateRangeInput = z.infer<typeof analyticsDateRangeSchema>;
 export type DashboardStatsInput = z.infer<typeof dashboardStatsSchema>;

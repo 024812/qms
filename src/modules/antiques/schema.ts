@@ -185,7 +185,7 @@ export const antiqueAttributesSchema = z.object({
   // Images
   mainImage: imageReferenceSchema.optional().or(z.literal('')).nullable(),
 
-  attachmentImages: attachmentImagesSchema.optional().default([]),
+  attachmentImages: attachmentImagesSchema.optional().nullable(),
 });
 
 /**

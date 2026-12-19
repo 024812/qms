@@ -209,6 +209,8 @@ export function QuiltUsageDetailPageClient({
             quiltName={quilt.name}
             quiltId={quilt.id}
             itemNumber={quilt.itemNumber}
+            onUpdate={() => router.refresh()}
+            onDelete={() => router.refresh()}
           />
         </CardContent>
       </Card>

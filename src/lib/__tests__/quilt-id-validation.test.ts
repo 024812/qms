@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MaintenanceRecordSchema,
-  QuiltSchema,
-  UsageRecordSchema,
-  updateQuiltSchema,
-} from '../validations/quilt';
+import { QuiltSchema, UsageRecordSchema, updateQuiltSchema } from '../validations/quilt';
 
 describe('quilt id validation', () => {
   it('accepts string ids for quilt-related schemas', () => {
@@ -16,7 +11,6 @@ describe('quilt id validation', () => {
       QuiltSchema.safeParse({
         id: quiltId,
         itemNumber: 1,
-        groupId: null,
         name: '冬被',
         season: 'WINTER',
         lengthCm: 240,
@@ -31,8 +25,6 @@ describe('quilt id validation', () => {
         packagingInfo: null,
         currentStatus: 'STORAGE',
         notes: null,
-        imageUrl: null,
-        thumbnailUrl: null,
         mainImage: null,
         attachmentImages: [],
         createdAt: new Date('2026-04-01T00:00:00.000Z'),
@@ -50,20 +42,6 @@ describe('quilt id validation', () => {
         notes: null,
         createdAt: new Date('2026-03-01T00:00:00.000Z'),
         updatedAt: new Date('2026-03-01T00:00:00.000Z'),
-      }).success
-    ).toBe(true);
-
-    expect(
-      MaintenanceRecordSchema.safeParse({
-        id: 'maintenance_1',
-        quiltId,
-        maintenanceType: 'CLEANING',
-        description: '专业清洗',
-        performedAt: new Date('2026-03-15T00:00:00.000Z'),
-        cost: 120,
-        nextDueDate: null,
-        createdAt: new Date('2026-03-15T00:00:00.000Z'),
-        updatedAt: new Date('2026-03-15T00:00:00.000Z'),
       }).success
     ).toBe(true);
   });

@@ -158,10 +158,10 @@ describe('review regression safeguards', () => {
 
     expect(updated.status).toBe('SOLD');
     expect(updated.sport).toBe('SOCCER');
-    expect(revalidateTagMock).toHaveBeenCalledWith('cards:status:COLLECTION', 'max');
-    expect(revalidateTagMock).toHaveBeenCalledWith('cards:status:SOLD', 'max');
-    expect(revalidateTagMock).toHaveBeenCalledWith('cards:sport:BASKETBALL', 'max');
-    expect(revalidateTagMock).toHaveBeenCalledWith('cards:sport:SOCCER', 'max');
+    expect(revalidateTagMock).toHaveBeenCalledWith('cards:status:COLLECTION', { expire: 0 });
+    expect(revalidateTagMock).toHaveBeenCalledWith('cards:status:SOLD', { expire: 0 });
+    expect(revalidateTagMock).toHaveBeenCalledWith('cards:sport:BASKETBALL', { expire: 0 });
+    expect(revalidateTagMock).toHaveBeenCalledWith('cards:sport:SOCCER', { expire: 0 });
   });
 
   it('returns null without invalidating caches when endUsageRecord misses inside transaction', async () => {

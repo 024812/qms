@@ -23,9 +23,10 @@ import {
   updateUsageRecordAction,
 } from '@/app/actions/usage';
 import { unwrapActionResult } from '@/lib/api/action-result';
+import { quiltsQueryKeys } from '@/modules/quilts/blueprint';
 
 const USAGE_KEY = ['usage'] as const;
-const QUILTS_KEY = ['quilts'] as const;
+const QUILTS_KEY = quiltsQueryKeys.root;
 const DASHBOARD_KEY = ['dashboard'] as const;
 
 export interface UsageRecord {

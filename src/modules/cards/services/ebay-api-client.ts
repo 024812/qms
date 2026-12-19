@@ -1,4 +1,4 @@
-import { systemSettingsRepository } from '@/lib/repositories/system-settings.repository';
+import { getEbayApiConfig } from '@/lib/data/settings';
 
 // ============================================================================
 // Custom Error Classes
@@ -122,7 +122,7 @@ export class eBayApiClient {
     let config = null;
 
     try {
-      config = await systemSettingsRepository.getEbayApiConfig();
+      config = await getEbayApiConfig();
     } catch (error) {
       console.warn(
         'eBay Client: Failed to fetch settings from DB, proceeding to env fallback.',

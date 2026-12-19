@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { auth } from '@/auth';
-import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
+import { authorizeModuleSession } from '@/lib/module-access';
 import {
   countAntiques,
   createAntique as createAntiqueData,
@@ -25,11 +25,12 @@ import { RecordNotFoundError } from '@/lib/data/errors';
 import {
   internalErrorResult,
   notFoundErrorResult,
-  unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
   type ActionResult,
 } from '@/lib/api/action-result';
+
+const antiqueIdSchema = z.uuid('文玩 ID 无效');
 
 function normalizeAntiqueInputDates<
   T extends Record<string, unknown> & {
@@ -84,8 +85,14 @@ export async function getAntiquesAction(filters?: {
   sortOrder?: SortOrder;
 }): Promise<ActionResult<{ antiques: AntiqueItem[]; total: number; hasMore: boolean }>> {
   try {
-    const session = await auth();
-    requireModuleAccess(session, 'antiques');
+    const authResult = authorizeModuleSession(
+      await auth(),
+      'antiques',
+      '您没有权限访问文玩管理模块'
+    );
+    if (!authResult.ok) {
+      return authResult.result;
+    }
 
     let validatedFilters = filters;
     if (filters !== undefined) {
@@ -97,8 +104,10 @@ export async function getAntiquesAction(filters?: {
       validatedFilters = parsed.data;
     }
 
-    const antiques = await getAntiques(validatedFilters);
-    const total = await countAntiques(validatedFilters);
+    const [antiques, total] = await Promise.all([
+      getAntiques(validatedFilters),
+      countAntiques(validatedFilters),
+    ]);
     const hasMore = (validatedFilters?.offset ?? 0) + antiques.length < total;
 
     return {
@@ -109,10 +118,7 @@ export async function getAntiquesAction(filters?: {
         hasMore,
       },
     };
-  } catch (error) {
-    if (error instanceof ModuleAccessError) {
-      return unauthorizedErrorResult('您没有权限访问文玩管理模块');
-    }
+  } catch {
     return internalErrorResult('获取文玩列表失败');
   }
 }
@@ -122,22 +128,26 @@ export async function getAntiquesAction(filters?: {
  */
 export async function getAntiqueAction(id: string): Promise<ActionResult<AntiqueItem | null>> {
   try {
-    const session = await auth();
-    requireModuleAccess(session, 'antiques');
+    const authResult = authorizeModuleSession(
+      await auth(),
+      'antiques',
+      '您没有权限访问文玩管理模块'
+    );
+    if (!authResult.ok) {
+      return authResult.result;
+    }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = antiqueIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('文玩 ID 无效');
     }
 
-    const antique = await getAntiqueById(id);
+    const antique = await getAntiqueById(parsedId.data);
     return {
       success: true,
       data: antique,
     };
-  } catch (error) {
-    if (error instanceof ModuleAccessError) {
-      return unauthorizedErrorResult('您没有权限访问文玩管理模块');
-    }
+  } catch {
     return internalErrorResult('获取文玩详情失败');
   }
 }
@@ -147,8 +157,10 @@ export async function getAntiqueAction(id: string): Promise<ActionResult<Antique
  */
 export async function createAntiqueAction(input: unknown): Promise<ActionResult<AntiqueItem>> {
   try {
-    const session = await auth();
-    requireModuleAccess(session, 'antiques');
+    const authResult = authorizeModuleSession(await auth(), 'antiques', '您没有权限创建文玩');
+    if (!authResult.ok) {
+      return authResult.result;
+    }
 
     const sanitized = sanitizeApiInput(input as Record<string, unknown>);
     const normalized = normalizeAntiqueInputDates(sanitized);
@@ -163,10 +175,7 @@ export async function createAntiqueAction(input: unknown): Promise<ActionResult<
       success: true,
       data: antique,
     };
-  } catch (error) {
-    if (error instanceof ModuleAccessError) {
-      return unauthorizedErrorResult('您没有权限创建文玩');
-    }
+  } catch {
     return internalErrorResult('创建文玩失败');
   }
 }
@@ -176,8 +185,10 @@ export async function createAntiqueAction(input: unknown): Promise<ActionResult<
  */
 export async function updateAntiqueAction(input: unknown): Promise<ActionResult<AntiqueItem>> {
   try {
-    const session = await auth();
-    requireModuleAccess(session, 'antiques');
+    const authResult = authorizeModuleSession(await auth(), 'antiques', '您没有权限更新文玩');
+    if (!authResult.ok) {
+      return authResult.result;
+    }
 
     const sanitized = sanitizeApiInput(input as Record<string, unknown>);
     const normalized = normalizeAntiqueInputDates(sanitized);
@@ -196,10 +207,6 @@ export async function updateAntiqueAction(input: unknown): Promise<ActionResult<
       data: antique,
     };
   } catch (error) {
-    if (error instanceof ModuleAccessError) {
-      return unauthorizedErrorResult('您没有权限更新文玩');
-    }
-
     if (error instanceof RecordNotFoundError) {
       return notFoundErrorResult('文玩不存在');
     }
@@ -213,14 +220,17 @@ export async function updateAntiqueAction(input: unknown): Promise<ActionResult<
  */
 export async function deleteAntiqueAction(id: string): Promise<ActionResult<{ id: string }>> {
   try {
-    const session = await auth();
-    requireModuleAccess(session, 'antiques');
+    const authResult = authorizeModuleSession(await auth(), 'antiques', '您没有权限删除文玩');
+    if (!authResult.ok) {
+      return authResult.result;
+    }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = antiqueIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('文玩 ID 无效');
     }
 
-    const deleted = await deleteAntiqueData(id);
+    const deleted = await deleteAntiqueData(parsedId.data);
 
     if (!deleted) {
       return notFoundErrorResult('文玩不存在');
@@ -228,13 +238,9 @@ export async function deleteAntiqueAction(id: string): Promise<ActionResult<{ id
 
     return {
       success: true,
-      data: { id },
+      data: { id: parsedId.data },
     };
   } catch (error) {
-    if (error instanceof ModuleAccessError) {
-      return unauthorizedErrorResult('您没有权限删除文玩');
-    }
-
     if (error instanceof RecordNotFoundError) {
       return notFoundErrorResult('文玩不存在');
     }

@@ -84,7 +84,7 @@ All calls use the same endpoint and select a whitelisted tool by name:
 }
 ```
 
-Write tools must include either `dryRun: true` or both `confirm: true` and an `idempotencyKey`. A successful response can be replayed for the same key and request, but reservation, business write, and success recording are separate commits; the API does not promise exactly-once execution or crash-proof recovery:
+Write tools must include either `dryRun: true` or both `confirm: true` and an `idempotencyKey`. A successful response can be replayed for the same key and request (stored keys older than 30 days are opportunistically pruned on subsequent successful writes), though reservation, business write, and success recording are separate commits so the API does not promise exactly-once execution or crash-proof recovery:
 
 ```json
 {
@@ -153,12 +153,12 @@ Write tools:
 - `spirits.create`
 - `spirits.update`
 
-Collection modules (`paddles`, `antiques`, `maps`, `spirits`) share the same tool shape:
+Collection modules (`cards`, `paddles`, `antiques`, `maps`, `spirits`) share consistent tool contracts:
 
-- `<module>.search` — filterable, paginated list (e.g. `status`, `search`, `limit`, `offset`). Terminal statuses are hidden by default when no explicit `status` filter is passed (`SOLD` for `cards`/`paddles`/`antiques`/`maps` via `includeSold: true`; `EMPTY`/`SOLD` and empty bottles for `spirits` via `includeInactive: true`; `LOST` for `quilts` via `includeLost: true`).
+- `<module>.search` — filterable, paginated list (e.g. `status`, `search`, `limit`, `offset`; `maps.search` also supports `country`, `region`, `province`, `city`). Terminal statuses are hidden by default when no explicit `status` filter is passed (`SOLD` for `cards`/`paddles`/`antiques`/`maps` via `includeSold: true`; `EMPTY`/`SOLD` and empty bottles for `spirits` via `includeInactive: true`; `LOST` for `quilts` via `includeLost: true`).
 - `<module>.get` — fetch one item by `id`.
-- `<module>.create` — required fields per module: `paddles` needs `name`; `antiques` needs `name` and `category`; `maps` needs `name` and `mapType`; `spirits` needs `name` and `spiritType`.
-- `<module>.update` — partial update, requires `id`. Send `null` to clear an optional field. For `spirits`, `status` and `bottleStatus` are automatically synchronized on create/update (while preserving valid `SOLD` + `SEALED` records).
+- `<module>.create` — required fields per module: `cards` needs `playerName`, `sport`, `year`, `brand`; `paddles` needs `name`; `antiques` needs `name` and `category`; `maps` needs `name` and `mapType`; `spirits` needs `name` and `spiritType`.
+- `<module>.update` — true partial update across all modules (including `cards.update`), requiring `id` and updating only supplied fields. Send `null` to clear an optional field. Validation failures return `400` (`VALIDATION_FAILED`). For `spirits`, `status` and `bottleStatus` are automatically synchronized on create/update (while preserving valid `SOLD` + `SEALED` records).
 
 ## Examples
 

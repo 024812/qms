@@ -26,8 +26,8 @@ const nextConfig: NextConfig = {
   //
   // Defining named profiles keeps the intent at the call site and the numbers in one place.
   // Correctness does not depend on the revalidate interval: every DAL write path calls
-  // `revalidateTag(..., 'max')` after the transaction commits. This uses stale-while-
-  // revalidate; it does not guarantee an immediate fresh read after a mutation.
+  // `revalidateTag(..., { expire: 0 })` after the transaction commits for immediate
+  // read-your-own-writes consistency across both Server Actions and Route Handlers.
   cacheLife: {
     // List, search and count queries.
     moduleList: {
@@ -135,6 +135,7 @@ const nextConfig: NextConfig = {
               "base-uri 'self'",
               "form-action 'self'",
               "frame-ancestors 'none'",
+              ...(process.env.NODE_ENV === 'production' ? ['upgrade-insecure-requests'] : []),
             ].join('; '),
           },
           {

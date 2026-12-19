@@ -54,7 +54,6 @@ describe('Quilt Module Schema', () => {
     it('should validate valid quilt attributes', () => {
       const validAttributes = {
         itemNumber: 1,
-        groupId: null,
         name: 'Test Quilt',
         season: 'WINTER' as const,
         lengthCm: 200,
@@ -69,8 +68,6 @@ describe('Quilt Module Schema', () => {
         packagingInfo: 'Storage bag',
         currentStatus: 'STORAGE' as const,
         notes: 'Test notes',
-        imageUrl: null,
-        thumbnailUrl: null,
         mainImage: null,
         attachmentImages: null,
       };
@@ -82,7 +79,6 @@ describe('Quilt Module Schema', () => {
     it('should reject invalid season', () => {
       const invalidAttributes = {
         itemNumber: 1,
-        groupId: null,
         name: 'Test Quilt',
         season: 'INVALID_SEASON',
         lengthCm: 200,
@@ -101,7 +97,6 @@ describe('Quilt Module Schema', () => {
     it('should reject invalid status', () => {
       const invalidAttributes = {
         itemNumber: 1,
-        groupId: null,
         name: 'Test Quilt',
         season: 'WINTER',
         lengthCm: 200,
@@ -122,7 +117,6 @@ describe('Quilt Module Schema', () => {
     const mockQuilt: Quilt = {
       id: '123e4567-e89b-12d3-a456-426614174000',
       itemNumber: 1,
-      groupId: null,
       name: 'Test Quilt',
       season: 'WINTER',
       lengthCm: 200,
@@ -137,8 +131,6 @@ describe('Quilt Module Schema', () => {
       packagingInfo: 'Storage bag',
       currentStatus: 'STORAGE',
       notes: 'Test notes',
-      imageUrl: null,
-      thumbnailUrl: null,
       mainImage: null,
       attachmentImages: null,
       createdAt: new Date('2024-01-01'),
@@ -196,7 +188,6 @@ describe('Quilt Module Schema', () => {
       const quilt: Quilt = {
         id: '123e4567-e89b-12d3-a456-426614174000',
         itemNumber: 1,
-        groupId: null,
         name: 'Test',
         season: 'WINTER',
         lengthCm: 200,
@@ -211,8 +202,6 @@ describe('Quilt Module Schema', () => {
         packagingInfo: null,
         currentStatus: 'STORAGE',
         notes: null,
-        imageUrl: null,
-        thumbnailUrl: null,
         mainImage: null,
         attachmentImages: null,
         createdAt: new Date(),
@@ -225,7 +214,6 @@ describe('Quilt Module Schema', () => {
     it('should export QuiltAttributes type', () => {
       const attributes: QuiltAttributes = {
         itemNumber: 1,
-        groupId: null,
         name: 'Test',
         season: 'WINTER',
         lengthCm: 200,
@@ -240,8 +228,6 @@ describe('Quilt Module Schema', () => {
         packagingInfo: null,
         currentStatus: 'STORAGE',
         notes: null,
-        imageUrl: null,
-        thumbnailUrl: null,
         mainImage: null,
         attachmentImages: null,
       };
@@ -254,7 +240,6 @@ describe('Quilt Module Schema', () => {
         id: '123e4567-e89b-12d3-a456-426614174000',
         type: 'quilt',
         itemNumber: 1,
-        groupId: null,
         name: 'Test',
         season: 'WINTER',
         lengthCm: 200,
@@ -269,8 +254,6 @@ describe('Quilt Module Schema', () => {
         packagingInfo: null,
         currentStatus: 'STORAGE',
         notes: null,
-        imageUrl: null,
-        thumbnailUrl: null,
         mainImage: null,
         attachmentImages: null,
         createdAt: new Date(),

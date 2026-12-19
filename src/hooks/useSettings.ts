@@ -32,11 +32,12 @@ const DATABASE_STATS_KEY = ['database-stats'] as const;
 const SYSTEM_INFO_KEY = ['system-info'] as const;
 const EXPORT_KEY = ['export'] as const;
 
-export function useAppSettings(options?: { initialData?: AppSettings }) {
+export function useAppSettings(options?: { initialData?: AppSettings; enabled?: boolean }) {
   return useQuery({
     queryKey: SETTINGS_KEY,
     queryFn: async () => unwrapActionResult(await getAppSettingsAction()),
     ...(options?.initialData ? { initialData: options.initialData } : {}),
+    ...(options?.enabled !== undefined ? { enabled: options.enabled } : {}),
     staleTime: 60000,
   });
 }
@@ -80,21 +81,23 @@ export function useUpdateAppSettings() {
   });
 }
 
-export function useDatabaseStats(options?: { initialData?: DatabaseStats }) {
+export function useDatabaseStats(options?: { initialData?: DatabaseStats; enabled?: boolean }) {
   return useQuery({
     queryKey: DATABASE_STATS_KEY,
     queryFn: async () => unwrapActionResult(await getDatabaseStatsAction()),
     ...(options?.initialData ? { initialData: options.initialData } : {}),
+    ...(options?.enabled !== undefined ? { enabled: options.enabled } : {}),
     staleTime: 60000,
     refetchOnWindowFocus: false,
   });
 }
 
-export function useSystemInfo(options?: { initialData?: SystemInfo }) {
+export function useSystemInfo(options?: { initialData?: SystemInfo; enabled?: boolean }) {
   return useQuery({
     queryKey: SYSTEM_INFO_KEY,
     queryFn: async () => unwrapActionResult(await getSystemInfoAction()),
     ...(options?.initialData ? { initialData: options.initialData } : {}),
+    ...(options?.enabled !== undefined ? { enabled: options.enabled } : {}),
     staleTime: 300000,
   });
 }

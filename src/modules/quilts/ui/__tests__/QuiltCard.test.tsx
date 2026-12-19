@@ -22,7 +22,6 @@ describe('QuiltCard', () => {
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
     itemNumber: 1,
-    groupId: null,
     name: '冬季羽绒被',
     season: 'WINTER',
     lengthCm: 200,
@@ -37,8 +36,6 @@ describe('QuiltCard', () => {
     packagingInfo: '真空压缩袋',
     currentStatus: 'IN_USE',
     notes: '非常保暖',
-    imageUrl: null,
-    thumbnailUrl: null,
     mainImage: 'https://example.com/quilt.jpg',
     attachmentImages: null,
   };

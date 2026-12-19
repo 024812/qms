@@ -5,45 +5,29 @@ import packageJson from '../../../../../package.json';
 import { MODULE_AGENT_SCOPES } from '@/lib/agent/scopes';
 import { AGENT_TOOL_NAMES } from '@/lib/agent/tool-names';
 import { QUILT_STATUSES } from '@/lib/validations/quilt';
+import { ANTIQUE_CATEGORIES, ANTIQUE_STATUSES } from '@/modules/antiques/schema';
+import { CARD_GRADING_COMPANIES, CARD_SPORTS, CARD_STATUSES } from '@/modules/cards/schema';
+import { MAP_MATERIALS, MAP_STATUSES, MAP_TYPES } from '@/modules/maps/schema';
+import { HANDLE_TYPES, PADDLE_STATUSES } from '@/modules/paddles/schema';
+import { BOTTLE_STATUSES, SPIRIT_STATUSES, SPIRIT_TYPES } from '@/modules/spirits/schema';
 
 const enums = {
   quiltSeason: ['WINTER', 'SPRING_AUTUMN', 'SUMMER'],
   quiltStatus: [...QUILT_STATUSES],
   usageType: ['REGULAR', 'GUEST', 'SPECIAL_OCCASION', 'SEASONAL_ROTATION'],
-  cardSport: ['BASKETBALL', 'SOCCER', 'OTHER'],
-  gradingCompany: ['UNGRADED', 'PSA', 'BGS', 'SGC', 'CGC'],
-  cardStatus: ['COLLECTION', 'FOR_SALE', 'SOLD', 'GRADING', 'DISPLAY'],
-  paddleStatus: ['ACTIVE', 'RETIRED', 'FOR_SALE', 'SOLD', 'DISPLAY'],
-  handleType: ['FL', 'ST', 'CS', 'AN'],
-  antiqueCategory: ['JADE', 'WOOD', 'CERAMIC', 'METAL', 'STONE', 'PAPER', 'TOOL', 'OTHER'],
-  antiqueStatus: ['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'APPRAISAL'],
-  mapType: [
-    'TOPOGRAPHIC',
-    'ROAD',
-    'CITY',
-    'HISTORICAL',
-    'THEMATIC',
-    'NAUTICAL',
-    'AERONAUTICAL',
-    'ATLAS',
-    'OTHER',
-  ],
-  mapMaterial: ['PAPER', 'CLOTH', 'DIGITAL', 'OTHER'],
-  mapStatus: ['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED'],
-  spiritType: [
-    'WHISKY',
-    'COGNAC',
-    'BRANDY',
-    'RUM',
-    'VODKA',
-    'GIN',
-    'TEQUILA',
-    'BAIJIU',
-    'WINE',
-    'OTHER',
-  ],
-  spiritStatus: ['COLLECTION', 'AGING', 'FOR_SALE', 'SOLD', 'OPENED', 'EMPTY'],
-  bottleStatus: ['SEALED', 'OPENED', 'EMPTY'],
+  cardSport: [...CARD_SPORTS],
+  gradingCompany: [...CARD_GRADING_COMPANIES],
+  cardStatus: [...CARD_STATUSES],
+  paddleStatus: [...PADDLE_STATUSES],
+  handleType: [...HANDLE_TYPES],
+  antiqueCategory: [...ANTIQUE_CATEGORIES],
+  antiqueStatus: [...ANTIQUE_STATUSES],
+  mapType: [...MAP_TYPES],
+  mapMaterial: [...MAP_MATERIALS],
+  mapStatus: [...MAP_STATUSES],
+  spiritType: [...SPIRIT_TYPES],
+  spiritStatus: [...SPIRIT_STATUSES],
+  bottleStatus: [...BOTTLE_STATUSES],
 };
 
 export async function GET() {
@@ -235,6 +219,8 @@ export async function GET() {
             material: { type: 'string', enum: enums.mapMaterial },
             region: { type: 'string' },
             country: { type: 'string' },
+            province: { type: 'string' },
+            city: { type: 'string' },
             search: { type: 'string' },
             limit: { type: 'integer', minimum: 1, maximum: 100 },
             offset: { type: 'integer', minimum: 0 },

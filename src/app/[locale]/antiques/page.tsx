@@ -9,19 +9,16 @@ import {
   type AntiqueStatus,
 } from '@/modules/antiques/schema';
 
+type RawSearchParams = Record<string, string | string[] | undefined>;
+
 interface PageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{
-    page?: string;
-    pageSize?: string;
-    search?: string;
-    category?: string;
-    status?: string;
-    includeSold?: string;
-    era?: string;
-    dynasty?: string;
-    sort?: string;
-  }>;
+  searchParams: Promise<RawSearchParams>;
+}
+
+function getParam(searchParams: RawSearchParams, key: string): string | undefined {
+  const value = searchParams[key];
+  return Array.isArray(value) ? value[0] : value;
 }
 
 const ALLOWED_SORT_FIELDS = [
@@ -53,17 +50,17 @@ export default async function AntiquesPage({ params, searchParams }: PageProps) 
   const resolvedSearchParams = await searchParams;
 
   // Parse query parameters
-  const page = parsePositiveInt(resolvedSearchParams.page, 1);
-  const pageSize = Math.min(parsePositiveInt(resolvedSearchParams.pageSize, 24), 100);
-  const search = resolvedSearchParams.search || undefined;
-  const category = pickEnum(ANTIQUE_CATEGORIES, resolvedSearchParams.category);
-  const status = pickEnum(ANTIQUE_STATUSES, resolvedSearchParams.status);
-  const includeSold = resolvedSearchParams.includeSold === 'true';
-  const era = resolvedSearchParams.era || undefined;
-  const dynasty = resolvedSearchParams.dynasty || undefined;
+  const page = parsePositiveInt(getParam(resolvedSearchParams, 'page'), 1);
+  const pageSize = Math.min(parsePositiveInt(getParam(resolvedSearchParams, 'pageSize'), 24), 100);
+  const search = getParam(resolvedSearchParams, 'search') || undefined;
+  const category = pickEnum(ANTIQUE_CATEGORIES, getParam(resolvedSearchParams, 'category'));
+  const status = pickEnum(ANTIQUE_STATUSES, getParam(resolvedSearchParams, 'status'));
+  const includeSold = getParam(resolvedSearchParams, 'includeSold') === 'true';
+  const era = getParam(resolvedSearchParams, 'era') || undefined;
+  const dynasty = getParam(resolvedSearchParams, 'dynasty') || undefined;
 
   // Parse sort parameter (format: "field.order", e.g., "createdAt.desc")
-  const sortParam = resolvedSearchParams.sort || 'itemNumber.desc';
+  const sortParam = getParam(resolvedSearchParams, 'sort') || 'itemNumber.desc';
   const [sortFieldRaw, sortOrderRaw] = sortParam.split('.');
   const sortBy = pickEnum(ALLOWED_SORT_FIELDS, sortFieldRaw) ?? 'itemNumber';
   const sortOrder = sortOrderRaw === 'asc' ? ('asc' as const) : ('desc' as const);

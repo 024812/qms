@@ -101,7 +101,7 @@ function invalidateUsageTags(id: string | undefined, quiltId: string, active?: b
     tags.push(usageCacheTags.slice('active', String(!active)));
   }
 
-  for (const tag of tags) revalidateTag(tag, 'max');
+  for (const tag of tags) revalidateTag(tag, { expire: 0 });
 }
 
 // ============================================================================

@@ -22,10 +22,16 @@ function getParam(searchParams: RawSearchParams, key: string): string | undefine
   return value;
 }
 
-function parsePositiveInt(value: string | undefined, fallback: number): number {
+function parseNonNegativeInt(value: string | undefined, fallback: number): number {
   if (!value) return fallback;
   const parsed = Number.parseInt(value, 10);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+function parsePositiveInt(value: string | undefined, fallback: number): number {
+  if (!value) return fallback;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : fallback;
 }
 
 function pickEnum<T extends readonly string[]>(
@@ -60,8 +66,8 @@ function parseMapSearchParams(searchParams: RawSearchParams): {
   const region = getParam(searchParams, 'region');
   const country = getParam(searchParams, 'country');
   const search = getParam(searchParams, 'search');
-  const limit = Math.min(parsePositiveInt(getParam(searchParams, 'limit'), 20), 100);
-  const offset = parsePositiveInt(getParam(searchParams, 'offset'), 0);
+  const limit = Math.max(1, Math.min(parsePositiveInt(getParam(searchParams, 'limit'), 20), 100));
+  const offset = parseNonNegativeInt(getParam(searchParams, 'offset'), 0);
 
   const sortByParam = getParam(searchParams, 'sortBy');
   const sortOrderParam = getParam(searchParams, 'sortOrder');

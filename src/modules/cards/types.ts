@@ -15,7 +15,6 @@ export type {
   Card,
   CardItem,
   CardAttributes,
-  ValueHistory,
 } from './schema';
 
 // Re-export enums as values
@@ -32,7 +31,6 @@ export {
   CardStatusSchema,
   cardAttributesSchema,
   CardSchema,
-  ValueHistorySchema,
 } from './schema';
 
 // Re-export helper functions

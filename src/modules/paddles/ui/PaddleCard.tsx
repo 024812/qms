@@ -21,6 +21,18 @@ export function PaddleCard({ item, onClick }: PaddleCardProps) {
       onClick={onClick}
       className="border border-border bg-card text-card-foreground rounded-lg p-4 hover:shadow-md transition-shadow"
     >
+      {item.mainImage && (
+        <div className="mb-3 aspect-video overflow-hidden rounded-md bg-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={item.mainImage}
+            alt={item.name}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+
       <div className="flex justify-between items-start gap-2 mb-2">
         <h3 className="font-semibold text-lg">{item.name}</h3>
         <span className="text-sm text-muted-foreground shrink-0">#{item.itemNumber}</span>

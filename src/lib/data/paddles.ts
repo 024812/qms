@@ -22,7 +22,7 @@ import { paddles } from '@/db/schema';
 import { eq, ne, sql, desc, and, asc, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
-import { searchAnyColumn } from '@/lib/data/search';
+import { containsInsensitiveFilter, searchAnyColumn } from '@/lib/data/search';
 import { paddlesCacheTags } from '@/modules/core/cache-tags';
 import type { PaddleItem, PaddleSortField, PaddleStatus } from '@/modules/paddles/schema';
 import { rowToPaddleItem } from '@/modules/paddles/schema';
@@ -58,8 +58,9 @@ function buildPaddleWhereClause(filters?: PaddleFilters): SQL | undefined {
     conditions.push(ne(paddles.status, 'SOLD'));
   }
 
-  if (filters?.bladeBrand) {
-    conditions.push(eq(paddles.bladeBrand, filters.bladeBrand));
+  const bladeBrandCondition = containsInsensitiveFilter(paddles.bladeBrand, filters?.bladeBrand);
+  if (bladeBrandCondition) {
+    conditions.push(bladeBrandCondition);
   }
 
   if (filters?.handleType) {
@@ -245,10 +246,8 @@ export async function getPaddles(filters?: PaddleFilters): Promise<PaddleItem[]>
         query = query.orderBy(orderFn(paddles.itemNumber), tieBreaker) as typeof query;
     }
 
-    // Apply pagination
-    if (filters?.limit !== undefined) {
-      query = query.limit(filters.limit) as typeof query;
-    }
+    // Apply pagination (default 50 matches other module DALs)
+    query = query.limit(filters?.limit ?? 50) as typeof query;
 
     if (filters?.offset !== undefined) {
       query = query.offset(filters.offset) as typeof query;
@@ -344,11 +343,11 @@ export async function createPaddle(data: CreatePaddleData): Promise<PaddleItem> 
 
     const paddle = rowToPaddleItem(result[0]);
 
-    // Invalidate cache
-    revalidateTag(paddlesCacheTags.root, 'max');
-    revalidateTag(paddlesCacheTags.list, 'max');
+    // Invalidate cache immediately for read-your-own-writes consistency
+    revalidateTag(paddlesCacheTags.root, { expire: 0 });
+    revalidateTag(paddlesCacheTags.list, { expire: 0 });
     if (paddle.status) {
-      revalidateTag(paddlesCacheTags.slice('status', paddle.status), 'max');
+      revalidateTag(paddlesCacheTags.slice('status', paddle.status), { expire: 0 });
     }
 
     return paddle;
@@ -368,13 +367,13 @@ function invalidatePaddleWriteTags(input: {
   id: string;
   statuses: Array<PaddleStatus | null | undefined>;
 }) {
-  revalidateTag(paddlesCacheTags.root, 'max');
-  revalidateTag(paddlesCacheTags.list, 'max');
-  revalidateTag(paddlesCacheTags.item(input.id), 'max');
+  revalidateTag(paddlesCacheTags.root, { expire: 0 });
+  revalidateTag(paddlesCacheTags.list, { expire: 0 });
+  revalidateTag(paddlesCacheTags.item(input.id), { expire: 0 });
 
   for (const status of input.statuses) {
     if (status) {
-      revalidateTag(paddlesCacheTags.slice('status', status), 'max');
+      revalidateTag(paddlesCacheTags.slice('status', status), { expire: 0 });
     }
   }
 }

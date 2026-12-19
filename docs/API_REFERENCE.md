@@ -31,8 +31,10 @@ All API endpoints require an active session or authenticated user context.
 
 - **Web session**: Cookies managed by Better Auth.
 - **Module access**: Users must have the corresponding module enabled in their `activeModules` (or role `admin`).
-- Unauthenticated requests return `401 Unauthorized`.
-- Requests without module subscription return `401 / 403 Forbidden`.
+- **Rate limiting**: All 6 collection module REST routes (`/api/{quilts,cards,paddles,antiques,maps,spirits}` and sub-routes) enforce `rateLimiters.api`, returning `429 RATE_LIMITED` with standard rate-limit headers when exceeded.
+- **ID & payload validation**: Record `:id` route parameters are strictly validated (UUID for `cards`/`paddles`/`antiques`/`maps`/`spirits`; valid quilt ID pattern for `quilts`) and JSON mutation bodies require a plain JSON object (`400 VALIDATION_FAILED` / `BAD_REQUEST` on mismatch).
+- Unauthenticated requests return `401 Unauthorized` (`UNAUTHORIZED`).
+- Authenticated requests without required module subscription or admin role consistently return `403 Forbidden` (`FORBIDDEN`).
 
 ---
 
@@ -226,12 +228,12 @@ Across all 6 modules, list endpoints hide finished/departed items by default whe
 
 - **Endpoint**: `GET /api/maps`
 - **Query Parameters**:
-  - `search` (string): Search name, region, publisher.
+  - `search` (string): Search name, region, province, city, publisher.
   - `mapType` (string): `TOPOGRAPHIC` | `ROAD` | `CITY` | `HISTORICAL` | `THEMATIC` | `NAUTICAL` | `AERONAUTICAL` | `ATLAS` | `OTHER`.
   - `status` (string): `COLLECTION` | `FOR_SALE` | `SOLD` | `DISPLAY` | `FRAMED`. When omitted, `SOLD` maps are excluded unless `includeSold=true`.
   - `includeSold` (boolean): Set `true` to include `SOLD` maps in default listings (default: `false`).
   - `material` (string): `PAPER` | `CLOTH` | `DIGITAL` | `OTHER`.
-  - `region` / `country` (string): Geographic location.
+  - `region` / `country` / `province` / `city` (string): Geographic location filters (case-insensitive substring match).
   - `sortBy`: `itemNumber` | `name` | `mapType` | `publishedYear` | `createdAt` | `updatedAt`.
   - `sortOrder`: `asc` | `desc`.
   - `limit` / `offset` (number): Pagination.

@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { formatOptionalCurrency } from '@/lib/formatters';
 import { uniqueImageRefs } from '@/lib/image-utils';
 import type { SpiritItem } from '../schema';
 
@@ -50,16 +51,33 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
       {item.mainImage && (
         <div className="w-full max-w-2xl mx-auto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.mainImage} alt={item.name} className="w-full rounded-lg shadow-lg" />
+          <img
+            src={item.mainImage}
+            alt={item.name}
+            fetchPriority="high"
+            className="w-full rounded-lg shadow-lg"
+          />
         </div>
       )}
 
       {/* Basic Information */}
       <div className="grid grid-cols-2 gap-4">
+        {item.subType && (
+          <div>
+            <div className="text-sm text-muted-foreground">{t('fields.subType.label')}</div>
+            <div className="font-medium">{item.subType}</div>
+          </div>
+        )}
         {item.brand && (
           <div>
             <div className="text-sm text-muted-foreground">{t('fields.brand.label')}</div>
             <div className="font-medium">{item.brand}</div>
+          </div>
+        )}
+        {item.model && (
+          <div>
+            <div className="text-sm text-muted-foreground">{t('fields.model.label')}</div>
+            <div className="font-medium">{item.model}</div>
           </div>
         )}
         {item.distillery && (
@@ -133,7 +151,7 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
       )}
 
       {/* Dates */}
-      {(item.bottlingDate || item.acquiredDate) && (
+      {(item.bottlingDate || item.acquiredDate || item.acquiredFrom) && (
         <div className="grid grid-cols-2 gap-4 border-t border-border pt-4">
           {item.bottlingDate && (
             <div>
@@ -151,34 +169,60 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
               </div>
             </div>
           )}
+          {item.acquiredFrom && (
+            <div>
+              <div className="text-sm text-muted-foreground">{t('fields.acquiredFrom.label')}</div>
+              <div className="font-medium">{item.acquiredFrom}</div>
+            </div>
+          )}
         </div>
       )}
 
       {/* Value Information */}
-      {(item.purchasePrice || item.currentValue || item.estimatedValue) && (
+      {(item.purchasePrice !== null && item.purchasePrice !== undefined) ||
+      (item.currentValue !== null && item.currentValue !== undefined) ||
+      (item.estimatedValue !== null && item.estimatedValue !== undefined) ? (
         <div className="grid grid-cols-3 gap-4 border-t border-border pt-4">
-          {item.purchasePrice && (
+          {item.purchasePrice !== null && item.purchasePrice !== undefined && (
             <div>
               <div className="text-sm text-muted-foreground">{t('fields.purchasePrice.label')}</div>
-              <div className="font-medium">¥{Number(item.purchasePrice).toLocaleString()}</div>
+              <div className="font-medium">
+                {formatOptionalCurrency(item.purchasePrice, {
+                  currency: 'CNY',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 2,
+                })}
+              </div>
             </div>
           )}
-          {item.currentValue && (
+          {item.currentValue !== null && item.currentValue !== undefined && (
             <div>
               <div className="text-sm text-muted-foreground">{t('fields.currentValue.label')}</div>
-              <div className="font-medium">¥{Number(item.currentValue).toLocaleString()}</div>
+              <div className="font-medium">
+                {formatOptionalCurrency(item.currentValue, {
+                  currency: 'CNY',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 2,
+                })}
+              </div>
             </div>
           )}
-          {item.estimatedValue && (
+          {item.estimatedValue !== null && item.estimatedValue !== undefined && (
             <div>
               <div className="text-sm text-muted-foreground">
                 {t('fields.estimatedValue.label')}
               </div>
-              <div className="font-medium">¥{Number(item.estimatedValue).toLocaleString()}</div>
+              <div className="font-medium">
+                {formatOptionalCurrency(item.estimatedValue, {
+                  currency: 'CNY',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 2,
+                })}
+              </div>
             </div>
           )}
         </div>
-      )}
+      ) : null}
 
       {/* Storage */}
       {(item.location || item.storageCondition) && (
@@ -227,6 +271,7 @@ export function SpiritDetail({ item }: SpiritDetailProps) {
                 key={img}
                 src={img}
                 alt={`${item.name} - ${idx + 1}`}
+                loading="lazy"
                 className="w-full h-48 object-cover rounded-lg"
               />
             ))}

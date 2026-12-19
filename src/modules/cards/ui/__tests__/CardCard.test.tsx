@@ -1,10 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CardCard } from '../CardCard';
 import type { CardItem } from '../../schema';
-
-const pushMock = vi.fn();
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => {
@@ -24,9 +23,19 @@ vi.mock('next-intl', () => ({
 }));
 
 vi.mock('@/i18n/routing', () => ({
-  useRouter: () => ({
-    push: pushMock,
-  }),
+  Link: ({
+    href,
+    children,
+    className,
+  }: {
+    href: string;
+    children: ReactNode;
+    className?: string;
+  }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ),
 }));
 
 vi.mock('next/image', () => ({
@@ -75,10 +84,6 @@ describe('CardCard', () => {
     mainImage: 'https://example.com/card.jpg',
     attachmentImages: null,
   };
-
-  beforeEach(() => {
-    pushMock.mockReset();
-  });
 
   it('renders player name', () => {
     render(<CardCard item={mockCardItem} />);
@@ -330,11 +335,10 @@ describe('CardCard', () => {
     expect(screen.getByText('CGC 9.5')).toBeInTheDocument();
   });
 
-  it('navigates to the card detail page on click', () => {
+  it('renders a keyboard-accessible link to the card detail page', () => {
     render(<CardCard item={mockCardItem} />);
 
-    fireEvent.click(screen.getByText('Michael Jordan'));
-
-    expect(pushMock).toHaveBeenCalledWith('/cards/test-card-1');
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', '/cards/test-card-1');
   });
 });

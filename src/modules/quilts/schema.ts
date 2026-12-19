@@ -33,7 +33,6 @@ export {
   // Main schemas
   QuiltSchema,
   UsageRecordSchema,
-  MaintenanceRecordSchema,
   createQuiltSchema,
   updateQuiltSchema,
   createUsagePeriodSchema,
@@ -41,7 +40,6 @@ export {
   endCurrentUsageSchema,
   quiltFiltersSchema,
   quiltSearchSchema,
-  createMaintenanceRecordSchema,
   analyticsDateRangeSchema,
   dashboardStatsSchema,
 } from '@/lib/validations/quilt';
@@ -53,7 +51,6 @@ export type {
   UsageType,
   Quilt,
   UsageRecord,
-  MaintenanceRecord,
   CreateQuiltInput,
   UpdateQuiltInput,
   CreateUsagePeriodInput,
@@ -61,21 +58,18 @@ export type {
   EndCurrentUsageInput,
   QuiltFiltersInput,
   QuiltSearchInput,
-  CreateMaintenanceRecordInput,
   AnalyticsDateRangeInput,
   DashboardStatsInput,
 } from '@/lib/validations/quilt';
 
 // Import and re-export database types and transformers
-export type { QuiltRow, UsageRecordRow, MaintenanceRecordRow } from '@/lib/database/types';
+export type { QuiltRow, UsageRecordRow } from '@/lib/database/types';
 
 export {
   rowToQuilt,
   quiltToRow,
   rowToUsageRecord,
   usageRecordToRow,
-  rowToMaintenanceRecord,
-  maintenanceRecordToRow,
   isSeason,
   isQuiltStatus,
   isUsageType,
@@ -115,7 +109,6 @@ export interface QuiltItem {
   createdAt: Date;
   updatedAt: Date;
   itemNumber: number;
-  groupId: number | null;
   name: string;
   season: 'WINTER' | 'SPRING_AUTUMN' | 'SUMMER';
   lengthCm: number | null;
@@ -130,8 +123,6 @@ export interface QuiltItem {
   packagingInfo: string | null;
   currentStatus: import('@/lib/validations/quilt').QuiltStatus;
   notes: string | null;
-  imageUrl: string | null;
-  thumbnailUrl: string | null;
   mainImage: string | null;
   attachmentImages: string[] | null;
 }
@@ -147,7 +138,6 @@ export function quiltToQuiltItem(quilt: import('@/lib/validations/quilt').Quilt)
     createdAt: quilt.createdAt,
     updatedAt: quilt.updatedAt,
     itemNumber: quilt.itemNumber,
-    groupId: quilt.groupId,
     name: quilt.name,
     season: quilt.season,
     lengthCm: quilt.lengthCm,
@@ -162,8 +152,6 @@ export function quiltToQuiltItem(quilt: import('@/lib/validations/quilt').Quilt)
     packagingInfo: quilt.packagingInfo,
     currentStatus: quilt.currentStatus,
     notes: quilt.notes,
-    imageUrl: quilt.imageUrl,
-    thumbnailUrl: quilt.thumbnailUrl,
     mainImage: quilt.mainImage,
     attachmentImages: quilt.attachmentImages,
   };
@@ -181,7 +169,6 @@ export function quiltItemToQuilt(item: QuiltItem): import('@/lib/validations/qui
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
     itemNumber: item.itemNumber,
-    groupId: item.groupId,
     name: item.name,
     season: item.season,
     lengthCm: item.lengthCm ?? 0,
@@ -196,8 +183,6 @@ export function quiltItemToQuilt(item: QuiltItem): import('@/lib/validations/qui
     packagingInfo: item.packagingInfo,
     currentStatus: item.currentStatus,
     notes: item.notes,
-    imageUrl: item.imageUrl,
-    thumbnailUrl: item.thumbnailUrl,
     mainImage: item.mainImage,
     attachmentImages: item.attachmentImages,
   };

@@ -19,24 +19,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-interface SearchParams {
-  page?: string;
-  pageSize?: string;
-  search?: string;
-  spiritType?: string;
-  status?: string;
-  bottleStatus?: string;
-  includeInactive?: string;
-  brand?: string;
-  country?: string;
-  region?: string;
-  limitedEdition?: string;
-  sort?: string;
-}
+type RawSearchParams = Record<string, string | string[] | undefined>;
 
 interface PageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<SearchParams>;
+  searchParams: Promise<RawSearchParams>;
+}
+
+function getParam(searchParams: RawSearchParams, key: string): string | undefined {
+  const value = searchParams[key];
+  return Array.isArray(value) ? value[0] : value;
 }
 
 const ALLOWED_SORT_FIELDS = [
@@ -68,34 +60,39 @@ export default async function SpiritsPage({ searchParams }: PageProps) {
 
   // Parse search params
   const resolvedParams = await searchParams;
-  const page = parsePositiveInt(resolvedParams.page, 1);
-  const pageSize = Math.min(parsePositiveInt(resolvedParams.pageSize, 24), 100);
+  const page = parsePositiveInt(getParam(resolvedParams, 'page'), 1);
+  const pageSize = Math.min(parsePositiveInt(getParam(resolvedParams, 'pageSize'), 24), 100);
   const offset = (page - 1) * pageSize;
 
   // Parse sort with whitelist
-  const sortParam = resolvedParams.sort ?? 'createdAt.desc';
-  const [sortByRaw, sortOrderRaw] = sortParam.split('.');
+  const rawSortParam = getParam(resolvedParams, 'sort') ?? 'createdAt.desc';
+  const [sortByRaw, sortOrderRaw] = rawSortParam.split('.');
   const sortBy = pickEnum(ALLOWED_SORT_FIELDS, sortByRaw) ?? 'createdAt';
   const sortOrder = sortOrderRaw === 'asc' ? ('asc' as const) : ('desc' as const);
+  const normalizedSort = `${sortBy}.${sortOrder}`;
 
-  const spiritType = pickEnum(SPIRIT_TYPES, resolvedParams.spiritType);
-  const status = pickEnum(SPIRIT_STATUSES, resolvedParams.status);
-  const bottleStatus = pickEnum(BOTTLE_STATUSES, resolvedParams.bottleStatus);
-  const includeInactive = resolvedParams.includeInactive === 'true';
+  const search = getParam(resolvedParams, 'search');
+  const brand = getParam(resolvedParams, 'brand');
+  const country = getParam(resolvedParams, 'country');
+  const region = getParam(resolvedParams, 'region');
+  const limitedEdition = getParam(resolvedParams, 'limitedEdition');
+
+  const spiritType = pickEnum(SPIRIT_TYPES, getParam(resolvedParams, 'spiritType'));
+  const status = pickEnum(SPIRIT_STATUSES, getParam(resolvedParams, 'status'));
+  const bottleStatus = pickEnum(BOTTLE_STATUSES, getParam(resolvedParams, 'bottleStatus'));
+  const includeInactive = getParam(resolvedParams, 'includeInactive') === 'true';
 
   const searchInput: SpiritSearchInput = {
     filters: {
-      ...(resolvedParams.search ? { search: resolvedParams.search } : {}),
+      ...(search ? { search } : {}),
       ...(spiritType ? { spiritType } : {}),
       ...(status ? { status } : {}),
       ...(bottleStatus ? { bottleStatus } : {}),
       ...(includeInactive ? { includeInactive: true } : {}),
-      ...(resolvedParams.brand ? { brand: resolvedParams.brand } : {}),
-      ...(resolvedParams.country ? { country: resolvedParams.country } : {}),
-      ...(resolvedParams.region ? { region: resolvedParams.region } : {}),
-      ...(resolvedParams.limitedEdition
-        ? { limitedEdition: resolvedParams.limitedEdition === 'true' }
-        : {}),
+      ...(brand ? { brand } : {}),
+      ...(country ? { country } : {}),
+      ...(region ? { region } : {}),
+      ...(limitedEdition ? { limitedEdition: limitedEdition === 'true' } : {}),
     },
     sortBy,
     sortOrder,
@@ -120,16 +117,16 @@ export default async function SpiritsPage({ searchParams }: PageProps) {
       initialFilters={{
         page,
         pageSize,
-        search: resolvedParams.search,
+        search,
         spiritType,
         status,
         bottleStatus,
         includeInactive,
-        brand: resolvedParams.brand,
-        country: resolvedParams.country,
-        region: resolvedParams.region,
-        limitedEdition: resolvedParams.limitedEdition,
-        sort: sortParam,
+        brand,
+        country,
+        region,
+        limitedEdition,
+        sort: normalizedSort,
       }}
     />
   );

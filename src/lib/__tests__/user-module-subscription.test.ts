@@ -122,8 +122,12 @@ describe('setUserModuleSubscription', () => {
     expect(tags).toContain('users');
     expect(tags).toContain('users:list');
     expect(tags).toContain('users:item:user-1');
-    // Every invalidation must be the durable 'max' variant.
-    expect(revalidateTagMock.mock.calls.every(call => call[1] === 'max')).toBe(true);
+    // Every invalidation must immediately expire cached reads for read-your-own-writes.
+    expect(
+      revalidateTagMock.mock.calls.every(
+        call => typeof call[1] === 'object' && call[1] !== null && call[1].expire === 0
+      )
+    ).toBe(true);
   });
 
   it('unsubscribes a module', async () => {

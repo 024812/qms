@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 import { createQuiltAction, getQuiltsAction } from '@/app/actions/quilts';
 import { actionResultToApiResponse } from '@/lib/api/action-response';
 import { createBadRequestResponse, createSuccessResponse } from '@/lib/api/response';
+import { rateLimiters, withRateLimit } from '@/lib/rate-limit';
 import { sanitizeSearchQuery } from '@/lib/sanitization';
 import { QUILT_SORT_FIELDS, type QuiltSearchInput } from '@/lib/validations/quilt';
 
@@ -72,43 +73,47 @@ function parseSearchInput(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const searchInput = parseSearchInput(request);
-  const result = await getQuiltsAction(searchInput);
+  return withRateLimit(request, rateLimiters.api, async () => {
+    const searchInput = parseSearchInput(request);
+    const result = await getQuiltsAction(searchInput);
 
-  if (!result.success) {
-    return applyQuiltCompatibilityHeaders(actionResultToApiResponse(result));
-  }
+    if (!result.success) {
+      return applyQuiltCompatibilityHeaders(actionResultToApiResponse(result));
+    }
 
-  return applyQuiltCompatibilityHeaders(
-    createSuccessResponse(
-      { quilts: result.data.quilts },
-      {
-        total: result.data.total,
-        limit: searchInput.take,
-        hasMore: result.data.hasMore,
-      }
-    )
-  );
+    return applyQuiltCompatibilityHeaders(
+      createSuccessResponse(
+        { quilts: result.data.quilts },
+        {
+          total: result.data.total,
+          limit: searchInput.take,
+          hasMore: result.data.hasMore,
+        }
+      )
+    );
+  });
 }
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
+  return withRateLimit(request, rateLimiters.api, async () => {
+    let body: unknown;
 
-  try {
-    body = await request.json();
-  } catch {
+    try {
+      body = await request.json();
+    } catch {
+      return applyQuiltCompatibilityHeaders(
+        createBadRequestResponse('Request body must be valid JSON')
+      );
+    }
+
     return applyQuiltCompatibilityHeaders(
-      createBadRequestResponse('Request body must be valid JSON')
+      actionResultToApiResponse(
+        await createQuiltAction(body as Parameters<typeof createQuiltAction>[0]),
+        {
+          status: 201,
+          mapData: quilt => ({ quilt }),
+        }
+      )
     );
-  }
-
-  return applyQuiltCompatibilityHeaders(
-    actionResultToApiResponse(
-      await createQuiltAction(body as Parameters<typeof createQuiltAction>[0]),
-      {
-        status: 201,
-        mapData: quilt => ({ quilt }),
-      }
-    )
-  );
+  });
 }

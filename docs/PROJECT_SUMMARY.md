@@ -37,12 +37,13 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 生产和开发迁移目标均为 Neon Postgres。
 - 不使用本地 `localhost:5432` 数据库作为本项目迁移目标。
 - Drizzle schema 位于 `src/db/schema.ts`，SQL migrations 位于 `drizzle/`。
-- 当前 Neon 迁移历史已应用到 `0010_add_lost_to_quilt_status`（含 Quilt 编号序列/单活跃使用记录唯一索引、新模块建表与扩展字段，以及补齐历史 `"QuiltStatus"` 枚举中的 `'LOST'` 值）。
+- 当前 Neon 迁移历史已应用到 `0011_harden_legacy_tables_and_cleanup`（含历史表/列清理、主键与时间戳默认值加固、Quilt 编号序列/单活跃使用记录唯一索引、新模块建表与扩展字段，以及补齐历史 `"QuiltStatus"` 枚举中的 `'LOST'` 值）。
+- 历史 `src/lib/repositories/*` 与 `analysis-cache-service.ts` 已全面退役，`system_settings` 与统计查询全部收敛到 `src/lib/data/`。
 - 标准迁移命令是 `npm run db:migrate`。
 
 ### 缓存策略
 
-- 服务端共享数据使用 Next.js 16 的 cache primitives、cache tags 和显式失效。
+- 服务端共享数据使用 Next.js 16 的 `use cache`、`cacheLife`、`cacheTag` 和提交后立即失效 `revalidateTag(tag, { expire: 0 })`（保证 read-your-own-writes 语义）。
 - 客户端保留 TanStack React Query 包装层，主要负责交互态、局部同步和用户体验。
 
 ### 路由与认证
@@ -60,6 +61,12 @@ QMS 是一个面向家庭共享使用的物品管理系统。系统刻意采用�
 - 已成功写入的 `idempotencyKey` 会记录到 `agent_idempotency_keys`，重复请求可以安全重放。
 - Agent API keys 存为数据库哈希，继承创建者的角色和模块权限，不暴露通用数据库访问能力。
 - 每次 Agent 调用都绑定 API key 所属 `userId`；审计日志的 `userId` 和 metadata 中的 `actorUserId` 用于追踪责任主体。该绑定用于权限继承和审计，不改变家庭业务数据共享模型。
+
+## 2026.12.19 全面架构审查、历史清理与模块标准化
+
+- **Neon 迁移 `0011` 与数据清理**：在完整备份历史表后应用 `drizzle/0011_harden_legacy_tables_and_cleanup.sql`，补齐 `quilts`/`system_settings`/`users` 默认值，移除废弃列与 5 张历史空表，清理过期 `agent_idempotency_keys`，并退役 `src/lib/repositories/*` 与 `analysis-cache-service.ts`（删除 38 个无引用过时文件与 `/register`、`/api/nba/stats` 路由）。
+- **端到端契约与可靠性加固**：统一 10 个 Server Action 的 `401 UNAUTHORIZED` / `403 FORBIDDEN` 语义与 UUID 校验，为全部 6 个模块 REST 路由接入 `rateLimiters.api` 限流，修复球星卡空白数字/图片字段误转 `0`、文玩编辑 `attachmentImages` 校验、`ActionClientError` 状态透传、非管理员设置页越权请求、使用记录编辑刷新、Agent `cards.update` 局部更新与 `maps.search` 省市筛选及 30 天幂等键自动清理。
+- **跨模块标准化与现代 Web 实践**：在 `ModuleItemDialog` 接入统一的本地 WebP 压缩上传与外链图片组件 `ModuleImageField`（`spirits`/`paddles`/`antiques`/`maps` 与 `quilts`/`cards` 能力拉齐）；统一 `formatOptionalCurrency` 零值币种格式化与 6 模块 `types.ts`；将全部 DAL 写失效升级为 `revalidateTag(tag, { expire: 0 })`；完成无障碍键盘卡片导航、`aria-sort` 表格排序、`fetchPriority="high"`/`loading="lazy"`、生产 CSP `upgrade-insecure-requests` 及触屏 44px 点击热区增强，新增 6 模块枚举一致性测试与回归测试（`42` 套件 / `445` 测试通过、`114/114` 页面构建通过、`npm audit` 0 漏洞）。
 
 ## 2026.12.19 默认隐藏终态与跨模块一致性修复重点
 

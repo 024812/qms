@@ -19,6 +19,7 @@ import {
   type UserApiKeySummary,
 } from '@/lib/data/user-api-keys';
 import { auth } from '@/auth';
+import { authorizeAdminSession } from '@/lib/module-access';
 import { sanitizeApiInput } from '@/lib/sanitization';
 import type {
   AppSettings,
@@ -64,8 +65,7 @@ async function requireAuthenticatedUser() {
 }
 
 async function requireAdmin() {
-  const session = await requireAuthenticatedUser();
-  return session?.user?.role === 'admin' ? session : null;
+  return authorizeAdminSession(await auth());
 }
 
 export async function getAppSettingsAction(): Promise<ActionResult<AppSettings>> {
@@ -86,8 +86,8 @@ export async function updateAppSettingsAction(
   input: UpdateAppSettingsInput
 ): Promise<ActionResult<AppSettings>> {
   try {
-    const session = await requireAdmin();
-    if (!session) return unauthorizedErrorResult('Requires admin privileges');
+    const authResult = await requireAdmin();
+    if (!authResult.ok) return authResult.result;
 
     const validationResult = updateAppSettingsSchema.safeParse(
       sanitizeApiInput(input as unknown as Record<string, unknown>)
@@ -113,8 +113,8 @@ export async function updateAppSettingsAction(
 
 export async function getDatabaseStatsAction(): Promise<ActionResult<DatabaseStats>> {
   try {
-    const session = await requireAdmin();
-    if (!session) return unauthorizedErrorResult('Requires admin privileges');
+    const authResult = await requireAdmin();
+    if (!authResult.ok) return authResult.result;
 
     return {
       success: true,
@@ -127,8 +127,8 @@ export async function getDatabaseStatsAction(): Promise<ActionResult<DatabaseSta
 
 export async function getSystemInfoAction(): Promise<ActionResult<SystemInfo>> {
   try {
-    const session = await requireAdmin();
-    if (!session) return unauthorizedErrorResult('Requires admin privileges');
+    const authResult = await requireAdmin();
+    if (!authResult.ok) return authResult.result;
 
     return {
       success: true,
@@ -173,8 +173,8 @@ export async function changePasswordAction(
 
 export async function getExportDataAction(): Promise<ActionResult<ExportData>> {
   try {
-    const session = await requireAdmin();
-    if (!session) return unauthorizedErrorResult('Requires admin privileges');
+    const authResult = await requireAdmin();
+    if (!authResult.ok) return authResult.result;
 
     return {
       success: true,

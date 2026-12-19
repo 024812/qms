@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { formatOptionalCurrency } from '@/lib/formatters';
 import { uniqueImageRefs } from '@/lib/image-utils';
 import type { AntiqueItem } from '../schema';
 
@@ -20,11 +21,13 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
   const dateLocale = locale === 'zh' ? 'zh-CN' : 'en-US';
   const attachmentImages = uniqueImageRefs(item.attachmentImages);
 
-  const formatValue = (value: string | null) => {
-    if (!value) return tc('notRecorded');
-    const num = parseFloat(value);
-    return `¥${num.toLocaleString()}`;
-  };
+  const formatValue = (value: string | null) =>
+    formatOptionalCurrency(value, {
+      currency: 'CNY',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+      fallback: tc('notRecorded'),
+    });
 
   const formatDimension = (value: string | null, unit: string) => {
     if (!value) return null;
@@ -44,7 +47,12 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
           {item.mainImage && (
             <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.mainImage} alt={item.name} className="h-full w-full object-contain" />
+              <img
+                src={item.mainImage}
+                alt={item.name}
+                fetchPriority="high"
+                className="h-full w-full object-contain"
+              />
             </div>
           )}
 
@@ -56,6 +64,7 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
                   <img
                     src={img}
                     alt={`${item.name} - ${idx + 1}`}
+                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -178,7 +187,7 @@ export function AntiqueDetail({ item }: AntiqueDetailProps) {
       )}
 
       {/* Condition & Certification */}
-      {(item.condition || item.certificate || item.appraisalBy) && (
+      {(item.condition || item.certificate || item.appraisalBy || item.appraisalDate) && (
         <div>
           <h2 className="mb-4 text-xl font-bold">{t('sections.certification')}</h2>
           <div className="space-y-3">

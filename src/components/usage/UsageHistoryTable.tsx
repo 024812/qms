@@ -33,6 +33,8 @@ interface UsageHistoryTableProps {
   quiltName: string;
   quiltId?: string;
   itemNumber?: number;
+  onUpdate?: () => void;
+  onDelete?: () => void;
 }
 
 export function UsageHistoryTable({
@@ -41,6 +43,8 @@ export function UsageHistoryTable({
   quiltName,
   quiltId,
   itemNumber,
+  onUpdate,
+  onDelete,
 }: UsageHistoryTableProps) {
   const t = useTranslations();
   const locale = useLocale();
@@ -177,6 +181,8 @@ export function UsageHistoryTable({
                       color: '',
                       isActive: !record.endDate,
                     }}
+                    onUpdate={onUpdate}
+                    onDelete={onDelete}
                     trigger={
                       <Button variant="ghost" size="sm">
                         <Edit className="w-4 h-4" />

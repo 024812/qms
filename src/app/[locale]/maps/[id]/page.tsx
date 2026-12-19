@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { z } from 'zod';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { getMapAction } from '@/app/actions/maps';
 import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
@@ -13,15 +14,24 @@ interface MapDetailPageProps {
   params: Promise<{ locale: string; id: string }>;
 }
 
+const uuidSchema = z.uuid();
+
 export default async function MapDetailPage({ params }: MapDetailPageProps) {
   const { locale, id } = await params;
   requirePageModuleAccess(await auth(), 'maps');
-  const t = await getTranslations({ locale, namespace: 'common' });
 
+  if (!uuidSchema.safeParse(id).success) {
+    notFound();
+  }
+
+  const t = await getTranslations({ locale, namespace: 'common' });
   const result = await getMapAction(id);
 
   if (!result.success) {
-    notFound();
+    if (result.error.code === 'NOT_FOUND' || result.error.code === 'VALIDATION_FAILED') {
+      notFound();
+    }
+    throw new Error(result.error.message);
   }
 
   const mapItem = mapToMapItem({

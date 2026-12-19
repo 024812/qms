@@ -7,7 +7,7 @@
  * Handles UI state, dialogs, and interactions.
  */
 
-import { useId, useState, useTransition } from 'react';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { Plus, Search } from 'lucide-react';
@@ -33,7 +33,7 @@ interface PaddlesPageClientProps {
   initialSearchTerm: string;
 }
 
-const PAGE_SIZE = 20;
+const DEFAULT_PAGE_SIZE = 20;
 
 export function PaddlesPageClient({
   initialData,
@@ -49,13 +49,18 @@ export function PaddlesPageClient({
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const showSoldSwitchId = useId();
 
+  useEffect(() => {
+    setSearchTerm(initialSearchTerm);
+  }, [initialSearchTerm]);
+
   const formFields = useLocalizedFields('paddles', paddleModule.formFields);
 
+  const pageSize = Math.max(1, initialSearchParams?.take ?? DEFAULT_PAGE_SIZE);
   const currentStatus = initialSearchParams?.filters?.status;
   const includeSold = Boolean(initialSearchParams?.filters?.includeSold);
   const currentOffset = initialSearchParams?.skip ?? 0;
-  const currentPage = Math.floor(currentOffset / PAGE_SIZE) + 1;
-  const totalPages = Math.max(1, Math.ceil(initialData.total / PAGE_SIZE));
+  const currentPage = Math.floor(currentOffset / pageSize) + 1;
+  const totalPages = Math.max(1, Math.ceil(initialData.total / pageSize));
 
   const navigate = (params: Record<string, string | undefined>) => {
     const search = new URLSearchParams();
@@ -65,6 +70,7 @@ export function PaddlesPageClient({
       includeSold: includeSold ? 'true' : undefined,
       bladeBrand: initialSearchParams?.filters?.bladeBrand,
       handleType: initialSearchParams?.filters?.handleType,
+      limit: pageSize !== DEFAULT_PAGE_SIZE ? String(pageSize) : undefined,
       sortBy: initialSearchParams?.sortBy,
       sortOrder: initialSearchParams?.sortOrder,
       ...params,
@@ -95,7 +101,7 @@ export function PaddlesPageClient({
   };
 
   const handlePageChange = (page: number) => {
-    navigate({ offset: String((page - 1) * PAGE_SIZE) });
+    navigate({ offset: String((page - 1) * pageSize) });
   };
 
   const handleCardClick = (paddle: PaddleItem) => {

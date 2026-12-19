@@ -24,7 +24,7 @@ import { maps } from '@/db/schema';
 import { eq, ne, sql, desc, and, asc, type SQL } from 'drizzle-orm';
 import { dbLogger } from '@/lib/logger';
 import { RecordNotFoundError } from '@/lib/data/errors';
-import { searchAnyColumn } from '@/lib/data/search';
+import { containsInsensitiveFilter, searchAnyColumn } from '@/lib/data/search';
 import { mapsCacheTags } from '@/modules/core/cache-tags';
 import type { MapStatus, MapType, MapMaterial } from '@/modules/maps/schema';
 
@@ -44,6 +44,8 @@ export interface MapFilters {
   material?: MapMaterial;
   region?: string;
   country?: string;
+  province?: string;
+  city?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -65,14 +67,24 @@ function buildMapWhereClause(filters?: MapFilters): SQL | undefined {
   if (filters?.material) {
     conditions.push(eq(maps.material, filters.material));
   }
-  if (filters?.region) {
-    conditions.push(eq(maps.region, filters.region));
+  const regionCondition = containsInsensitiveFilter(maps.region, filters?.region);
+  if (regionCondition) {
+    conditions.push(regionCondition);
   }
-  if (filters?.country) {
-    conditions.push(eq(maps.country, filters.country));
+  const countryCondition = containsInsensitiveFilter(maps.country, filters?.country);
+  if (countryCondition) {
+    conditions.push(countryCondition);
+  }
+  const provinceCondition = containsInsensitiveFilter(maps.province, filters?.province);
+  if (provinceCondition) {
+    conditions.push(provinceCondition);
+  }
+  const cityCondition = containsInsensitiveFilter(maps.city, filters?.city);
+  if (cityCondition) {
+    conditions.push(cityCondition);
   }
   const searchCondition = searchAnyColumn(
-    [maps.name, maps.publisher, maps.region, maps.notes],
+    [maps.name, maps.publisher, maps.region, maps.province, maps.city, maps.notes],
     filters?.search
   );
   if (searchCondition) {
@@ -443,11 +455,11 @@ export async function createMap(data: CreateMapData): Promise<MapDTO> {
 
     const newMap = rowToDTO(rows[0]);
 
-    // Invalidate cache
-    revalidateTag(mapsCacheTags.root, 'max');
-    revalidateTag(mapsCacheTags.list, 'max');
-    revalidateTag(mapsCacheTags.slice('status', newMap.status), 'max');
-    revalidateTag(mapsCacheTags.slice('mapType', newMap.mapType), 'max');
+    // Invalidate cache immediately for read-your-own-writes consistency
+    revalidateTag(mapsCacheTags.root, { expire: 0 });
+    revalidateTag(mapsCacheTags.list, { expire: 0 });
+    revalidateTag(mapsCacheTags.slice('status', newMap.status), { expire: 0 });
+    revalidateTag(mapsCacheTags.slice('mapType', newMap.mapType), { expire: 0 });
 
     dbLogger.info('Map created', { id: newMap.id, itemNumber: newMap.itemNumber });
 
@@ -472,19 +484,19 @@ function invalidateMapWriteTags(input: {
   statuses: Array<MapStatus | null | undefined>;
   mapTypes: Array<MapType | null | undefined>;
 }) {
-  revalidateTag(mapsCacheTags.root, 'max');
-  revalidateTag(mapsCacheTags.list, 'max');
-  revalidateTag(mapsCacheTags.item(input.id), 'max');
+  revalidateTag(mapsCacheTags.root, { expire: 0 });
+  revalidateTag(mapsCacheTags.list, { expire: 0 });
+  revalidateTag(mapsCacheTags.item(input.id), { expire: 0 });
 
   for (const status of input.statuses) {
     if (status) {
-      revalidateTag(mapsCacheTags.slice('status', status), 'max');
+      revalidateTag(mapsCacheTags.slice('status', status), { expire: 0 });
     }
   }
 
   for (const mapType of input.mapTypes) {
     if (mapType) {
-      revalidateTag(mapsCacheTags.slice('mapType', mapType), 'max');
+      revalidateTag(mapsCacheTags.slice('mapType', mapType), { expire: 0 });
     }
   }
 }

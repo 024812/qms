@@ -8,6 +8,7 @@
  */
 
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Table,
   TableBody,
@@ -35,6 +36,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Edit, Trash, ArrowUpDown, ChevronUp, ChevronDown } from 'lucide-react';
 import { deleteCardAction } from '@/app/actions/cards';
+import { cardsQueryKeys } from '@/modules/cards/blueprint';
 import { toast } from 'sonner';
 import {
   getSportBadgeColor,
@@ -54,6 +56,7 @@ type SortableValue = string | number | boolean | string[] | Date | null | undefi
 
 export function CardListView({ items, onCardsChange, searchTerm = '' }: CardListViewProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const t = useTranslations('cards');
 
   // Delete dialog state
@@ -82,6 +85,7 @@ export function CardListView({ items, onCardsChange, searchTerm = '' }: CardList
         throw new Error(result.error.message);
       }
 
+      await queryClient.invalidateQueries({ queryKey: cardsQueryKeys.root });
       toast.success(t('dialogs.deleteSuccess'));
       onCardsChange?.();
       router.refresh();

@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 import { createAntiqueAction, getAntiquesAction } from '@/app/actions/antiques';
 import { actionResultToApiResponse } from '@/lib/api/action-response';
 import { createBadRequestResponse, createSuccessResponse } from '@/lib/api/response';
+import { rateLimiters, withRateLimit } from '@/lib/rate-limit';
 import { sanitizeSearchQuery } from '@/lib/sanitization';
 import type { AntiqueSortField, SortOrder } from '@/lib/data/antiques';
 import type { AntiqueCategory, AntiqueStatus } from '@/modules/antiques/schema';
@@ -84,34 +85,38 @@ function parseSearchInput(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const filters = parseSearchInput(request);
-  const result = await getAntiquesAction(filters);
+  return withRateLimit(request, rateLimiters.api, async () => {
+    const filters = parseSearchInput(request);
+    const result = await getAntiquesAction(filters);
 
-  if (!result.success) {
-    return actionResultToApiResponse(result);
-  }
-
-  return createSuccessResponse(
-    { antiques: result.data.antiques },
-    {
-      total: result.data.total,
-      limit: filters.limit,
-      hasMore: result.data.hasMore,
+    if (!result.success) {
+      return actionResultToApiResponse(result);
     }
-  );
+
+    return createSuccessResponse(
+      { antiques: result.data.antiques },
+      {
+        total: result.data.total,
+        limit: filters.limit,
+        hasMore: result.data.hasMore,
+      }
+    );
+  });
 }
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
+  return withRateLimit(request, rateLimiters.api, async () => {
+    let body: unknown;
 
-  try {
-    body = await request.json();
-  } catch {
-    return createBadRequestResponse('Request body must be valid JSON');
-  }
+    try {
+      body = await request.json();
+    } catch {
+      return createBadRequestResponse('Request body must be valid JSON');
+    }
 
-  return actionResultToApiResponse(await createAntiqueAction(body), {
-    status: 201,
-    mapData: antique => ({ antique }),
+    return actionResultToApiResponse(await createAntiqueAction(body), {
+      status: 201,
+      mapData: antique => ({ antique }),
+    });
   });
 }

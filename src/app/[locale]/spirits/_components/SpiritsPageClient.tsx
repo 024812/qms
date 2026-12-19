@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { Plus, Search } from 'lucide-react';
@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { InteractiveCard } from '@/modules/core/ui';
 import { ModuleItemDialog } from '@/modules/core/ui/ModuleItemDialog';
 import { spiritModule } from '@/modules/spirits/config';
+import { SpiritCard } from '@/modules/spirits/ui/SpiritCard';
 import { createSpiritAction } from '@/app/actions/spirits';
 import {
   SPIRIT_TYPES,
@@ -55,6 +55,10 @@ export function SpiritsPageClient({
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const showInactiveSwitchId = useId();
 
+  useEffect(() => {
+    setSearch(initialFilters.search ?? '');
+  }, [initialFilters.search]);
+
   const spiritType = initialFilters.spiritType ?? '';
   const status = initialFilters.status ?? '';
   const includeInactive = Boolean(initialFilters.includeInactive);
@@ -75,6 +79,7 @@ export function SpiritsPageClient({
       country: initialFilters.country,
       region: initialFilters.region,
       limitedEdition: initialFilters.limitedEdition,
+      pageSize: initialFilters.pageSize !== 24 ? String(initialFilters.pageSize) : undefined,
       sort: initialFilters.sort,
       ...params,
     };
@@ -225,67 +230,11 @@ export function SpiritsPageClient({
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {initialSpirits.map(spirit => (
-            <InteractiveCard
+            <SpiritCard
               key={spirit.id}
-              className="rounded-lg border bg-card p-4 shadow transition-shadow hover:shadow-lg"
+              item={spirit}
               onClick={() => router.push(`/spirits/${spirit.id}`)}
-            >
-              {spirit.mainImage && (
-                <div className="mb-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={spirit.mainImage}
-                    alt={spirit.name}
-                    className="h-48 w-full rounded object-cover"
-                  />
-                </div>
-              )}
-              <div className="space-y-2">
-                <div className="flex items-start justify-between">
-                  <h3 className="text-lg font-semibold">{spirit.name}</h3>
-                  <span className="text-sm text-muted-foreground">#{spirit.itemNumber}</span>
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  <span className="font-medium">{t(`enums.spiritType.${spirit.spiritType}`)}</span>
-                  {spirit.brand && <span className="ml-2">· {spirit.brand}</span>}
-                </div>
-                {(spirit.vintage || spirit.age) && (
-                  <div className="text-sm text-muted-foreground">
-                    {spirit.vintage && (
-                      <span>
-                        {spirit.vintage}
-                        {tc('years')}
-                      </span>
-                    )}
-                    {spirit.vintage && spirit.age && <span> · </span>}
-                    {spirit.age && (
-                      <span>
-                        {spirit.age}
-                        {tc('years')}
-                      </span>
-                    )}
-                  </div>
-                )}
-                {spirit.abv && (
-                  <div className="text-sm text-muted-foreground">
-                    {t('fields.abv.label')}: {spirit.abv}%
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-2 text-xs font-medium">
-                  <span className="rounded bg-blue-100 px-2 py-1 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                    {t(`enums.status.${spirit.status}`)}
-                  </span>
-                  <span className="rounded bg-muted px-2 py-1 text-muted-foreground">
-                    {t(`enums.bottleStatus.${spirit.bottleStatus}`)}
-                  </span>
-                  {spirit.limitedEdition && (
-                    <span className="rounded bg-amber-100 px-2 py-1 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-                      {t('fields.limitedEdition.label')}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </InteractiveCard>
+            />
           ))}
         </div>
       )}

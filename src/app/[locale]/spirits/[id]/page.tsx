@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { z } from 'zod';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
 import { getSpiritAction } from '@/app/actions/spirits';
@@ -14,10 +15,18 @@ interface PageProps {
   params: Promise<{ locale: string; id: string }>;
 }
 
+const uuidSchema = z.uuid();
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, id } = await params;
   requirePageModuleAccess(await auth(), 'spirits');
   const t = await getTranslations({ locale, namespace: 'spirits' });
+
+  if (!uuidSchema.safeParse(id).success) {
+    return {
+      title: `${t('notFound')} - QMS`,
+    };
+  }
 
   const result = await getSpiritAction(id);
 
@@ -35,12 +44,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function SpiritDetailPage({ params }: PageProps) {
   const { locale, id } = await params;
   requirePageModuleAccess(await auth(), 'spirits');
-  const t = await getTranslations({ locale, namespace: 'common' });
 
+  if (!uuidSchema.safeParse(id).success) {
+    notFound();
+  }
+
+  const t = await getTranslations({ locale, namespace: 'common' });
   const result = await getSpiritAction(id);
 
   if (!result.success) {
-    notFound();
+    if (result.error.code === 'NOT_FOUND' || result.error.code === 'VALIDATION_FAILED') {
+      notFound();
+    }
+    throw new Error(result.error.message);
   }
 
   return (

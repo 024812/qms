@@ -144,17 +144,50 @@ export function zodFieldErrors(error: ZodError): Record<string, string[]> {
 // ============================================================================
 
 /**
- * Unwrap a successful result, or throw the error message.
+ * Error thrown on the client when a Server Action returns `{ success: false }`.
+ *
+ * Carries `code` and HTTP `status` so global TanStack Query error handlers can
+ * suppress noisy toasts and retries on expected 401/403 authorization failures.
+ */
+export class ActionClientError extends Error {
+  readonly code?: ActionErrorCode;
+  readonly status?: number;
+  readonly fieldErrors?: Record<string, string[]>;
+
+  constructor(error: {
+    message: string;
+    code?: ActionErrorCode;
+    fieldErrors?: Record<string, string[]>;
+  }) {
+    super(error.message);
+    this.name = 'ActionClientError';
+    this.code = error.code;
+    this.status = error.code ? ACTION_ERROR_STATUS[error.code] : undefined;
+    this.fieldErrors = error.fieldErrors;
+  }
+}
+
+/**
+ * Unwrap a successful result, or throw an `ActionClientError` carrying status/code.
  *
  * Used by the client hooks so a failed action surfaces through TanStack Query's
  * error channel instead of being silently treated as data. Previously each of
  * the four hooks carried its own byte-identical copy of this function.
  */
 export function unwrapActionResult<T>(
-  result: { success: true; data: T } | { success: false; error: { message: string } }
+  result:
+    | { success: true; data: T }
+    | {
+        success: false;
+        error: {
+          message: string;
+          code?: ActionErrorCode;
+          fieldErrors?: Record<string, string[]>;
+        };
+      }
 ): T {
   if (!result.success) {
-    throw new Error(result.error.message);
+    throw new ActionClientError(result.error);
   }
 
   return result.data;

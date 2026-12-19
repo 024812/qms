@@ -4,6 +4,7 @@ import { getCardsAction, saveCardAction } from '@/app/actions/cards';
 import type { GetCardsActionInput } from '@/app/actions/cards.types';
 import { actionResultToApiResponse } from '@/lib/api/action-response';
 import { createBadRequestResponse, createSuccessResponse } from '@/lib/api/response';
+import { rateLimiters, withRateLimit } from '@/lib/rate-limit';
 
 function getStringParam(searchParams: URLSearchParams, key: string) {
   const value = searchParams.get(key);
@@ -83,40 +84,44 @@ function buildCardsActionInput(request: NextRequest): GetCardsActionInput {
 }
 
 export async function GET(request: NextRequest) {
-  const result = await getCardsAction(buildCardsActionInput(request));
+  return withRateLimit(request, rateLimiters.api, async () => {
+    const result = await getCardsAction(buildCardsActionInput(request));
 
-  if (!result.success) {
-    return actionResultToApiResponse(result);
-  }
-
-  return createSuccessResponse(
-    {
-      cards: result.data.items,
-      total: result.data.total,
-      page: result.data.page,
-      pageSize: result.data.pageSize,
-      totalPages: result.data.totalPages,
-    },
-    {
-      page: result.data.page,
-      limit: result.data.pageSize,
-      total: result.data.total,
-      hasMore: result.data.page < result.data.totalPages,
+    if (!result.success) {
+      return actionResultToApiResponse(result);
     }
-  );
+
+    return createSuccessResponse(
+      {
+        cards: result.data.items,
+        total: result.data.total,
+        page: result.data.page,
+        pageSize: result.data.pageSize,
+        totalPages: result.data.totalPages,
+      },
+      {
+        page: result.data.page,
+        limit: result.data.pageSize,
+        total: result.data.total,
+        hasMore: result.data.page < result.data.totalPages,
+      }
+    );
+  });
 }
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
+  return withRateLimit(request, rateLimiters.api, async () => {
+    let body: unknown;
 
-  try {
-    body = await request.json();
-  } catch {
-    return createBadRequestResponse('Request body must be valid JSON');
-  }
+    try {
+      body = await request.json();
+    } catch {
+      return createBadRequestResponse('Request body must be valid JSON');
+    }
 
-  return actionResultToApiResponse(await saveCardAction(body), {
-    status: 201,
-    mapData: data => data,
+    return actionResultToApiResponse(await saveCardAction(body), {
+      status: 201,
+      mapData: data => data,
+    });
   });
 }

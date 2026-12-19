@@ -13,10 +13,12 @@ import { useCallback, useRef, useEffect, useReducer } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@/i18n/routing';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslations, useLocale } from 'next-intl';
 import { formSchema, type FormValues } from '../form-schema';
 import { saveCardAction } from '@/app/actions/cards';
+import { cardsQueryKeys } from '@/modules/cards/blueprint';
 import {
   identifyCardAction,
   estimatePriceAction,
@@ -120,6 +122,7 @@ export function useCardForm({
   const t = useTranslations('cards.form');
   const locale = useLocale();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   // Initial state
   const initialState: FormState = {
@@ -328,11 +331,16 @@ export function useCardForm({
     async (values: FormValues) => {
       const promise = async () => {
         dispatch({ type: 'START_SAVE' });
+        const normalizedFrontImage = values.frontImage?.trim() || null;
+        const normalizedBackImage = values.backImage?.trim() || null;
+        const normalizedMainImage = normalizedFrontImage || values.mainImage?.trim() || null;
         const payload = {
           ...values,
           id: initialData?.id,
-          mainImage: values.frontImage || values.mainImage,
-          attachmentImages: values.backImage ? [values.backImage] : [],
+          frontImage: normalizedFrontImage,
+          backImage: normalizedBackImage,
+          mainImage: normalizedMainImage,
+          attachmentImages: normalizedBackImage ? [normalizedBackImage] : [],
         };
 
         const result = await saveCardAction(payload);
@@ -340,6 +348,7 @@ export function useCardForm({
         if (!result.success) {
           throw new Error(result.error.message);
         }
+        await queryClient.invalidateQueries({ queryKey: cardsQueryKeys.root });
         router.refresh();
         dispatch({ type: 'SAVE_SUCCESS' });
         onSuccess?.();
@@ -355,7 +364,7 @@ export function useCardForm({
         },
       });
     },
-    [initialData, router, onSuccess, t]
+    [initialData, queryClient, router, onSuccess, t]
   );
 
   // Update ref when submitForm changes

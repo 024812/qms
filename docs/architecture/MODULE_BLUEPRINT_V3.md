@@ -192,7 +192,7 @@ Client Shell 只负责：
 
 ### 8.2 读取和写入
 
-缓存读取函数必须在 `'use cache'` scope 中调用 `cacheLife(...)` 和 `cacheTag(...)`。写入使用 Next.js 16 的 `revalidateTag(tag, 'max')`，并且只在事务成功后调用。
+缓存读取函数必须在 `'use cache'` scope 中调用 `cacheLife(...)` 和 `cacheTag(...)`。写入使用 Next.js 16 的立即失效 `revalidateTag(tag, { expire: 0 })`（确保 read-your-own-writes 语义，避免写后刷新短暂命中陈旧缓存），并且只在事务成功后调用。
 
 缓存失效只由 DAL 负责。Action 不得重复失效标签，不得手写 `'usage'`、`usage-${id}`、`quilts-list` 等字符串。
 
@@ -270,13 +270,13 @@ Agent tool 必须是固定的 typed dispatcher：
 
 ## 11. Legacy 迁移规则
 
-| Legacy                                 | 当前替代                        | 新代码引用 | 删除条件                         |
-| -------------------------------------- | ------------------------------- | ---------- | -------------------------------- |
-| `src/app/actions/items.ts`             | typed module Action/DAL         | 禁止       | 无内部调用方且 generic 页面移除  |
-| `src/lib/repositories/*`               | module DAL 或明确的基础设施 DAL | 禁止新增   | reports/settings 调用方收敛      |
-| `[category]` 页面                      | `src/app/[locale]/<module>/...` | 禁止新增   | 当前模块显式路由覆盖并完成重定向 |
-| `modules/core/blueprint` cache factory | `modules/core/cache-tags`       | DAL 禁止   | 所有 DAL 迁移完成                |
-| `hooks/use<Module>` REST wrapper       | Action-backed wrapper           | 仅兼容     | 无 client 调用方或改为 Action    |
+| Legacy                                 | 当前替代                                    | 新代码引用 | 删除条件                         |
+| -------------------------------------- | ------------------------------------------- | ---------- | -------------------------------- |
+| `src/app/actions/items.ts`             | typed module Action/DAL                     | 禁止       | 无内部调用方且 generic 页面移除  |
+| `src/lib/repositories/*`               | 已退役并删除（全部收敛至 `src/lib/data/*`） | 已移除     | 已完成（2026-12-19 清理）        |
+| `[category]` 页面                      | `src/app/[locale]/<module>/...`             | 禁止新增   | 当前模块显式路由覆盖并完成重定向 |
+| `modules/core/blueprint` cache factory | `modules/core/cache-tags`                   | DAL 禁止   | 所有 DAL 迁移完成                |
+| `hooks/use<Module>` REST wrapper       | Action-backed wrapper                       | 仅兼容     | 无 client 调用方或改为 Action    |
 
 每次删除 legacy 前必须执行调用方扫描，并在变更中记录替代路径。CI 应逐步加入禁止规则，至少阻止新文件导入 `items.ts`、旧 cache factory 和已废弃 repository。
 
@@ -347,7 +347,7 @@ npm run build
 
 ### 14.2 技术依据
 
-- Next.js 16 `use cache`、`cacheTag`、`cacheLife` 和 `revalidateTag(tag, 'max')`。
+- Next.js 16 `use cache`、`cacheTag`、`cacheLife` 和 `revalidateTag(tag, { expire: 0 })`。
 - Better Auth session cookie cache；敏感操作应绕过缓存或要求 fresh/authoritative session。
 - Drizzle `generate` + `migrate` 版本化迁移；`push` 只用于本地原型。
 
@@ -360,7 +360,9 @@ npm run build
 - `npm ci`、lint、type-check、test、build 的完整结果。
 - lockfile 的审计结果和生产运行时兼容性。
 
-最新基线验证记录（2026-12-19，版本 `2026.12.19`，隔离副本 `C:\temp\qms`）：在 `2026.12.14` 基线之上统一全 6 个集合模块的终态/离库记录默认隐藏与显式切换开关（`includeInactive` / `includeSold` / `includeLost`），实现藏酒 `status`/`bottleStatus` 写入联动，修复被子列表服务端搜索/筛选/排序/分页与日期透传、球星卡工具栏及 React Query `initialData` 缓存命中、仪表盘/报表 `LOST` 口径与详情/估值配置问题；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**40 个测试文件 / 432 个测试**、`build`（`118/118` 静态页）均通过。
+最新基线验证记录（2026-12-19 全面审查与清理，版本 `2026.12.19`，隔离副本 `C:\temp\qms`）：在默认终态隐藏基线之上执行数据库迁移 `0011_harden_legacy_tables_and_cleanup`（备份并清理 5 张历史表与废弃列、补齐主键/时间戳默认值），退役 `src/lib/repositories/*` 与 `analysis-cache-service.ts` 并删除 38 个过时文件（含 `/register`、`/api/nba/stats`），统一 10 个 Server Action 的 `401`/`403` 语义与 UUID 校验、全 6 模块 REST `rateLimiters.api` 限流、`ModuleImageField` 本地压缩上传、`revalidateTag(tag, { expire: 0 })` 立即失效、`formatOptionalCurrency` 零值格式化、无障碍与性能增强，并新增 6 模块全量枚举一致性测试（`src/__tests__/module-enum-parity.test.ts`）与回归测试；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**42 个测试文件 / 445 个测试**、`build`（`114/114` 静态页）、`npm audit --omit=optional`（`0` 漏洞）均通过。
+
+历史基线验证记录（2026-12-19 终态过滤，版本 `2026.12.19`，隔离副本 `C:\temp\qms`）：在 `2026.12.14` 基线之上统一全 6 个集合模块的终态/离库记录默认隐藏与显式切换开关（`includeInactive` / `includeSold` / `includeLost`），实现藏酒 `status`/`bottleStatus` 写入联动，修复被子列表服务端搜索/筛选/排序/分页与日期透传、球星卡工具栏及 React Query `initialData` 缓存命中、仪表盘/报表 `LOST` 口径与详情/估值配置问题；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**40 个测试文件 / 432 个测试**、`build`（`118/118` 静态页）均通过。
 
 历史基线验证记录（2026-12-14，版本 `2026.12.14`，隔离副本 `C:\temp\qms`）：在 `2026.12.9` 基线之上新增通用图片上传接口 `/api/upload` 与 Agent API 使用记录工具（`usage.get` / `usage.update` / `usage.delete`），修复 `updateQuiltSchema` 局部更新默认注入 `currentStatus: 'STORAGE'` 缺陷并补齐 `updateUsageRecord` 重开行锁冲突检测；`lint:check`（0 错误 / 0 警告）、`type-check`（0 错误）、**38 个测试文件 / 402 个测试**、`build`（`118/118` 静态页）均通过。
 
@@ -376,7 +378,9 @@ npm run build
 
 搜索：所有模块 DAL 的搜索条件必须通过 `src/lib/data/search.ts` 构造（`searchAnyColumn` / `containsInsensitiveFilter`），以保证大小写不敏感语义一致并转义 `%`/`_` 通配符。
 
-枚举：每个模块的状态/分类枚举都必须有一个**运行时可迭代的单一清单**（如 quilts 的 `QUILT_STATUSES`，定义在 `src/lib/validations/quilt.ts`），UI 选项、筛选器、Agent 工具 schema、统计维度与 i18n 键全部从它派生，不得再手抄字面量。同时必须补一个一致性测试，断言 DB enum（Drizzle `pgEnum().enumValues`）、Zod enum（`.options`）、运行时常量、`messages/*.json` 的键集合四者相等 —— 参考 `src/lib/__tests__/quilt-status-enum.test.ts`。§4.2 的一致性要求靠这条测试兜底，而不是靠 review 时人眼比对。
+枚举：每个模块的状态/分类枚举都必须有一个**运行时可迭代的单一清单**（如 quilts 的 `QUILT_STATUSES`，cards 的 `CARD_SPORTS`/`CARD_GRADING_COMPANIES`/`CARD_STATUSES`），UI 选项、筛选器、Agent 工具 schema、OpenAPI 枚举、统计维度与 i18n 键全部从它派生，不得再手抄字面量。当前已由 `src/__tests__/module-enum-parity.test.ts` 与 `src/lib/__tests__/quilt-status-enum.test.ts` 联合断言全部 6 个模块的 DB `pgEnum`、运行时常量、OpenAPI schema 与 `messages/{en,zh}.json` 四者一致。§4.2 的一致性要求靠这条测试兜底，而不是靠 review 时人眼比对。
+
+图片上传：`spirits`/`paddles`/`antiques`/`maps` 通用表单（`ModuleItemDialog`）统一通过 `src/modules/core/ui/ModuleImageField.tsx` 提供客户端 WebP 压缩上传（复用 `@/lib/image-utils`）与外部 HTTPS 图片 URL 混合录入，并与 `POST /api/upload`、被子/球星卡上传流程共享同一图片安全边界与 512 KB 上限。
 
 输入净化：入库只做归一化（trim + 剥离控制字符，保留 `\t`/`\n`），**不得在持久化前做 HTML 实体转义**。转义是渲染期职责：React 默认转义文本节点，而入库前转义会导致 `A & B` 被存成 `A &amp; B`、渲染时再转义成 `A &amp;amp; B` 的双编码，并破坏搜索词。`escapeHtml` 仅可用于拼接 HTML 字符串，其结果不得写入数据库。搜索词同理：`sanitizeSearchQuery` 只截断长度，不得删除 `&`、`'`、`"` 等字符（`AT&T` 必须保持为 `AT&T`）。
 

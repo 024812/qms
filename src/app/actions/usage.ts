@@ -3,7 +3,7 @@
 import { z } from 'zod';
 
 import { auth } from '@/auth';
-import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
+import { authorizeModuleSession } from '@/lib/module-access';
 import {
   createUsageRecord as createUsageRecordData,
   deleteUsageRecord as deleteUsageRecordData,
@@ -23,7 +23,6 @@ import {
   conflictErrorResult,
   internalErrorResult,
   notFoundErrorResult,
-  unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
   type ActionResult,
@@ -114,24 +113,17 @@ function toQuiltUsageStats(records: UsageRecord[]): QuiltUsageStats {
 }
 
 async function requireAuthenticatedUser() {
-  const session = await auth();
-  if (!session?.user?.id) return null;
-  try {
-    return requireModuleAccess(session, 'quilts');
-  } catch (error) {
-    if (error instanceof ModuleAccessError) return null;
-    throw error;
-  }
+  return authorizeModuleSession(await auth(), 'quilts');
 }
 
 export async function getUsageRecordsAction(
   filters?: UsageFilters
 ): Promise<ActionResult<{ records: UsageRecordWithQuilt[]; total: number; hasMore: boolean }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = usageFiltersSchema.safeParse(filters ?? {});
@@ -161,10 +153,10 @@ export async function getUsageRecordsAction(
 
 export async function getUsageRecordAction(id: string): Promise<ActionResult<UsageRecord | null>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = usageRecordIdSchema.safeParse(id);
@@ -199,10 +191,10 @@ export async function getQuiltUsageRecordsAction(
   }>
 > {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = quiltIdSchema.safeParse(quiltId);
@@ -244,10 +236,10 @@ export async function getActiveUsageRecordAction(
   quiltId: string
 ): Promise<ActionResult<UsageRecord | null>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = quiltIdSchema.safeParse(quiltId);
@@ -271,10 +263,10 @@ export async function getAllActiveUsageRecordsAction(): Promise<
   ActionResult<{ records: UsageRecord[]; total: number }>
 > {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const records = await getAllActiveUsageRecords();
@@ -293,10 +285,10 @@ export async function getAllActiveUsageRecordsAction(): Promise<
 
 export async function getUsageStatsAction(quiltId: string): Promise<ActionResult<QuiltUsageStats>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = quiltIdSchema.safeParse(quiltId);
@@ -320,10 +312,10 @@ export async function getOverallUsageStatsAction(): Promise<
   ActionResult<{ total: number; active: number; completed: number }>
 > {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const stats = await getSimpleUsageStats();
@@ -345,10 +337,10 @@ export async function createUsageRecordAction(input: {
   notes?: string | null;
 }): Promise<ActionResult<UsageRecord>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = createUsageRecordSchema.safeParse(sanitizeApiInput(input));
@@ -382,10 +374,10 @@ export async function updateUsageRecordAction(input: {
   notes?: string | null;
 }): Promise<ActionResult<UsageRecord>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = updateUsageRecordSchema.safeParse(sanitizeApiInput(input));
@@ -440,10 +432,10 @@ export async function endUsageRecordAction(input: {
   notes?: string | null;
 }): Promise<ActionResult<UsageRecord>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = endUsageRecordSchema.safeParse(sanitizeApiInput(input));
@@ -489,10 +481,10 @@ export async function deleteUsageRecordAction(
   id: string
 ): Promise<ActionResult<{ deleted: true; id: string }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = usageRecordIdSchema.safeParse(id);

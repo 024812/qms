@@ -4,6 +4,4 @@ export interface AuthActionState {
   error?: string;
 }
 
-export type RegisterResult = AuthActionState;
-
 export type LoginActionState = AuthActionState;

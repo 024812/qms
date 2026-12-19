@@ -23,7 +23,6 @@ export {
   UsageTypeSchema,
   QuiltSchema,
   UsageRecordSchema,
-  MaintenanceRecordSchema,
   createQuiltSchema,
   updateQuiltSchema,
   quiltFiltersSchema,
@@ -34,7 +33,6 @@ export {
 export type {
   Quilt,
   UsageRecord,
-  MaintenanceRecord,
   CreateQuiltInput,
   UpdateQuiltInput,
   QuiltFiltersInput,

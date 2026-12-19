@@ -1,13 +1,9 @@
 /**
  * Core UI Components
  *
- * Exports all generic UI components for the module system.
- * These components provide a consistent interface across all modules.
+ * Exports shared generic UI components for the module system.
  */
 
-export { ItemCard } from './ItemCard';
-export { ItemList } from './ItemList';
-export { ItemForm } from './ItemForm';
 export { InteractiveCard } from './InteractiveCard';
-export { StatusBadge } from './StatusBadge';
+export { ModuleImageField } from './ModuleImageField';
 export { ModuleItemDialog } from './ModuleItemDialog';

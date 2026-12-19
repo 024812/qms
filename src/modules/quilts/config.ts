@@ -32,7 +32,7 @@ export const quiltModule: ModuleDefinition<QuiltItem> = {
   name: '被子管理',
   description: '管理家中的被子，记录使用情况和保养信息',
   icon: 'Bed',
-  color: 'blue',
+  color: '#2563EB',
 
   attributesSchema: quiltAttributesSchema,
 
@@ -174,6 +174,7 @@ export const quiltModule: ModuleDefinition<QuiltItem> = {
         { label: '使用中', value: 'IN_USE' },
         { label: '维护中', value: 'MAINTENANCE' },
         { label: '存储中', value: 'STORAGE' },
+        { label: '已丢失', value: 'LOST' },
       ],
       description: '被子的当前使用状态',
     },
@@ -204,16 +205,6 @@ export const quiltModule: ModuleDefinition<QuiltItem> = {
       placeholder: '多个图片URL，每行一个',
       required: false,
       description: '被子的其他图片（细节图、标签图等）',
-    },
-
-    // Grouping (for related quilts)
-    {
-      name: 'groupId',
-      label: '分组ID',
-      type: 'number',
-      placeholder: '例如：1',
-      required: false,
-      description: '用于将相关被子分组（如同一套被子的不同季节版本）',
     },
   ],
 
@@ -288,6 +279,7 @@ export const quiltModule: ModuleDefinition<QuiltItem> = {
           IN_USE: '使用中',
           MAINTENANCE: '维护中',
           STORAGE: '存储中',
+          LOST: '已丢失',
         };
         return statusMap[value as string] || value;
       },
@@ -318,6 +310,7 @@ export const quiltModule: ModuleDefinition<QuiltItem> = {
             IN_USE: 0,
             MAINTENANCE: 0,
             STORAGE: 0,
+            LOST: 0,
           };
           items.forEach(item => {
             const status = item.currentStatus || 'STORAGE';
@@ -325,7 +318,7 @@ export const quiltModule: ModuleDefinition<QuiltItem> = {
               statusCounts[status as keyof typeof statusCounts]++;
             }
           });
-          return `使用中:${statusCounts.IN_USE} 维护:${statusCounts.MAINTENANCE} 存储:${statusCounts.STORAGE}`;
+          return `使用中:${statusCounts.IN_USE} 维护:${statusCounts.MAINTENANCE} 存储:${statusCounts.STORAGE} 丢失:${statusCounts.LOST}`;
         },
       },
       {

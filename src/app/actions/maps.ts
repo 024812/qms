@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { auth } from '@/auth';
-import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
+import { authorizeModuleSession } from '@/lib/module-access';
 import { sanitizeApiInput } from '@/lib/sanitization';
 import {
   countMaps,
@@ -17,39 +17,36 @@ import { RecordNotFoundError } from '@/lib/data/errors';
 import {
   internalErrorResult,
   notFoundErrorResult,
-  unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
   type ActionResult,
 } from '@/lib/api/action-result';
-import { CreateMapInputSchema, UpdateMapInputSchema } from '@/modules/maps/schema';
+import {
+  CreateMapInputSchema,
+  MAP_MATERIALS,
+  MAP_STATUSES,
+  MAP_TYPES,
+  UpdateMapInputSchema,
+} from '@/modules/maps/schema';
 import type { CreateMapInput, UpdateMapInput } from '@/modules/maps/schema';
 
 // ============================================================================
 // Search Input Schema
 // ============================================================================
 
+const mapIdSchema = z.uuid('Invalid map ID');
+
 const MapSearchInputSchema = z.object({
   filters: z
     .object({
-      mapType: z
-        .enum([
-          'TOPOGRAPHIC',
-          'ROAD',
-          'CITY',
-          'HISTORICAL',
-          'THEMATIC',
-          'NAUTICAL',
-          'AERONAUTICAL',
-          'ATLAS',
-          'OTHER',
-        ])
-        .optional(),
-      status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED']).optional(),
+      mapType: z.enum(MAP_TYPES).optional(),
+      status: z.enum(MAP_STATUSES).optional(),
       includeSold: z.boolean().optional(),
-      material: z.enum(['PAPER', 'CLOTH', 'DIGITAL', 'OTHER']).optional(),
+      material: z.enum(MAP_MATERIALS).optional(),
       region: z.string().optional(),
       country: z.string().optional(),
+      province: z.string().optional(),
+      city: z.string().optional(),
       search: z.string().optional(),
     })
     .optional(),
@@ -68,18 +65,7 @@ type MapSearchInput = z.infer<typeof MapSearchInputSchema>;
 // ============================================================================
 
 async function requireAuthenticatedUser() {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return null;
-  }
-
-  try {
-    return requireModuleAccess(session, 'maps');
-  } catch (error) {
-    if (error instanceof ModuleAccessError) return null;
-    throw error;
-  }
+  return authorizeModuleSession(await auth(), 'maps');
 }
 
 // ============================================================================
@@ -96,6 +82,8 @@ function toDataLayerFilters(input?: MapSearchInput): MapFilters {
     ...(input?.filters?.material ? { material: input.filters.material } : {}),
     ...(input?.filters?.region ? { region: input.filters.region } : {}),
     ...(input?.filters?.country ? { country: input.filters.country } : {}),
+    ...(input?.filters?.province ? { province: input.filters.province } : {}),
+    ...(input?.filters?.city ? { city: input.filters.city } : {}),
     ...(input?.filters?.search ? { search: input.filters.search } : {}),
     ...(input?.take !== undefined ? { limit: input.take } : {}),
     ...(input?.skip !== undefined ? { offset: input.skip } : {}),
@@ -115,10 +103,10 @@ export async function getMapsAction(
   input?: MapSearchInput
 ): Promise<ActionResult<{ maps: MapDTO[]; total: number; hasMore: boolean }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     // Validate input
@@ -158,17 +146,18 @@ export async function getMapsAction(
  */
 export async function getMapAction(id: string): Promise<ActionResult<MapDTO>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = mapIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('Invalid map ID');
     }
 
-    const map = await getMapById(id);
+    const map = await getMapById(parsedId.data);
 
     if (!map) {
       return notFoundErrorResult('Map not found');
@@ -189,10 +178,10 @@ export async function getMapAction(id: string): Promise<ActionResult<MapDTO>> {
  */
 export async function createMapAction(input: CreateMapInput): Promise<ActionResult<MapDTO>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     // Validate input
@@ -221,10 +210,10 @@ export async function createMapAction(input: CreateMapInput): Promise<ActionResu
  */
 export async function updateMapAction(input: UpdateMapInput): Promise<ActionResult<MapDTO>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     // Validate input
@@ -256,17 +245,18 @@ export async function updateMapAction(input: UpdateMapInput): Promise<ActionResu
  */
 export async function deleteMapAction(id: string): Promise<ActionResult<{ id: string }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = mapIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('Invalid map ID');
     }
 
-    const deleted = await deleteMapData(id);
+    const deleted = await deleteMapData(parsedId.data);
 
     if (!deleted) {
       return notFoundErrorResult('Map not found');
@@ -274,7 +264,7 @@ export async function deleteMapAction(id: string): Promise<ActionResult<{ id: st
 
     return {
       success: true,
-      data: { id },
+      data: { id: parsedId.data },
     };
   } catch (error) {
     if (error instanceof RecordNotFoundError) {

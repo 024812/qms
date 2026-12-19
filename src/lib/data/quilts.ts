@@ -192,8 +192,6 @@ export interface CreateQuiltData {
   packagingInfo?: string | null;
   currentStatus?: QuiltStatus;
   notes?: string | null;
-  imageUrl?: string | null;
-  thumbnailUrl?: string | null;
   mainImage?: string | null;
   attachmentImages?: string[] | null;
 }
@@ -290,8 +288,6 @@ function buildQuiltUpdateValues(data: Partial<CreateQuiltData>): QuiltMutationVa
   if (data.packagingInfo !== undefined) updateValues.packagingInfo = data.packagingInfo;
   if (data.currentStatus !== undefined) updateValues.currentStatus = data.currentStatus;
   if (data.notes !== undefined) updateValues.notes = data.notes;
-  if (data.imageUrl !== undefined) updateValues.imageUrl = data.imageUrl;
-  if (data.thumbnailUrl !== undefined) updateValues.thumbnailUrl = data.thumbnailUrl;
   if (data.mainImage !== undefined) updateValues.mainImage = data.mainImage;
   if (data.attachmentImages !== undefined) updateValues.attachmentImages = data.attachmentImages;
 
@@ -367,12 +363,12 @@ async function syncUsageRecordForStatusChange(
 }
 
 function invalidateUsageAndStatsTags(quiltId: string) {
-  revalidateTag(usageCacheTags.root, 'max');
-  revalidateTag(usageCacheTags.list, 'max');
-  revalidateTag(usageCacheTags.slice('active', 'true'), 'max');
-  revalidateTag(usageCacheTags.slice('quilt', quiltId), 'max');
-  revalidateTag(statsCacheTags.root, 'max');
-  revalidateTag(statsCacheTags.slice('dashboard', 'main'), 'max');
+  revalidateTag(usageCacheTags.root, { expire: 0 });
+  revalidateTag(usageCacheTags.list, { expire: 0 });
+  revalidateTag(usageCacheTags.slice('active', 'true'), { expire: 0 });
+  revalidateTag(usageCacheTags.slice('quilt', quiltId), { expire: 0 });
+  revalidateTag(statsCacheTags.root, { expire: 0 });
+  revalidateTag(statsCacheTags.slice('dashboard', 'main'), { expire: 0 });
 }
 
 interface QuiltInvalidationInput {
@@ -395,20 +391,20 @@ function invalidateQuiltWriteTags({
   seasons = [],
   usageChanged = false,
 }: QuiltInvalidationInput) {
-  revalidateTag(quiltsCacheTags.root, 'max');
-  revalidateTag(quiltsCacheTags.list, 'max');
-  revalidateTag(quiltsCacheTags.item(id), 'max');
+  revalidateTag(quiltsCacheTags.root, { expire: 0 });
+  revalidateTag(quiltsCacheTags.list, { expire: 0 });
+  revalidateTag(quiltsCacheTags.item(id), { expire: 0 });
 
   for (const status of new Set(statuses)) {
-    revalidateTag(quiltsCacheTags.slice('status', status), 'max');
+    revalidateTag(quiltsCacheTags.slice('status', status), { expire: 0 });
   }
 
   for (const season of new Set(seasons)) {
-    revalidateTag(quiltsCacheTags.slice('season', season), 'max');
+    revalidateTag(quiltsCacheTags.slice('season', season), { expire: 0 });
   }
 
-  revalidateTag(statsCacheTags.root, 'max');
-  revalidateTag(statsCacheTags.slice('dashboard', 'main'), 'max');
+  revalidateTag(statsCacheTags.root, { expire: 0 });
+  revalidateTag(statsCacheTags.slice('dashboard', 'main'), { expire: 0 });
 
   if (usageChanged) {
     invalidateUsageAndStatsTags(id);
@@ -573,6 +569,14 @@ export async function getQuiltsBySeason(season: Season): Promise<Quilt[]> {
  * Count quilts with optional filters
  */
 export async function countQuilts(filters: QuiltFilters = {}): Promise<number> {
+  'use cache';
+  cacheLife('moduleList');
+
+  const tags = [quiltsCacheTags.root, quiltsCacheTags.list];
+  if (filters.status) tags.push(quiltsCacheTags.slice('status', filters.status));
+  if (filters.season) tags.push(quiltsCacheTags.slice('season', filters.season));
+  cacheTag(...tags);
+
   try {
     const whereClause = buildQuiltWhereClause(filters);
 
@@ -731,8 +735,6 @@ export async function saveQuilt(
           packagingInfo: data.packagingInfo,
           currentStatus: data.currentStatus || 'STORAGE',
           notes: data.notes,
-          imageUrl: data.imageUrl,
-          thumbnailUrl: data.thumbnailUrl,
           mainImage: data.mainImage,
           attachmentImages: data.attachmentImages ?? [],
         })
@@ -886,8 +888,6 @@ export async function deleteQuilt(id: string): Promise<boolean> {
 
       // Manual delete if cascade not set or just to be safe
       await tx.delete(usageRecords).where(eq(usageRecords.quiltId, id));
-      // Maintenance records not imported but assumed
-      // await tx.delete(maintenanceRecords).where(eq(maintenanceRecords.quiltId, id));
 
       await tx.delete(quilts).where(eq(quilts.id, id));
       return quilt;

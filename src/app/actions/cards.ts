@@ -25,6 +25,7 @@ import {
 import type { CardItem } from '@/modules/cards/schema';
 import { RecordNotFoundError } from '@/lib/data/errors';
 import {
+  forbiddenErrorResult,
   internalErrorResult,
   notFoundErrorResult,
   unauthorizedErrorResult,
@@ -32,6 +33,8 @@ import {
   zodFieldErrors,
   type ActionResult,
 } from '@/lib/api/action-result';
+import { apiLogger } from '@/lib/logger';
+import { sanitizeApiInput } from '@/lib/sanitization';
 import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 
 const ALLOWED_AZURE_OPENAI_HOST_SUFFIXES = [
@@ -91,8 +94,23 @@ const getCardsSchema = z.object({
   pageSize: z.coerce.number().int().positive().max(1000).optional(),
 });
 
+const cardIdSchema = z.uuid('Invalid card ID');
+
+const optionalImageReferenceSchema = z
+  .union([imageReferenceSchema, z.literal('')])
+  .optional()
+  .nullable()
+  .transform(value => (value === '' ? null : value));
+
+function optionalNullableNumber<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    value => (value === '' || value === null || value === undefined ? null : value),
+    schema.nullable().optional()
+  );
+}
+
 const cardInputSchema = z.object({
-  id: z.string().optional(),
+  id: cardIdSchema.optional(),
   playerName: z.string().min(1, 'Player name is required'),
   sport: z.enum(['BASKETBALL', 'SOCCER', 'OTHER']),
   team: z.string().optional().nullable(),
@@ -102,13 +120,13 @@ const cardInputSchema = z.object({
   series: z.string().optional().nullable(),
   cardNumber: z.string().optional().nullable(),
   gradingCompany: z.enum(['UNGRADED', 'PSA', 'BGS', 'SGC', 'CGC']).optional().nullable(),
-  grade: z.coerce.number().min(0).max(10).optional().nullable(),
+  grade: optionalNullableNumber(z.coerce.number().min(0).max(10)),
   certificationNumber: z.string().optional().nullable(),
-  purchasePrice: z.coerce.number().min(0).optional().nullable(),
+  purchasePrice: optionalNullableNumber(z.coerce.number().min(0)),
   purchaseDate: z.string().optional().nullable(),
-  currentValue: z.coerce.number().min(0).optional().nullable(),
-  estimatedValue: z.coerce.number().min(0).optional().nullable(),
-  soldPrice: z.coerce.number().min(0).optional().nullable(),
+  currentValue: optionalNullableNumber(z.coerce.number().min(0)),
+  estimatedValue: optionalNullableNumber(z.coerce.number().min(0)),
+  soldPrice: optionalNullableNumber(z.coerce.number().min(0)),
   soldDate: z.string().optional().nullable(),
   valuationDate: z.string().optional().nullable(),
   valuationConfidence: z.string().optional().nullable(),
@@ -123,42 +141,56 @@ const cardInputSchema = z.object({
   storageType: z.string().optional().nullable(),
   condition: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
-  mainImage: imageReferenceSchema.optional().nullable(),
-  frontImage: imageReferenceSchema.optional().nullable(),
-  backImage: imageReferenceSchema.optional().nullable(),
+  mainImage: optionalImageReferenceSchema,
+  frontImage: optionalImageReferenceSchema,
+  backImage: optionalImageReferenceSchema,
   attachmentImages: attachmentImagesSchema.optional().nullable(),
 });
 
 const updateCardInputSchema = cardInputSchema.partial().extend({
-  id: z.string().min(1, 'Card ID is required'),
+  id: cardIdSchema,
 });
 
-async function requireAdmin() {
+type AuthCheckResult =
+  | { ok: true; session: Awaited<ReturnType<typeof auth>> & { user: { id: string } } }
+  | { ok: false; result: ActionResult<never> };
+
+async function requireAdmin(): Promise<AuthCheckResult> {
   const session = await auth();
 
-  if (!session || session.user.role !== 'admin') {
-    return null;
+  if (!session?.user?.id) {
+    return { ok: false, result: unauthorizedErrorResult('Unauthorized') };
+  }
+
+  if (session.user.role !== 'admin') {
+    return { ok: false, result: forbiddenErrorResult('Requires admin privileges') };
   }
 
   try {
-    return requireModuleAccess(session, 'cards');
+    const authorized = requireModuleAccess(session, 'cards');
+    return { ok: true, session: authorized };
   } catch (error) {
-    if (error instanceof ModuleAccessError) return null;
+    if (error instanceof ModuleAccessError) {
+      return { ok: false, result: forbiddenErrorResult(error.message) };
+    }
     throw error;
   }
 }
 
-async function requireAuthenticatedUser() {
+async function requireAuthenticatedUser(): Promise<AuthCheckResult> {
   const session = await auth();
 
   if (!session?.user?.id) {
-    return null;
+    return { ok: false, result: unauthorizedErrorResult('Unauthorized') };
   }
 
   try {
-    return requireModuleAccess(session, 'cards');
+    const authorized = requireModuleAccess(session, 'cards');
+    return { ok: true, session: authorized };
   } catch (error) {
-    if (error instanceof ModuleAccessError) return null;
+    if (error instanceof ModuleAccessError) {
+      return { ok: false, result: forbiddenErrorResult(error.message) };
+    }
     throw error;
   }
 }
@@ -182,17 +214,18 @@ async function readMaskedCardSettings(): Promise<CardSettings> {
 
 export async function getCardSettingsAction(): Promise<ActionResult<CardSettings>> {
   try {
-    const session = await requireAdmin();
+    const authResult = await requireAdmin();
 
-    if (!session) {
-      return unauthorizedErrorResult('Requires admin privileges');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     return {
       success: true,
       data: await readMaskedCardSettings(),
     };
-  } catch {
+  } catch (error) {
+    apiLogger.error('Failed to fetch card settings', { error });
     return internalErrorResult('Failed to fetch card settings');
   }
 }
@@ -201,10 +234,10 @@ export async function updateCardSettingsAction(
   input: unknown
 ): Promise<ActionResult<CardSettings>> {
   try {
-    const session = await requireAdmin();
+    const authResult = await requireAdmin();
 
-    if (!session) {
-      return unauthorizedErrorResult('Requires admin privileges');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = updateCardSettingsSchema.safeParse(input);
@@ -243,7 +276,8 @@ export async function updateCardSettingsAction(
       success: true,
       data: maskCardSettings(updatedSettings),
     };
-  } catch {
+  } catch (error) {
+    apiLogger.error('Failed to update card settings', { error });
     return internalErrorResult('Failed to update card settings');
   }
 }
@@ -252,10 +286,10 @@ export async function getCardsAction(
   input: GetCardsActionInput = {}
 ): Promise<ActionResult<GetCardsActionResult>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = getCardsSchema.safeParse(input);
@@ -270,43 +304,50 @@ export async function getCardsAction(
       success: true,
       data,
     };
-  } catch {
+  } catch (error) {
+    apiLogger.error('Failed to fetch cards', { error });
     return internalErrorResult('Failed to fetch cards');
   }
 }
 
 export async function getCardAction(id: string): Promise<ActionResult<CardItem | null>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = cardIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('Validation failed', { id: ['Invalid card ID'] });
     }
 
-    const card = await getCardById(id);
+    const card = await getCardById(parsedId.data);
 
     return {
       success: true,
       data: card,
     };
-  } catch {
+  } catch (error) {
+    apiLogger.error('Failed to fetch card', { error, id });
     return internalErrorResult('Failed to fetch card');
   }
 }
 
 export async function saveCardAction(data: unknown): Promise<ActionResult<{ card: CardItem }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    const validationResult = cardInputSchema.safeParse(data);
+    const sanitizedInput =
+      data && typeof data === 'object' && !Array.isArray(data)
+        ? sanitizeApiInput(data as Record<string, unknown>)
+        : data;
+    const validationResult = cardInputSchema.safeParse(sanitizedInput);
 
     if (!validationResult.success) {
       return validationErrorResult('Validation failed', zodFieldErrors(validationResult.error));
@@ -314,27 +355,35 @@ export async function saveCardAction(data: unknown): Promise<ActionResult<{ card
 
     const card = await saveCardData({
       ...validationResult.data,
-      ...(validationResult.data.id ? {} : { userId: session.user.id }),
+      ...(validationResult.data.id ? {} : { userId: authResult.session.user.id }),
     });
 
     return {
       success: true,
       data: { card },
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof RecordNotFoundError) {
+      return notFoundErrorResult('Card not found');
+    }
+    apiLogger.error('Failed to save card', { error });
     return internalErrorResult('Failed to save card');
   }
 }
 
 export async function updateCardAction(data: unknown): Promise<ActionResult<{ card: CardItem }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    const validationResult = updateCardInputSchema.safeParse(data);
+    const sanitizedInput =
+      data && typeof data === 'object' && !Array.isArray(data)
+        ? sanitizeApiInput(data as Record<string, unknown>)
+        : data;
+    const validationResult = updateCardInputSchema.safeParse(sanitizedInput);
 
     if (!validationResult.success) {
       return validationErrorResult('Validation failed', zodFieldErrors(validationResult.error));
@@ -351,23 +400,25 @@ export async function updateCardAction(data: unknown): Promise<ActionResult<{ ca
     if (error instanceof RecordNotFoundError) {
       return notFoundErrorResult('Card not found');
     }
+    apiLogger.error('Failed to update card', { error });
     return internalErrorResult('Failed to update card');
   }
 }
 
 export async function deleteCardAction(id: string): Promise<ActionResult<{ success: true }>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = cardIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('Validation failed', { id: ['Invalid card ID'] });
     }
 
-    const deleted = await deleteCardData(id);
+    const deleted = await deleteCardData(parsedId.data);
 
     if (!deleted) {
       return notFoundErrorResult('Card not found');
@@ -381,23 +432,25 @@ export async function deleteCardAction(id: string): Promise<ActionResult<{ succe
     if (error instanceof RecordNotFoundError) {
       return notFoundErrorResult('Card not found');
     }
+    apiLogger.error('Failed to delete card', { error, id });
     return internalErrorResult('Failed to delete card');
   }
 }
 
 export async function getCardStatsAction(): Promise<ActionResult<CardStats>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     return {
       success: true,
       data: await getCardStatsData(),
     };
-  } catch {
+  } catch (error) {
+    apiLogger.error('Failed to fetch card stats', { error });
     return internalErrorResult('Failed to fetch card stats');
   }
 }
@@ -406,10 +459,10 @@ export async function getMonthlyBuySellDataAction(
   limit?: number
 ): Promise<ActionResult<MonthlyBuySellData[]>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const data = await getMonthlyBuySellDataData();
@@ -418,24 +471,26 @@ export async function getMonthlyBuySellDataAction(
       success: true,
       data: typeof limit === 'number' ? data.slice(0, limit) : data,
     };
-  } catch {
+  } catch (error) {
+    apiLogger.error('Failed to fetch monthly card data', { error });
     return internalErrorResult('Failed to fetch monthly card data');
   }
 }
 
 export async function getRecentActivityAction(limit = 10): Promise<ActionResult<ActivityItem[]>> {
   try {
-    const session = await requireAuthenticatedUser();
+    const authResult = await requireAuthenticatedUser();
 
-    if (!session) {
-      return unauthorizedErrorResult('Unauthorized');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     return {
       success: true,
       data: await getRecentActivityData(limit),
     };
-  } catch {
+  } catch (error) {
+    apiLogger.error('Failed to fetch recent activity', { error });
     return internalErrorResult('Failed to fetch recent activity');
   }
 }

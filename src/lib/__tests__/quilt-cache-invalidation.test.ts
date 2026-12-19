@@ -209,11 +209,15 @@ describe('quilt cache invalidation timing', () => {
     expect(tags).toContain('stats:dashboard:main');
   });
 
-  it('always uses the durable "max" revalidation', async () => {
+  it('always uses immediate { expire: 0 } revalidation for read-your-own-writes', async () => {
     await saveQuilt({ id: 'q-1', season: 'SUMMER', weightGrams: 800 });
 
     expect(revalidateTagMock.mock.calls.length).toBeGreaterThan(0);
-    expect(revalidateTagMock.mock.calls.every(call => call[1] === 'max')).toBe(true);
+    expect(
+      revalidateTagMock.mock.calls.every(
+        call => typeof call[1] === 'object' && call[1] !== null && call[1].expire === 0
+      )
+    ).toBe(true);
   });
 
   it('invalidates after the create transaction commits', async () => {

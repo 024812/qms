@@ -1,11 +1,11 @@
 'use server';
 
+import { z } from 'zod';
 import { auth } from '@/auth';
-import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
+import { authorizeModuleSession } from '@/lib/module-access';
 import {
   internalErrorResult,
   notFoundErrorResult,
-  unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
   type ActionResult,
@@ -35,19 +35,10 @@ import {
 // Action Result Types
 // ============================================================================
 
+const spiritIdSchema = z.uuid('ID 无效');
+
 async function requireAuthenticatedUser() {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return null;
-  }
-
-  try {
-    return requireModuleAccess(session, 'spirits');
-  } catch (error) {
-    if (error instanceof ModuleAccessError) return null;
-    throw error;
-  }
+  return authorizeModuleSession(await auth(), 'spirits');
 }
 
 function toDataLayerFilters(input?: SpiritSearchInput): SpiritFilters {
@@ -83,9 +74,9 @@ export async function getSpiritsAction(
   input?: SpiritSearchInput
 ): Promise<ActionResult<{ spirits: Spirit[]; total: number; hasMore: boolean }>> {
   try {
-    const session = await requireAuthenticatedUser();
-    if (!session) {
-      return unauthorizedErrorResult();
+    const authResult = await requireAuthenticatedUser();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     // Validate input if provided
@@ -99,8 +90,7 @@ export async function getSpiritsAction(
     }
 
     const filters = toDataLayerFilters(validatedInput);
-    const spirits = await getSpirits(filters);
-    const total = await countSpirits(filters);
+    const [spirits, total] = await Promise.all([getSpirits(filters), countSpirits(filters)]);
     const hasMore = (filters.offset ?? 0) + spirits.length < total;
 
     return {
@@ -118,16 +108,17 @@ export async function getSpiritsAction(
  */
 export async function getSpiritAction(id: string): Promise<ActionResult<Spirit>> {
   try {
-    const session = await requireAuthenticatedUser();
-    if (!session) {
-      return unauthorizedErrorResult();
+    const authResult = await requireAuthenticatedUser();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = spiritIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('ID 无效');
     }
 
-    const spirit = await getSpiritById(id);
+    const spirit = await getSpiritById(parsedId.data);
     if (!spirit) {
       return notFoundErrorResult('藏酒不存在');
     }
@@ -147,9 +138,9 @@ export async function getSpiritAction(id: string): Promise<ActionResult<Spirit>>
  */
 export async function createSpiritAction(input: CreateSpiritInput): Promise<ActionResult<Spirit>> {
   try {
-    const session = await requireAuthenticatedUser();
-    if (!session) {
-      return unauthorizedErrorResult();
+    const authResult = await requireAuthenticatedUser();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     // Validate input
@@ -178,12 +169,13 @@ export async function updateSpiritAction(
   input: UpdateSpiritInput
 ): Promise<ActionResult<Spirit>> {
   try {
-    const session = await requireAuthenticatedUser();
-    if (!session) {
-      return unauthorizedErrorResult();
+    const authResult = await requireAuthenticatedUser();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = spiritIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('ID 无效');
     }
 
@@ -193,7 +185,7 @@ export async function updateSpiritAction(
       return validationErrorResult('输入数据无效', zodFieldErrors(validation.error));
     }
 
-    const spirit = await updateSpiritData(id, validation.data);
+    const spirit = await updateSpiritData(parsedId.data, validation.data);
 
     return {
       success: true,
@@ -213,16 +205,17 @@ export async function updateSpiritAction(
  */
 export async function deleteSpiritAction(id: string): Promise<ActionResult<void>> {
   try {
-    const session = await requireAuthenticatedUser();
-    if (!session) {
-      return unauthorizedErrorResult();
+    const authResult = await requireAuthenticatedUser();
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
-    if (!id || typeof id !== 'string') {
+    const parsedId = spiritIdSchema.safeParse(id);
+    if (!parsedId.success) {
       return validationErrorResult('ID 无效');
     }
 
-    const deleted = await deleteSpiritData(id);
+    const deleted = await deleteSpiritData(parsedId.data);
 
     if (!deleted) {
       return notFoundErrorResult('藏酒不存在');

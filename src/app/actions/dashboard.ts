@@ -1,16 +1,10 @@
 'use server';
 
 import { auth } from '@/auth';
-import { unauthorizedErrorResult, type ActionResult } from '@/lib/api/action-result';
+import { type ActionResult } from '@/lib/api/action-result';
 import { getDashboardStats } from '@/lib/data/stats';
-import { ModuleAccessError, requireModuleAccess } from '@/lib/module-access';
+import { authorizeModuleSession } from '@/lib/module-access';
 import type { DashboardStatsView } from '@/lib/types/dashboard';
-
-async function requireQuiltsDashboardUser() {
-  const session = await auth();
-  requireModuleAccess(session, 'quilts');
-  return session;
-}
 
 function buildDashboardStatsView(): Promise<DashboardStatsView> {
   return getDashboardStats().then(dashboardStats => {
@@ -51,17 +45,16 @@ function buildDashboardStatsView(): Promise<DashboardStatsView> {
 
 export async function getDashboardStatsAction(): Promise<ActionResult<DashboardStatsView>> {
   try {
-    await requireQuiltsDashboardUser();
+    const authResult = authorizeModuleSession(await auth(), 'quilts');
+    if (!authResult.ok) {
+      return authResult.result;
+    }
 
     return {
       success: true,
       data: await buildDashboardStatsView(),
     };
-  } catch (error) {
-    if (error instanceof ModuleAccessError) {
-      return unauthorizedErrorResult(error.message);
-    }
-
+  } catch {
     return {
       success: false,
       error: {

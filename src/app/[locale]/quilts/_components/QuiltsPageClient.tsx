@@ -29,6 +29,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useQuilts, type QuiltsResponse } from '@/hooks/useQuilts';
 import { useAppSettings } from '@/hooks/useSettings';
 import { useQueryClient } from '@tanstack/react-query';
+import { quiltsQueryKeys } from '@/modules/quilts/blueprint';
 import type { QuiltSortField } from '@/lib/data/quilts';
 import type {
   Quilt,
@@ -345,9 +346,10 @@ export function QuiltsPageClient({
         throw new Error(result.error.message);
       }
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['quilts'] }),
+        queryClient.invalidateQueries({ queryKey: quiltsQueryKeys.root }),
         queryClient.invalidateQueries({ queryKey: ['usage'] }),
         queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['database-stats'] }),
       ]);
       router.refresh();
       toast.success(t('toasts.quiltDeleted'));
@@ -370,17 +372,30 @@ export function QuiltsPageClient({
     if (selectedIds.size === 0) return;
     setIsDeleting(true);
     try {
-      const results = await Promise.all(Array.from(selectedIds).map(id => deleteQuiltAction(id)));
-      const failed = results.find(result => !result.success);
-      if (failed && !failed.success) {
-        throw new Error(failed.error.message);
+      const ids = Array.from(selectedIds);
+      const settled = await Promise.all(
+        ids.map(async id => ({ id, result: await deleteQuiltAction(id) }))
+      );
+      const deletedIds = settled.filter(entry => entry.result.success).map(entry => entry.id);
+      const failedEntry = settled.find(entry => !entry.result.success);
+
+      if (deletedIds.length > 0) {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: quiltsQueryKeys.root }),
+          queryClient.invalidateQueries({ queryKey: ['usage'] }),
+          queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+          queryClient.invalidateQueries({ queryKey: ['database-stats'] }),
+        ]);
+        router.refresh();
       }
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['quilts'] }),
-        queryClient.invalidateQueries({ queryKey: ['usage'] }),
-        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
-      ]);
-      router.refresh();
+
+      if (failedEntry && !failedEntry.result.success) {
+        if (deletedIds.length > 0) {
+          setSelectedIds(new Set(ids.filter(id => !deletedIds.includes(id))));
+        }
+        throw new Error(failedEntry.result.error.message);
+      }
+
       setSelectedIds(new Set());
       setIsSelectMode(false);
       setBatchDeleteDialogOpen(false);
@@ -450,9 +465,10 @@ export function QuiltsPageClient({
     }
 
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['quilts'] }),
+      queryClient.invalidateQueries({ queryKey: quiltsQueryKeys.root }),
       queryClient.invalidateQueries({ queryKey: ['usage'] }),
       queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: ['database-stats'] }),
     ]);
     router.refresh();
 
@@ -482,9 +498,10 @@ export function QuiltsPageClient({
       }
 
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['quilts'] }),
+        queryClient.invalidateQueries({ queryKey: quiltsQueryKeys.root }),
         queryClient.invalidateQueries({ queryKey: ['usage'] }),
         queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['database-stats'] }),
       ]);
       router.refresh();
 

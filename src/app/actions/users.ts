@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import type { GetUsersActionData } from './users.types';
 import { auth } from '@/auth';
+import { authorizeAdminSession } from '@/lib/module-access';
 import { hashPassword } from '@/lib/auth/password';
 import {
   createUser,
@@ -19,7 +20,6 @@ import {
   conflictErrorResult,
   internalErrorResult,
   notFoundErrorResult,
-  unauthorizedErrorResult,
   validationErrorResult,
   zodFieldErrors,
   type ActionResult,
@@ -66,21 +66,15 @@ const deleteUserSchema = z.object({
 });
 
 async function requireAdmin() {
-  const session = await auth();
-
-  if (!session?.user?.id || session.user.role !== 'admin') {
-    return null;
-  }
-
-  return session;
+  return authorizeAdminSession(await auth());
 }
 
 export async function getUsersAction(): Promise<ActionResult<GetUsersActionData>> {
   try {
-    const session = await requireAdmin();
+    const authResult = await requireAdmin();
 
-    if (!session) {
-      return unauthorizedErrorResult('Requires admin privileges');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const users = await listUsers();
@@ -101,10 +95,10 @@ export async function createUserAction(
   input: unknown
 ): Promise<ActionResult<{ user: UserSummary }>> {
   try {
-    const session = await requireAdmin();
+    const authResult = await requireAdmin();
 
-    if (!session) {
-      return unauthorizedErrorResult('Requires admin privileges');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = createUserSchema.safeParse(input);
@@ -137,10 +131,10 @@ export async function updateUserAction(
   input: unknown
 ): Promise<ActionResult<{ user: UserSummary }>> {
   try {
-    const session = await requireAdmin();
+    const authResult = await requireAdmin();
 
-    if (!session) {
-      return unauthorizedErrorResult('Requires admin privileges');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = updateUserSchema.safeParse(input);
@@ -181,10 +175,10 @@ export async function deleteUserAction(
   input: unknown
 ): Promise<ActionResult<{ message: string; deletedUserId: string }>> {
   try {
-    const session = await requireAdmin();
+    const authResult = await requireAdmin();
 
-    if (!session) {
-      return unauthorizedErrorResult('Requires admin privileges');
+    if (!authResult.ok) {
+      return authResult.result;
     }
 
     const validationResult = deleteUserSchema.safeParse(input);
@@ -195,7 +189,7 @@ export async function deleteUserAction(
 
     const data = validationResult.data;
 
-    if (session.user.id === data.id) {
+    if (authResult.session.user.id === data.id) {
       return badRequestErrorResult('You cannot delete your own account');
     }
 

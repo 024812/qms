@@ -16,11 +16,10 @@ import {
   // Import model types from Zod schemas (single source of truth)
   type Quilt,
   type UsageRecord,
-  type MaintenanceRecord,
 } from '@/lib/validations/quilt';
 
 // Re-export model types for convenience
-export type { Quilt, UsageRecord, MaintenanceRecord };
+export type { Quilt, UsageRecord };
 
 // ============================================================================
 // Database Row Types (snake_case - matches PostgreSQL schema)
@@ -29,7 +28,6 @@ export type { Quilt, UsageRecord, MaintenanceRecord };
 export interface QuiltRow {
   id: string;
   item_number: number;
-  group_id: number | null;
   name: string;
   season: string;
   length_cm: number;
@@ -44,8 +42,6 @@ export interface QuiltRow {
   packaging_info: string | null;
   current_status: string;
   notes: string | null;
-  image_url: string | null;
-  thumbnail_url: string | null;
   main_image: string | null;
   attachment_images: string[] | null;
   created_at: string;
@@ -63,18 +59,6 @@ export interface UsageRecordRow {
   updated_at: string;
 }
 
-export interface MaintenanceRecordRow {
-  id: string;
-  quilt_id: string;
-  maintenance_type: string;
-  description: string;
-  performed_at: string;
-  cost: number | null;
-  next_due_date: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
 // ============================================================================
 // Transformer Functions
 // ============================================================================
@@ -86,7 +70,6 @@ export function rowToQuilt(row: QuiltRow): Quilt {
   return {
     id: row.id,
     itemNumber: row.item_number,
-    groupId: row.group_id,
     name: row.name,
     season: row.season as Season,
     lengthCm: row.length_cm,
@@ -101,8 +84,6 @@ export function rowToQuilt(row: QuiltRow): Quilt {
     packagingInfo: row.packaging_info,
     currentStatus: row.current_status as QuiltStatus,
     notes: row.notes,
-    imageUrl: row.image_url,
-    thumbnailUrl: row.thumbnail_url,
     mainImage: row.main_image,
     attachmentImages: row.attachment_images,
     createdAt: new Date(row.created_at),
@@ -118,7 +99,6 @@ export function quiltToRow(quilt: Partial<Quilt>): Partial<QuiltRow> {
 
   if (quilt.id !== undefined) row.id = quilt.id;
   if (quilt.itemNumber !== undefined) row.item_number = quilt.itemNumber;
-  if (quilt.groupId !== undefined) row.group_id = quilt.groupId;
   if (quilt.name !== undefined) row.name = quilt.name;
   if (quilt.season !== undefined) row.season = quilt.season;
   if (quilt.lengthCm !== undefined) row.length_cm = quilt.lengthCm;
@@ -135,8 +115,6 @@ export function quiltToRow(quilt: Partial<Quilt>): Partial<QuiltRow> {
   if (quilt.packagingInfo !== undefined) row.packaging_info = quilt.packagingInfo;
   if (quilt.currentStatus !== undefined) row.current_status = quilt.currentStatus;
   if (quilt.notes !== undefined) row.notes = quilt.notes;
-  if (quilt.imageUrl !== undefined) row.image_url = quilt.imageUrl;
-  if (quilt.thumbnailUrl !== undefined) row.thumbnail_url = quilt.thumbnailUrl;
   if (quilt.mainImage !== undefined) row.main_image = quilt.mainImage;
   if (quilt.attachmentImages !== undefined) row.attachment_images = quilt.attachmentImages;
   if (quilt.createdAt !== undefined) row.created_at = quilt.createdAt.toISOString();
@@ -175,46 +153,6 @@ export function usageRecordToRow(record: Partial<UsageRecord>): Partial<UsageRec
   }
   if (record.usageType !== undefined) row.usage_type = record.usageType;
   if (record.notes !== undefined) row.notes = record.notes;
-  if (record.createdAt !== undefined) row.created_at = record.createdAt.toISOString();
-  if (record.updatedAt !== undefined) row.updated_at = record.updatedAt.toISOString();
-
-  return row;
-}
-
-/**
- * Convert a database row to a MaintenanceRecord application model
- */
-export function rowToMaintenanceRecord(row: MaintenanceRecordRow): MaintenanceRecord {
-  return {
-    id: row.id,
-    quiltId: row.quilt_id,
-    maintenanceType: row.maintenance_type,
-    description: row.description,
-    performedAt: new Date(row.performed_at),
-    cost: row.cost,
-    nextDueDate: row.next_due_date ? new Date(row.next_due_date) : null,
-    createdAt: new Date(row.created_at),
-    updatedAt: new Date(row.updated_at),
-  };
-}
-
-/**
- * Convert a MaintenanceRecord application model to a database row (partial for updates)
- */
-export function maintenanceRecordToRow(
-  record: Partial<MaintenanceRecord>
-): Partial<MaintenanceRecordRow> {
-  const row: Partial<MaintenanceRecordRow> = {};
-
-  if (record.id !== undefined) row.id = record.id;
-  if (record.quiltId !== undefined) row.quilt_id = record.quiltId;
-  if (record.maintenanceType !== undefined) row.maintenance_type = record.maintenanceType;
-  if (record.description !== undefined) row.description = record.description;
-  if (record.performedAt !== undefined) row.performed_at = record.performedAt.toISOString();
-  if (record.cost !== undefined) row.cost = record.cost;
-  if (record.nextDueDate !== undefined) {
-    row.next_due_date = record.nextDueDate ? record.nextDueDate.toISOString() : null;
-  }
   if (record.createdAt !== undefined) row.created_at = record.createdAt.toISOString();
   if (record.updatedAt !== undefined) row.updated_at = record.updatedAt.toISOString();
 

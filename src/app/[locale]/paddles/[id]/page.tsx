@@ -1,12 +1,15 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { z } from 'zod';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { auth } from '@/auth';
 import { requirePageModuleAccess } from '@/lib/module-access';
 import { getPaddleAction } from '@/app/actions/paddles';
 import { PaddleDetail } from '@/modules/paddles/ui/PaddleDetail';
 import { PaddleDetailActions } from '../_components/PaddleDetailActions';
+
+const uuidSchema = z.uuid();
 
 export default async function PaddleDetailPage({
   params,
@@ -15,12 +18,19 @@ export default async function PaddleDetailPage({
 }) {
   const { locale, id } = await params;
   requirePageModuleAccess(await auth(), 'paddles');
-  const t = await getTranslations({ locale, namespace: 'common' });
 
+  if (!uuidSchema.safeParse(id).success) {
+    notFound();
+  }
+
+  const t = await getTranslations({ locale, namespace: 'common' });
   const result = await getPaddleAction(id);
 
   if (!result.success) {
-    notFound();
+    if (result.error.code === 'NOT_FOUND' || result.error.code === 'VALIDATION_FAILED') {
+      notFound();
+    }
+    throw new Error(result.error.message);
   }
 
   return (

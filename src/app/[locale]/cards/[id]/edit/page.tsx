@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 import { getCardAction } from '@/app/actions/cards';
 import { EditCardForm } from '../../components/EditCardForm';
 import { getTranslations } from 'next-intl/server';
@@ -16,13 +17,23 @@ interface EditCardPageProps {
   }>;
 }
 
+const uuidSchema = z.uuid();
+
 export default async function EditCardPage({ params }: EditCardPageProps) {
   requirePageModuleAccess(await auth(), 'cards');
   const { id } = await params;
+
+  if (!uuidSchema.safeParse(id).success) {
+    notFound();
+  }
+
   const result = await getCardAction(id);
   const t = await getTranslations('cards.form');
 
   if (!result.success) {
+    if (result.error.code === 'NOT_FOUND' || result.error.code === 'VALIDATION_FAILED') {
+      notFound();
+    }
     throw new Error(result.error.message);
   }
 
@@ -45,13 +56,23 @@ export default async function EditCardPage({ params }: EditCardPageProps) {
     series: card.series ?? undefined,
     cardNumber: card.cardNumber ?? undefined,
     gradingCompany: card.gradingCompany ?? 'UNGRADED',
-    grade: card.grade ? Number(card.grade) : undefined,
+    grade: card.grade !== null && card.grade !== undefined ? Number(card.grade) : undefined,
     certificationNumber: card.certificationNumber ?? undefined,
-    purchasePrice: card.purchasePrice ? Number(card.purchasePrice) : undefined,
+    purchasePrice:
+      card.purchasePrice !== null && card.purchasePrice !== undefined
+        ? Number(card.purchasePrice)
+        : undefined,
     purchaseDate: formatDateForInput(card.purchaseDate),
-    currentValue: card.currentValue ? Number(card.currentValue) : undefined,
-    estimatedValue: card.estimatedValue ? Number(card.estimatedValue) : undefined,
-    soldPrice: card.soldPrice ? Number(card.soldPrice) : undefined,
+    currentValue:
+      card.currentValue !== null && card.currentValue !== undefined
+        ? Number(card.currentValue)
+        : undefined,
+    estimatedValue:
+      card.estimatedValue !== null && card.estimatedValue !== undefined
+        ? Number(card.estimatedValue)
+        : undefined,
+    soldPrice:
+      card.soldPrice !== null && card.soldPrice !== undefined ? Number(card.soldPrice) : undefined,
     soldDate: formatDateForInput(card.soldDate),
     valuationDate: formatDateForInput(card.lastValueUpdate),
     isAutographed: card.isAutographed,

@@ -1,12 +1,22 @@
+import { randomUUID } from 'node:crypto';
 import packageJson from '../../../package.json';
 
 import { countQuilts } from '@/lib/data/quilts';
 import { getSimpleUsageStats } from '@/lib/data/stats';
-import { systemSettingsRepository } from '@/lib/repositories/system-settings.repository';
-import { authAccount, authSession, db, type Tx, users, quilts, usageRecords } from '@/db';
+import {
+  authAccount,
+  authSession,
+  db,
+  type Tx,
+  users,
+  quilts,
+  usageRecords,
+  systemSettings,
+} from '@/db';
 import { hashPassword, verifyPassword } from '@/lib/auth/password';
+import { dbLogger } from '@/lib/logger';
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { settingsCacheTags } from '@/modules/core/cache-tags';
 
 import type {
@@ -31,6 +41,111 @@ export interface CardSettingsData {
 
 export type UpdateCardSettingsData = CardSettingsData;
 
+// ============================================================================
+// System Settings Low-Level Helpers (replaces legacy SystemSettingsRepository)
+// ============================================================================
+
+export async function getSetting(key: string, tx?: Tx): Promise<string | null> {
+  const d = tx || db;
+  const rows = await d
+    .select({ value: systemSettings.value })
+    .from(systemSettings)
+    .where(eq(systemSettings.key, key))
+    .limit(1);
+
+  return rows[0]?.value || null;
+}
+
+export async function setSetting(
+  key: string,
+  value: string,
+  description?: string,
+  tx?: Tx
+): Promise<void> {
+  const d = tx || db;
+  const now = new Date();
+
+  await d
+    .insert(systemSettings)
+    .values({
+      id: randomUUID(),
+      key,
+      value,
+      description: description ?? null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: systemSettings.key,
+      set: {
+        value,
+        description:
+          description !== undefined
+            ? description
+            : sql`COALESCE(${description ?? null}::text, system_settings.description)`,
+        updatedAt: now,
+      },
+    });
+
+  dbLogger.info('Setting updated', { key });
+}
+
+export async function getAllSettings(tx?: Tx): Promise<Record<string, string>> {
+  const d = tx || db;
+  const rows = await d
+    .select({ key: systemSettings.key, value: systemSettings.value })
+    .from(systemSettings);
+
+  const settings: Record<string, string> = {};
+  for (const row of rows) {
+    settings[row.key] = row.value;
+  }
+
+  return settings;
+}
+
+export async function deleteSetting(key: string, tx?: Tx): Promise<boolean> {
+  const d = tx || db;
+  const result = await d
+    .delete(systemSettings)
+    .where(eq(systemSettings.key, key))
+    .returning({ key: systemSettings.key });
+
+  const success = result.length > 0;
+  if (success) {
+    dbLogger.info('Setting deleted', { key });
+  }
+  return success;
+}
+
+export async function getAzureOpenAIConfig(tx?: Tx) {
+  const [apiKey, endpoint, deployment] = await Promise.all([
+    getSetting('azure_openai_api_key', tx),
+    getSetting('azure_openai_endpoint', tx),
+    getSetting('azure_openai_deployment', tx),
+  ]);
+
+  return { apiKey, endpoint, deployment };
+}
+
+export async function getEbayApiConfig(tx?: Tx) {
+  const [appId, certId, devId] = await Promise.all([
+    getSetting('ebay_app_id', tx),
+    getSetting('ebay_cert_id', tx),
+    getSetting('ebay_dev_id', tx),
+  ]);
+
+  return { appId, certId, devId };
+}
+
+export async function getRapidApiKey(tx?: Tx): Promise<string | null> {
+  return getSetting('rapid_api_key', tx);
+}
+
+export async function getTavilyApiKey(tx?: Tx): Promise<string | null> {
+  return getSetting('tavily_api_key', tx);
+}
+
 export async function getAppSettings(): Promise<AppSettings> {
   'use cache';
   cacheLife('moduleItem');
@@ -41,13 +156,13 @@ export async function getAppSettings(): Promise<AppSettings> {
 
 async function readAppSettings(tx?: Tx): Promise<AppSettings> {
   const [appName, doubleClickAction, usageDoubleClickAction] = await Promise.all([
-    systemSettingsRepository.getAppName(tx),
-    systemSettingsRepository.getDoubleClickAction(tx),
-    systemSettingsRepository.getUsageDoubleClickAction(tx),
+    getSetting('app_name', tx),
+    getSetting('double_click_action', tx),
+    getSetting('usage_double_click_action', tx),
   ]);
 
   return {
-    appName,
+    appName: appName || 'QMS - Quilt Management System',
     language: 'zh',
     itemsPerPage: 25,
     defaultView: 'list',
@@ -59,10 +174,10 @@ async function readAppSettings(tx?: Tx): Promise<AppSettings> {
 
 export async function getCardSettings(): Promise<CardSettingsData> {
   const [azureConfig, ebayConfig, rapidApiKey, tavilyApiKey] = await Promise.all([
-    systemSettingsRepository.getAzureOpenAIConfig(),
-    systemSettingsRepository.getEbayApiConfig(),
-    systemSettingsRepository.getRapidApiKey(),
-    systemSettingsRepository.getTavilyApiKey(),
+    getAzureOpenAIConfig(),
+    getEbayApiConfig(),
+    getRapidApiKey(),
+    getTavilyApiKey(),
   ]);
 
   return {
@@ -80,27 +195,26 @@ export async function getCardSettings(): Promise<CardSettingsData> {
 export async function updateCardSettings(input: UpdateCardSettingsData): Promise<CardSettingsData> {
   const settings = await db.transaction(async tx => {
     await Promise.all([
-      systemSettingsRepository.updateAzureOpenAIConfig(
-        {
-          apiKey: input.azureOpenAIApiKey,
-          endpoint: input.azureOpenAIEndpoint,
-          deployment: input.azureOpenAIDeployment,
-        },
+      setSetting('azure_openai_api_key', input.azureOpenAIApiKey, 'Azure OpenAI API Key', tx),
+      setSetting('azure_openai_endpoint', input.azureOpenAIEndpoint, 'Azure OpenAI Endpoint', tx),
+      setSetting(
+        'azure_openai_deployment',
+        input.azureOpenAIDeployment,
+        'Azure OpenAI Deployment Name',
         tx
       ),
-      systemSettingsRepository.updateEbayApiConfig(
-        { appId: input.ebayAppId, certId: input.ebayCertId, devId: input.ebayDevId },
-        tx
-      ),
-      systemSettingsRepository.updateRapidApiKey(input.rapidApiKey, tx),
-      systemSettingsRepository.updateTavilyApiKey(input.tavilyApiKey, tx),
+      setSetting('ebay_app_id', input.ebayAppId, 'eBay App ID (Client ID)', tx),
+      setSetting('ebay_cert_id', input.ebayCertId, 'eBay Cert ID (Client Secret)', tx),
+      setSetting('ebay_dev_id', input.ebayDevId, 'eBay Dev ID', tx),
+      setSetting('rapid_api_key', input.rapidApiKey, 'Rapid API Key for NBA API Free Data', tx),
+      setSetting('tavily_api_key', input.tavilyApiKey, 'Tavily API Key for Player Stats AI', tx),
     ]);
 
     const [azureConfig, ebayConfig, rapidApiKey, tavilyApiKey] = await Promise.all([
-      systemSettingsRepository.getAzureOpenAIConfig(tx),
-      systemSettingsRepository.getEbayApiConfig(tx),
-      systemSettingsRepository.getRapidApiKey(tx),
-      systemSettingsRepository.getTavilyApiKey(tx),
+      getAzureOpenAIConfig(tx),
+      getEbayApiConfig(tx),
+      getRapidApiKey(tx),
+      getTavilyApiKey(tx),
     ]);
 
     return {
@@ -115,30 +229,40 @@ export async function updateCardSettings(input: UpdateCardSettingsData): Promise
     };
   });
 
-  revalidateTag(settingsCacheTags.root, 'max');
+  revalidateTag(settingsCacheTags.root, { expire: 0 });
   return settings;
 }
 
 export async function updateAppSettings(input: UpdateAppSettingsInput): Promise<AppSettings> {
   const settings = await db.transaction(async tx => {
     if (input.appName !== undefined) {
-      await systemSettingsRepository.updateAppName(input.appName, tx);
+      await setSetting('app_name', input.appName, 'Application display name', tx);
     }
 
     if (input.doubleClickAction !== undefined) {
-      await systemSettingsRepository.updateDoubleClickAction(input.doubleClickAction, tx);
+      await setSetting(
+        'double_click_action',
+        input.doubleClickAction,
+        'Double click behavior in quilt list',
+        tx
+      );
     }
 
     if (input.usageDoubleClickAction !== undefined) {
-      await systemSettingsRepository.updateUsageDoubleClickAction(input.usageDoubleClickAction, tx);
+      await setSetting(
+        'usage_double_click_action',
+        input.usageDoubleClickAction,
+        'Double click behavior in usage record list',
+        tx
+      );
     }
 
     return readAppSettings(tx);
   });
 
-  revalidateTag(settingsCacheTags.root, 'max');
-  revalidateTag(settingsCacheTags.slice('scope', 'app'), 'max');
-  revalidateTag(settingsCacheTags.slice('scope', 'system-info'), 'max');
+  revalidateTag(settingsCacheTags.root, { expire: 0 });
+  revalidateTag(settingsCacheTags.slice('scope', 'app'), { expire: 0 });
+  revalidateTag(settingsCacheTags.slice('scope', 'system-info'), { expire: 0 });
 
   return settings;
 }

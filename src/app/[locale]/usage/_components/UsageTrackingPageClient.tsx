@@ -132,13 +132,31 @@ export function UsageTrackingPageClient({
 
   const renderSortIcon = (field: string) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" />;
+      return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" aria-hidden="true" />;
     }
 
     return sortDirection === 'asc' ? (
-      <ArrowUp className="ml-1 h-3 w-3" />
+      <ArrowUp className="ml-1 h-3 w-3" aria-hidden="true" />
     ) : (
-      <ArrowDown className="ml-1 h-3 w-3" />
+      <ArrowDown className="ml-1 h-3 w-3" aria-hidden="true" />
+    );
+  };
+
+  const renderSortableHead = (field: string, label: string) => {
+    const isSorted = sortField === field;
+    const ariaSort = isSorted ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined;
+
+    return (
+      <TableHead scope="col" aria-sort={ariaSort} className="h-12 p-0 text-center font-medium">
+        <button
+          type="button"
+          onClick={() => handleSort(field)}
+          className="flex h-full w-full cursor-pointer select-none items-center justify-center px-3 text-muted-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        >
+          <span>{label}</span>
+          {renderSortIcon(field)}
+        </button>
+      </TableHead>
     );
   };
 
@@ -225,61 +243,16 @@ export function UsageTrackingPageClient({
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">
+                {renderSortableHead('itemNumber', t('quilts.table.itemNumber'))}
+                {renderSortableHead('quiltName', t('quilts.views.name'))}
+                {renderSortableHead('startedAt', t('usage.labels.started'))}
+                {renderSortableHead('endedAt', t('usage.labels.ended'))}
+                {renderSortableHead('duration', t('usage.labels.duration'))}
+                {renderSortableHead('isActive', t('quilts.table.status'))}
                 <TableHead
-                  className="h-12 cursor-pointer select-none text-center font-medium text-muted-foreground transition-colors hover:bg-muted/80"
-                  onClick={() => handleSort('itemNumber')}
+                  scope="col"
+                  className="h-12 text-center font-medium text-muted-foreground"
                 >
-                  <div className="flex items-center justify-center">
-                    {t('quilts.table.itemNumber')}
-                    {renderSortIcon('itemNumber')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="h-12 cursor-pointer select-none text-center font-medium text-muted-foreground transition-colors hover:bg-muted/80"
-                  onClick={() => handleSort('quiltName')}
-                >
-                  <div className="flex items-center justify-center">
-                    {t('quilts.views.name')}
-                    {renderSortIcon('quiltName')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="h-12 cursor-pointer select-none text-center font-medium text-muted-foreground transition-colors hover:bg-muted/80"
-                  onClick={() => handleSort('startedAt')}
-                >
-                  <div className="flex items-center justify-center">
-                    {t('usage.labels.started')}
-                    {renderSortIcon('startedAt')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="h-12 cursor-pointer select-none text-center font-medium text-muted-foreground transition-colors hover:bg-muted/80"
-                  onClick={() => handleSort('endedAt')}
-                >
-                  <div className="flex items-center justify-center">
-                    {t('usage.labels.ended')}
-                    {renderSortIcon('endedAt')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="h-12 cursor-pointer select-none text-center font-medium text-muted-foreground transition-colors hover:bg-muted/80"
-                  onClick={() => handleSort('duration')}
-                >
-                  <div className="flex items-center justify-center">
-                    {t('usage.labels.duration')}
-                    {renderSortIcon('duration')}
-                  </div>
-                </TableHead>
-                <TableHead
-                  className="h-12 cursor-pointer select-none text-center font-medium text-muted-foreground transition-colors hover:bg-muted/80"
-                  onClick={() => handleSort('isActive')}
-                >
-                  <div className="flex items-center justify-center">
-                    {t('quilts.table.status')}
-                    {renderSortIcon('isActive')}
-                  </div>
-                </TableHead>
-                <TableHead className="h-12 text-center font-medium text-muted-foreground">
                   {t('quilts.views.actions')}
                 </TableHead>
               </TableRow>
@@ -343,6 +316,8 @@ export function UsageTrackingPageClient({
                             color: record.color,
                             isActive: record.isActive,
                           }}
+                          onUpdate={() => router.refresh()}
+                          onDelete={() => router.refresh()}
                           trigger={
                             <Button variant="ghost" size="sm" data-action="edit">
                               <Edit className="h-4 w-4" />

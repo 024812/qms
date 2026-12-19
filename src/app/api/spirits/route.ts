@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { createSpiritAction, getSpiritsAction } from '@/app/actions/spirits';
 import { actionResultToApiResponse } from '@/lib/api/action-response';
 import { createBadRequestResponse, createSuccessResponse } from '@/lib/api/response';
+import { rateLimiters, withRateLimit } from '@/lib/rate-limit';
 import { sanitizeSearchQuery } from '@/lib/sanitization';
 import type { SpiritSearchInput } from '@/modules/spirits/schema';
 
@@ -89,37 +90,41 @@ function parseSearchInput(request: NextRequest): SpiritSearchInput {
 }
 
 export async function GET(request: NextRequest) {
-  const searchInput = parseSearchInput(request);
-  const result = await getSpiritsAction(searchInput);
+  return withRateLimit(request, rateLimiters.api, async () => {
+    const searchInput = parseSearchInput(request);
+    const result = await getSpiritsAction(searchInput);
 
-  if (!result.success) {
-    return actionResultToApiResponse(result);
-  }
-
-  return createSuccessResponse(
-    { spirits: result.data.spirits },
-    {
-      total: result.data.total,
-      limit: searchInput.take,
-      hasMore: result.data.hasMore,
+    if (!result.success) {
+      return actionResultToApiResponse(result);
     }
-  );
+
+    return createSuccessResponse(
+      { spirits: result.data.spirits },
+      {
+        total: result.data.total,
+        limit: searchInput.take,
+        hasMore: result.data.hasMore,
+      }
+    );
+  });
 }
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
+  return withRateLimit(request, rateLimiters.api, async () => {
+    let body: unknown;
 
-  try {
-    body = await request.json();
-  } catch {
-    return createBadRequestResponse('Request body must be valid JSON');
-  }
-
-  return actionResultToApiResponse(
-    await createSpiritAction(body as Parameters<typeof createSpiritAction>[0]),
-    {
-      status: 201,
-      mapData: spirit => ({ spirit }),
+    try {
+      body = await request.json();
+    } catch {
+      return createBadRequestResponse('Request body must be valid JSON');
     }
-  );
+
+    return actionResultToApiResponse(
+      await createSpiritAction(body as Parameters<typeof createSpiritAction>[0]),
+      {
+        status: 201,
+        mapData: spirit => ({ spirit }),
+      }
+    );
+  });
 }

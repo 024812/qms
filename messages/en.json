@@ -1153,6 +1153,7 @@
     "enums": {
       "sport": {
         "BASKETBALL": "Basketball",
+        "SOCCER": "Soccer",
         "FOOTBALL": "Football",
         "BASEBALL": "Baseball",
         "HOCKEY": "Hockey",
@@ -2326,6 +2327,17 @@
     "notRecorded": "Not recorded",
     "createdAt": "Created",
     "updatedAt": "Updated",
+    "imageUpload": {
+      "upload": "Upload Image",
+      "uploading": "Compressing...",
+      "uploadFailed": "Image upload failed",
+      "maxReached": "Up to {max} images allowed",
+      "remove": "Remove image",
+      "addUrl": "Add image URL",
+      "urlPlaceholder": "Or paste image URL (https://...)",
+      "uploadedPlaceholder": "Compressed image attached (paste URL to replace)",
+      "previewAlt": "Image preview {index}"
+    },
     "years": "yrs",
     "pagination": {
       "prev": "Previous",

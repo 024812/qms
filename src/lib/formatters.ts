@@ -131,6 +131,49 @@ export function formatCurrency(value: number, language: Language, currency?: str
   }
 }
 
+export interface FormatOptionalCurrencyOptions {
+  currency?: 'CNY' | 'USD';
+  locale?: string;
+  minimumFractionDigits?: number;
+  maximumFractionDigits?: number;
+  fallback?: string;
+}
+
+/**
+ * Canonical nullable currency formatter shared across all collection modules.
+ * Preserves explicit `0` amounts instead of treating `0` as missing.
+ */
+export function formatOptionalCurrency(
+  value: number | string | null | undefined,
+  options: FormatOptionalCurrencyOptions = {}
+): string {
+  const {
+    currency = 'CNY',
+    locale = currency === 'USD' ? 'en-US' : 'zh-CN',
+    minimumFractionDigits = 2,
+    maximumFractionDigits = 2,
+    fallback = '-',
+  } = options;
+
+  if (value === null || value === undefined || value === '') {
+    return fallback;
+  }
+
+  const numeric = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(numeric)) {
+    return fallback;
+  }
+
+  const symbol = currency === 'USD' ? '$' : '¥';
+  const sign = numeric < 0 ? '-' : '';
+  const formatted = Math.abs(numeric).toLocaleString(locale, {
+    minimumFractionDigits,
+    maximumFractionDigits,
+  });
+
+  return `${sign}${symbol}${formatted}`;
+}
+
 /**
  * Format a number as a percentage
  */

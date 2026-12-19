@@ -409,6 +409,16 @@
   }
 }
 
+/* Guarantee WCAG/touch-friendly 44px hit targets on touch-primary (coarse pointer) devices */
+@media (pointer: coarse) {
+  button[data-slot='button'][data-size='icon'],
+  button[data-slot='button'][data-size='icon-sm'],
+  button[data-slot='button'][data-size='sm'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 /* Legacy WebKit scrollbar fallback scoped strictly to browsers lacking scrollbar-color */
 @supports not (scrollbar-color: auto) {
   :root::-webkit-scrollbar {

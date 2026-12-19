@@ -8,6 +8,7 @@
  */
 
 import { z } from 'zod';
+import { formatOptionalCurrency } from '@/lib/formatters';
 import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 
 // ============================================================================
@@ -387,8 +388,7 @@ export type UpdateMapInput = z.infer<typeof UpdateMapInputSchema>;
  * Format currency value
  */
 export function formatCurrency(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '-';
-  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatOptionalCurrency(value, { currency: 'CNY', locale: 'zh-CN' });
 }
 
 /**

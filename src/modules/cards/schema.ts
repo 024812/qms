@@ -8,6 +8,7 @@
  */
 
 import { z } from 'zod';
+import { formatOptionalCurrency } from '@/lib/formatters';
 
 // ============================================================================
 // Enum Definitions
@@ -16,6 +17,8 @@ import { z } from 'zod';
 /**
  * Sport types supported
  */
+export const CARD_SPORTS = ['BASKETBALL', 'SOCCER', 'OTHER'] as const;
+
 export const SportType = {
   BASKETBALL: 'BASKETBALL',
   SOCCER: 'SOCCER',
@@ -24,11 +27,13 @@ export const SportType = {
 
 export type SportType = (typeof SportType)[keyof typeof SportType];
 
-export const SportTypeSchema = z.enum(['BASKETBALL', 'SOCCER', 'OTHER']);
+export const SportTypeSchema = z.enum(CARD_SPORTS);
 
 /**
  * Card condition/grading systems
  */
+export const CARD_GRADING_COMPANIES = ['UNGRADED', 'PSA', 'BGS', 'SGC', 'CGC'] as const;
+
 export const GradingCompany = {
   PSA: 'PSA',
   BGS: 'BGS',
@@ -39,11 +44,13 @@ export const GradingCompany = {
 
 export type GradingCompany = (typeof GradingCompany)[keyof typeof GradingCompany];
 
-export const GradingCompanySchema = z.enum(['PSA', 'BGS', 'SGC', 'CGC', 'UNGRADED']);
+export const GradingCompanySchema = z.enum(CARD_GRADING_COMPANIES);
 
 /**
  * Card status
  */
+export const CARD_STATUSES = ['COLLECTION', 'FOR_SALE', 'SOLD', 'GRADING', 'DISPLAY'] as const;
+
 export const CardStatus = {
   COLLECTION: 'COLLECTION',
   FOR_SALE: 'FOR_SALE',
@@ -54,7 +61,7 @@ export const CardStatus = {
 
 export type CardStatus = (typeof CardStatus)[keyof typeof CardStatus];
 
-export const CardStatusSchema = z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'GRADING', 'DISPLAY']);
+export const CardStatusSchema = z.enum(CARD_STATUSES);
 
 // ============================================================================
 // Card Attributes Schema
@@ -334,25 +341,6 @@ export function cardItemToCard(item: CardItem): Card {
 }
 
 // ============================================================================
-// Value History Schema
-// ============================================================================
-
-/**
- * Value history record for tracking card value over time
- */
-export const ValueHistorySchema = z.object({
-  id: z.uuid(),
-  cardId: z.uuid(),
-  value: z.number().min(0),
-  source: z.string().max(100).optional(),
-  recordedAt: z.date(),
-  notes: z.string().max(500).optional(),
-  createdAt: z.date(),
-});
-
-export type ValueHistory = z.infer<typeof ValueHistorySchema>;
-
-// ============================================================================
 // Helper Functions
 // ============================================================================
 
@@ -360,8 +348,7 @@ export type ValueHistory = z.infer<typeof ValueHistorySchema>;
  * Format currency value
  */
 export function formatCurrency(value: number | null | undefined): string {
-  if (value === null || value === undefined) return '-';
-  return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatOptionalCurrency(value, { currency: 'USD', locale: 'en-US' });
 }
 
 /**

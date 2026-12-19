@@ -111,17 +111,7 @@ export const quiltsBlueprint = defineModuleBlueprint({
     {
       path: 'src/app/api/quilts/**',
       status: 'legacy',
-      replacement: '内部读写已经不再依赖 Route Handlers',
-    },
-    {
-      path: 'src/lib/repositories/quilt.repository.ts',
-      status: 'remove-after-migration',
-      replacement: 'src/lib/data/quilts.ts',
-    },
-    {
-      path: 'src/lib/repositories/cached-quilt.repository.ts',
-      status: 'remove-after-migration',
-      replacement: 'src/lib/data/quilts.ts 内部 cacheTag/use cache',
+      replacement: '内部读写已经不再依赖 Route Handlers，仅保留给外部 HTTP 调用方',
     },
   ],
   migrationSteps: [

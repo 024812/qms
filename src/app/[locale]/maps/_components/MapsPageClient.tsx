@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { Loader2, Plus, Search, Trash2 } from 'lucide-react';
@@ -50,7 +50,7 @@ interface MapsPageClientProps {
   initialSearchTerm: string;
 }
 
-const PAGE_SIZE = 20;
+const DEFAULT_PAGE_SIZE = 20;
 
 const MAP_STATUS_BADGE_CLASSES: Record<string, string> = {
   COLLECTION: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
@@ -77,12 +77,17 @@ export function MapsPageClient({
   const [isBatchDeleting, setIsBatchDeleting] = useState(false);
   const showSoldSwitchId = useId();
 
+  useEffect(() => {
+    setSearchTerm(initialSearchTerm);
+  }, [initialSearchTerm]);
+
   const formFields = useLocalizedFields('maps', mapsModule.formFields);
 
+  const pageSize = Math.max(1, initialSearchParams?.take ?? DEFAULT_PAGE_SIZE);
   const includeSold = Boolean(initialSearchParams?.filters?.includeSold);
   const currentOffset = initialSearchParams?.skip ?? 0;
-  const currentPage = Math.floor(currentOffset / PAGE_SIZE) + 1;
-  const totalPages = Math.max(1, Math.ceil(initialData.total / PAGE_SIZE));
+  const currentPage = Math.floor(currentOffset / pageSize) + 1;
+  const totalPages = Math.max(1, Math.ceil(initialData.total / pageSize));
 
   const updateUrl = (params: Record<string, string | undefined>) => {
     const search = new URLSearchParams();
@@ -94,6 +99,7 @@ export function MapsPageClient({
       material: initialSearchParams?.filters?.material,
       region: initialSearchParams?.filters?.region,
       country: initialSearchParams?.filters?.country,
+      limit: pageSize !== DEFAULT_PAGE_SIZE ? String(pageSize) : undefined,
       sortBy: initialSearchParams?.sortBy,
       sortOrder: initialSearchParams?.sortOrder,
       ...params,
@@ -125,7 +131,7 @@ export function MapsPageClient({
   };
 
   const handlePageChange = (page: number) => {
-    updateUrl({ offset: String((page - 1) * PAGE_SIZE) });
+    updateUrl({ offset: String((page - 1) * pageSize) });
   };
 
   const toggleMapSelection = (id: string) => {
@@ -162,15 +168,27 @@ export function MapsPageClient({
 
     setIsBatchDeleting(true);
     try {
-      const results = await Promise.all(Array.from(selectedMapIds).map(id => deleteMapAction(id)));
-      const failed = results.find(result => !result.success);
-      if (failed && !failed.success) {
-        throw new Error(failed.error.message);
+      const ids = Array.from(selectedMapIds);
+      const settled = await Promise.all(
+        ids.map(async id => ({ id, result: await deleteMapAction(id) }))
+      );
+      const deletedIds = settled.filter(entry => entry.result.success).map(entry => entry.id);
+      const failedEntry = settled.find(entry => !entry.result.success);
+
+      if (deletedIds.length > 0) {
+        router.refresh();
       }
+
+      if (failedEntry && !failedEntry.result.success) {
+        if (deletedIds.length > 0) {
+          setSelectedMapIds(new Set(ids.filter(id => !deletedIds.includes(id))));
+        }
+        throw new Error(failedEntry.result.error.message);
+      }
+
       toast.success(ta('deletedSuccessfully'));
       setSelectedMapIds(new Set());
       setBatchDeleteDialogOpen(false);
-      router.refresh();
     } catch (error) {
       toast.error(ta('failedToDelete'), error instanceof Error ? error.message : undefined);
     } finally {
@@ -344,6 +362,7 @@ export function MapsPageClient({
                       <img
                         src={map.mainImage}
                         alt={map.name}
+                        loading="lazy"
                         className="h-48 w-full rounded object-cover"
                       />
                     </div>

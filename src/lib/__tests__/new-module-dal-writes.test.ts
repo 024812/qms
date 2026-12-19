@@ -201,9 +201,9 @@ describe('new-module DAL write contracts', () => {
 
         await entry.callUpdate();
 
-        expect(revalidateTagMock).toHaveBeenCalledWith(entry.tags.root, 'max');
-        expect(revalidateTagMock).toHaveBeenCalledWith(entry.tags.list, 'max');
-        expect(revalidateTagMock).toHaveBeenCalledWith(entry.tags.item('row-1'), 'max');
+        expect(revalidateTagMock).toHaveBeenCalledWith(entry.tags.root, { expire: 0 });
+        expect(revalidateTagMock).toHaveBeenCalledWith(entry.tags.list, { expire: 0 });
+        expect(revalidateTagMock).toHaveBeenCalledWith(entry.tags.item('row-1'), { expire: 0 });
       });
 
       it('invalidates the previous and the new value of every changed dimension', async () => {

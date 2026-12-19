@@ -10,6 +10,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getQuiltAction, getQuiltsAction } from '@/app/actions/quilts';
+import { unwrapActionResult } from '@/lib/api/action-result';
 import type { Quilt, QuiltSearchInput } from '@/lib/validations/quilt';
 import { quiltsQueryKeys } from '@/modules/quilts/blueprint';
 
@@ -25,15 +26,7 @@ export function useQuilts(
 ) {
   return useQuery({
     queryKey: quiltsQueryKeys.list(searchParams ?? {}),
-    queryFn: async () => {
-      const result = await getQuiltsAction(searchParams);
-
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-
-      return result.data;
-    },
+    queryFn: async () => unwrapActionResult(await getQuiltsAction(searchParams)),
     ...(options?.initialData ? { initialData: options.initialData } : {}),
     placeholderData: previousData => previousData,
     staleTime: 60000,
@@ -43,15 +36,7 @@ export function useQuilts(
 export function useQuilt(id: string) {
   return useQuery({
     queryKey: quiltsQueryKeys.item(id),
-    queryFn: async () => {
-      const result = await getQuiltAction(id);
-
-      if (!result.success) {
-        throw new Error(result.error.message);
-      }
-
-      return result.data;
-    },
+    queryFn: async () => unwrapActionResult(await getQuiltAction(id)),
     enabled: !!id,
   });
 }

@@ -1,5 +1,5 @@
+import { auth } from '@/auth';
 import {
-  getAppSettingsAction,
   getDatabaseStatsAction,
   listUserApiKeysAction,
   getSystemInfoAction,
@@ -12,20 +12,21 @@ import { SettingsPageClient } from './_components/SettingsPageClient';
 export default async function SettingsPage() {
   await connection();
 
-  const [appSettingsResult, databaseStatsResult, systemInfoResult, apiKeysResult, activeModules] =
-    await Promise.all([
-      getAppSettingsAction(),
-      getDatabaseStatsAction(),
-      getSystemInfoAction(),
-      listUserApiKeysAction(),
-      getUserActiveModules().catch(() => []),
-    ]);
+  const session = await auth();
+  const isAdmin = session?.user?.role === 'admin';
+
+  const [databaseStatsResult, systemInfoResult, apiKeysResult, activeModules] = await Promise.all([
+    isAdmin ? getDatabaseStatsAction() : Promise.resolve(null),
+    isAdmin ? getSystemInfoAction() : Promise.resolve(null),
+    listUserApiKeysAction(),
+    getUserActiveModules().catch(() => []),
+  ]);
 
   return (
     <SettingsPageClient
-      initialAppSettings={appSettingsResult.success ? appSettingsResult.data : null}
-      initialDatabaseStats={databaseStatsResult.success ? databaseStatsResult.data : null}
-      initialSystemInfo={systemInfoResult.success ? systemInfoResult.data : null}
+      isAdmin={isAdmin}
+      initialDatabaseStats={databaseStatsResult?.success ? databaseStatsResult.data : null}
+      initialSystemInfo={systemInfoResult?.success ? systemInfoResult.data : null}
       initialApiKeys={apiKeysResult.success ? apiKeysResult.data : []}
       initialActiveModules={activeModules}
     />

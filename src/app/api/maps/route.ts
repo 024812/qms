@@ -3,6 +3,7 @@ import { NextRequest } from 'next/server';
 import { createMapAction, getMapsAction } from '@/app/actions/maps';
 import { actionResultToApiResponse } from '@/lib/api/action-response';
 import { createBadRequestResponse, createSuccessResponse } from '@/lib/api/response';
+import { rateLimiters, withRateLimit } from '@/lib/rate-limit';
 import { sanitizeSearchQuery } from '@/lib/sanitization';
 import type { MapType, MapStatus, MapMaterial } from '@/modules/maps/schema';
 
@@ -54,6 +55,8 @@ function parseSearchInput(request: NextRequest) {
   const material = getStringParam(searchParams, 'material');
   const region = getStringParam(searchParams, 'region');
   const country = getStringParam(searchParams, 'country');
+  const province = getStringParam(searchParams, 'province');
+  const city = getStringParam(searchParams, 'city');
 
   return {
     filters: {
@@ -63,6 +66,8 @@ function parseSearchInput(request: NextRequest) {
       ...(material ? { material: material as MapMaterial } : {}),
       ...(region ? { region } : {}),
       ...(country ? { country } : {}),
+      ...(province ? { province } : {}),
+      ...(city ? { city } : {}),
       ...(search ? { search: sanitizeSearchQuery(search) } : {}),
     },
     sortBy,
@@ -73,37 +78,41 @@ function parseSearchInput(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const searchInput = parseSearchInput(request);
-  const result = await getMapsAction(searchInput);
+  return withRateLimit(request, rateLimiters.api, async () => {
+    const searchInput = parseSearchInput(request);
+    const result = await getMapsAction(searchInput);
 
-  if (!result.success) {
-    return actionResultToApiResponse(result);
-  }
-
-  return createSuccessResponse(
-    { maps: result.data.maps },
-    {
-      total: result.data.total,
-      limit: searchInput.take,
-      hasMore: result.data.hasMore,
+    if (!result.success) {
+      return actionResultToApiResponse(result);
     }
-  );
+
+    return createSuccessResponse(
+      { maps: result.data.maps },
+      {
+        total: result.data.total,
+        limit: searchInput.take,
+        hasMore: result.data.hasMore,
+      }
+    );
+  });
 }
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
+  return withRateLimit(request, rateLimiters.api, async () => {
+    let body: unknown;
 
-  try {
-    body = await request.json();
-  } catch {
-    return createBadRequestResponse('Request body must be valid JSON');
-  }
-
-  return actionResultToApiResponse(
-    await createMapAction(body as Parameters<typeof createMapAction>[0]),
-    {
-      status: 201,
-      mapData: map => ({ map }),
+    try {
+      body = await request.json();
+    } catch {
+      return createBadRequestResponse('Request body must be valid JSON');
     }
-  );
+
+    return actionResultToApiResponse(
+      await createMapAction(body as Parameters<typeof createMapAction>[0]),
+      {
+        status: 201,
+        mapData: map => ({ map }),
+      }
+    );
+  });
 }

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import crypto from 'crypto';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, lt } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
@@ -19,7 +19,7 @@ import {
 } from '@/lib/api/response';
 import { zodFieldErrors } from '@/lib/api/action-result';
 import { ConflictError, RecordNotFoundError } from '@/lib/data/errors';
-import { getCardById, getCards, saveCard } from '@/lib/data/cards';
+import { getCardById, getCards, saveCard, updateCard } from '@/lib/data/cards';
 import {
   countAntiques,
   createAntique,
@@ -61,8 +61,14 @@ import {
 } from '@/lib/data/usage';
 import { attachmentImagesSchema, imageReferenceSchema } from '@/lib/validations/image';
 import { QUILT_STATUSES, createQuiltSchema, updateQuiltSchema } from '@/lib/validations/quilt';
+import { ANTIQUE_CATEGORIES, ANTIQUE_STATUSES } from '@/modules/antiques/schema';
+import { CARD_GRADING_COMPANIES, CARD_SPORTS, CARD_STATUSES } from '@/modules/cards/schema';
+import { MAP_MATERIALS, MAP_STATUSES, MAP_TYPES } from '@/modules/maps/schema';
+import { HANDLE_TYPES, PADDLE_STATUSES } from '@/modules/paddles/schema';
+import { BOTTLE_STATUSES, SPIRIT_STATUSES, SPIRIT_TYPES } from '@/modules/spirits/schema';
 
 const MAX_AGENT_REQUEST_CHARS = 1024 * 1024;
+const IDEMPOTENCY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 class AgentValidationError extends Error {
   readonly fieldErrors: Record<string, string[]>;
@@ -192,9 +198,9 @@ const usageEndSchema = z.object({
 
 const cardSearchSchema = z.object({
   search: z.string().optional(),
-  sport: z.enum(['BASKETBALL', 'SOCCER', 'OTHER']).optional(),
-  gradingCompany: z.enum(['UNGRADED', 'PSA', 'BGS', 'SGC', 'CGC']).optional(),
-  status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'GRADING', 'DISPLAY']).optional(),
+  sport: z.enum(CARD_SPORTS).optional(),
+  gradingCompany: z.enum(CARD_GRADING_COMPANIES).optional(),
+  status: z.enum(CARD_STATUSES).optional(),
   includeSold: z.boolean().optional(),
   page: z.coerce.number().int().positive().optional(),
   pageSize: z.coerce.number().int().positive().max(100).optional(),
@@ -203,14 +209,14 @@ const cardSearchSchema = z.object({
 const cardWriteSchema = z.object({
   id: z.string().optional(),
   playerName: z.string().min(1),
-  sport: z.enum(['BASKETBALL', 'SOCCER', 'OTHER']),
+  sport: z.enum(CARD_SPORTS),
   team: z.string().nullable().optional(),
   position: z.string().nullable().optional(),
   year: z.coerce.number().int().min(1900).max(2100),
   brand: z.string().min(1),
   series: z.string().nullable().optional(),
   cardNumber: z.string().nullable().optional(),
-  gradingCompany: z.enum(['UNGRADED', 'PSA', 'BGS', 'SGC', 'CGC']).nullable().optional(),
+  gradingCompany: z.enum(CARD_GRADING_COMPANIES).nullable().optional(),
   grade: z.coerce.number().min(0).max(10).nullable().optional(),
   certificationNumber: z.string().nullable().optional(),
   purchasePrice: z.coerce.number().min(0).nullable().optional(),
@@ -219,18 +225,20 @@ const cardWriteSchema = z.object({
   estimatedValue: z.coerce.number().min(0).nullable().optional(),
   soldPrice: z.coerce.number().min(0).nullable().optional(),
   soldDate: z.string().nullable().optional(),
-  status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'GRADING', 'DISPLAY']).nullable().optional(),
+  status: z.enum(CARD_STATUSES).nullable().optional(),
   location: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
   mainImage: imageReferenceSchema.nullable().optional(),
   attachmentImages: attachmentImagesSchema.nullable().optional(),
 });
 
+const cardUpdateSchema = cardWriteSchema.partial().extend({ id: z.string().min(1) });
+
 const paddleSearchSchema = z.object({
-  status: z.enum(['ACTIVE', 'RETIRED', 'FOR_SALE', 'SOLD', 'DISPLAY']).optional(),
+  status: z.enum(PADDLE_STATUSES).optional(),
   includeSold: z.boolean().optional(),
   bladeBrand: z.string().optional(),
-  handleType: z.enum(['FL', 'ST', 'CS', 'AN']).optional(),
+  handleType: z.enum(HANDLE_TYPES).optional(),
   search: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   offset: z.coerce.number().int().min(0).optional(),
@@ -246,7 +254,7 @@ const paddleWriteSchema = z.object({
   bladeModel: z.string().nullable().optional(),
   bladeWeightG: z.coerce.number().positive().max(250).nullable().optional(),
   thicknessMm: z.coerce.number().positive().max(20).nullable().optional(),
-  handleType: z.enum(['FL', 'ST', 'CS', 'AN']).nullable().optional(),
+  handleType: z.enum(HANDLE_TYPES).nullable().optional(),
   forehandRubber: z.string().nullable().optional(),
   backhandRubber: z.string().nullable().optional(),
   rubberThicknessMm: z.coerce.number().min(0.5).max(4).nullable().optional(),
@@ -258,7 +266,7 @@ const paddleWriteSchema = z.object({
   currentValue: z.coerce.number().min(0).nullable().optional(),
   soldPrice: z.coerce.number().min(0).nullable().optional(),
   soldDate: z.coerce.date().nullable().optional(),
-  status: z.enum(['ACTIVE', 'RETIRED', 'FOR_SALE', 'SOLD', 'DISPLAY']).optional(),
+  status: z.enum(PADDLE_STATUSES).optional(),
   condition: z.string().nullable().optional(),
   location: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
@@ -269,10 +277,8 @@ const paddleWriteSchema = z.object({
 const paddleUpdateSchema = paddleWriteSchema.partial().extend({ id: z.string().min(1) });
 
 const antiqueSearchSchema = z.object({
-  category: z
-    .enum(['JADE', 'WOOD', 'CERAMIC', 'METAL', 'STONE', 'PAPER', 'TOOL', 'OTHER'])
-    .optional(),
-  status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'APPRAISAL']).optional(),
+  category: z.enum(ANTIQUE_CATEGORIES).optional(),
+  status: z.enum(ANTIQUE_STATUSES).optional(),
   includeSold: z.boolean().optional(),
   era: z.string().optional(),
   dynasty: z.string().optional(),
@@ -289,7 +295,7 @@ const antiqueSearchSchema = z.object({
 
 const antiqueWriteSchema = z.object({
   name: z.string().min(1),
-  category: z.enum(['JADE', 'WOOD', 'CERAMIC', 'METAL', 'STONE', 'PAPER', 'TOOL', 'OTHER']),
+  category: z.enum(ANTIQUE_CATEGORIES),
   brand: z.string().nullable().optional(),
   model: z.string().nullable().optional(),
   subCategory: z.string().nullable().optional(),
@@ -315,7 +321,7 @@ const antiqueWriteSchema = z.object({
   estimatedValue: z.coerce.number().min(0).nullable().optional(),
   soldPrice: z.coerce.number().min(0).nullable().optional(),
   soldDate: z.coerce.date().nullable().optional(),
-  status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'APPRAISAL']).optional(),
+  status: z.enum(ANTIQUE_STATUSES).optional(),
   location: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
   mainImage: imageReferenceSchema.nullable().optional(),
@@ -325,22 +331,10 @@ const antiqueWriteSchema = z.object({
 const antiqueUpdateSchema = antiqueWriteSchema.partial().extend({ id: z.string().min(1) });
 
 const mapSearchSchema = z.object({
-  mapType: z
-    .enum([
-      'TOPOGRAPHIC',
-      'ROAD',
-      'CITY',
-      'HISTORICAL',
-      'THEMATIC',
-      'NAUTICAL',
-      'AERONAUTICAL',
-      'ATLAS',
-      'OTHER',
-    ])
-    .optional(),
-  status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED']).optional(),
+  mapType: z.enum(MAP_TYPES).optional(),
+  status: z.enum(MAP_STATUSES).optional(),
   includeSold: z.boolean().optional(),
-  material: z.enum(['PAPER', 'CLOTH', 'DIGITAL', 'OTHER']).optional(),
+  material: z.enum(MAP_MATERIALS).optional(),
   region: z.string().optional(),
   country: z.string().optional(),
   province: z.string().optional(),
@@ -356,17 +350,7 @@ const mapSearchSchema = z.object({
 
 const mapWriteSchema = z.object({
   name: z.string().min(1),
-  mapType: z.enum([
-    'TOPOGRAPHIC',
-    'ROAD',
-    'CITY',
-    'HISTORICAL',
-    'THEMATIC',
-    'NAUTICAL',
-    'AERONAUTICAL',
-    'ATLAS',
-    'OTHER',
-  ]),
+  mapType: z.enum(MAP_TYPES),
   scale: z.string().nullable().optional(),
   publishedYear: z.coerce
     .number()
@@ -392,7 +376,7 @@ const mapWriteSchema = z.object({
   series: z.string().nullable().optional(),
   isbn: z.string().nullable().optional(),
   originalPrice: z.coerce.number().min(0).nullable().optional(),
-  material: z.enum(['PAPER', 'CLOTH', 'DIGITAL', 'OTHER']).optional(),
+  material: z.enum(MAP_MATERIALS).optional(),
   widthCm: z.coerce.number().positive().nullable().optional(),
   heightCm: z.coerce.number().positive().nullable().optional(),
   country: z.string().nullable().optional(),
@@ -406,7 +390,7 @@ const mapWriteSchema = z.object({
   acquiredDate: z.coerce.date().nullable().optional(),
   purchasePrice: z.coerce.number().min(0).nullable().optional(),
   currentValue: z.coerce.number().min(0).nullable().optional(),
-  status: z.enum(['COLLECTION', 'FOR_SALE', 'SOLD', 'DISPLAY', 'FRAMED']).optional(),
+  status: z.enum(MAP_STATUSES).optional(),
   location: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
   mainImage: imageReferenceSchema.nullable().optional(),
@@ -416,22 +400,9 @@ const mapWriteSchema = z.object({
 const mapUpdateSchema = mapWriteSchema.partial().extend({ id: z.string().min(1) });
 
 const spiritSearchSchema = z.object({
-  spiritType: z
-    .enum([
-      'WHISKY',
-      'COGNAC',
-      'BRANDY',
-      'RUM',
-      'VODKA',
-      'GIN',
-      'TEQUILA',
-      'BAIJIU',
-      'WINE',
-      'OTHER',
-    ])
-    .optional(),
-  status: z.enum(['COLLECTION', 'AGING', 'FOR_SALE', 'SOLD', 'OPENED', 'EMPTY']).optional(),
-  bottleStatus: z.enum(['SEALED', 'OPENED', 'EMPTY']).optional(),
+  spiritType: z.enum(SPIRIT_TYPES).optional(),
+  status: z.enum(SPIRIT_STATUSES).optional(),
+  bottleStatus: z.enum(BOTTLE_STATUSES).optional(),
   includeInactive: z.boolean().optional(),
   brand: z.string().optional(),
   country: z.string().optional(),
@@ -448,18 +419,7 @@ const spiritSearchSchema = z.object({
 
 const spiritWriteSchema = z.object({
   name: z.string().min(1),
-  spiritType: z.enum([
-    'WHISKY',
-    'COGNAC',
-    'BRANDY',
-    'RUM',
-    'VODKA',
-    'GIN',
-    'TEQUILA',
-    'BAIJIU',
-    'WINE',
-    'OTHER',
-  ]),
+  spiritType: z.enum(SPIRIT_TYPES),
   subType: z.string().nullable().optional(),
   brand: z.string().nullable().optional(),
   model: z.string().nullable().optional(),
@@ -479,8 +439,8 @@ const spiritWriteSchema = z.object({
   purchasePrice: z.coerce.number().min(0).nullable().optional(),
   currentValue: z.coerce.number().min(0).nullable().optional(),
   estimatedValue: z.coerce.number().min(0).nullable().optional(),
-  status: z.enum(['COLLECTION', 'AGING', 'FOR_SALE', 'SOLD', 'OPENED', 'EMPTY']).optional(),
-  bottleStatus: z.enum(['SEALED', 'OPENED', 'EMPTY']).optional(),
+  status: z.enum(SPIRIT_STATUSES).optional(),
+  bottleStatus: z.enum(BOTTLE_STATUSES).optional(),
   storageCondition: z.string().nullable().optional(),
   location: z.string().nullable().optional(),
   tastingNotes: z.string().nullable().optional(),
@@ -587,7 +547,7 @@ function parseAuditInput(request: ToolRequest): unknown {
     'cards.search': cardSearchSchema,
     'cards.get': idSchema,
     'cards.create': cardWriteSchema,
-    'cards.update': cardWriteSchema,
+    'cards.update': cardUpdateSchema,
     'paddles.search': paddleSearchSchema,
     'paddles.get': idSchema,
     'paddles.create': paddleWriteSchema,
@@ -745,6 +705,14 @@ async function markIdempotencySucceeded(
       updatedAt: new Date(),
     })
     .where(idempotencyKeyWhere(agentId, idempotencyKey));
+
+  // Opportunistically purge expired idempotency records (> 30 days) so the table stays bounded.
+  if (typeof db.delete === 'function') {
+    const cutoff = new Date(Date.now() - IDEMPOTENCY_TTL_MS);
+    void Promise.resolve(
+      db.delete(agentIdempotencyKeys).where(lt(agentIdempotencyKeys.createdAt, cutoff))
+    ).catch(() => {});
+  }
 }
 
 async function markIdempotencyFailed(
@@ -892,8 +860,11 @@ async function callTool(request: z.infer<typeof toolSchema>, agent: AgentIdentit
     }
     case 'quilts.create':
     case 'quilts.update': {
-      if (request.tool === 'quilts.create' && request.input.id)
-        throw new Error('Create input cannot include id');
+      if (request.tool === 'quilts.create' && request.input.id) {
+        throw new AgentValidationError('Agent tool input validation failed', {
+          id: ['Create input cannot include id'],
+        });
+      }
       const input =
         request.tool === 'quilts.create'
           ? quiltCreateSchema.parse(request.input)
@@ -996,18 +967,27 @@ async function callTool(request: z.infer<typeof toolSchema>, agent: AgentIdentit
       const { id } = idSchema.parse(request.input);
       return { card: await getCardById(id) };
     }
-    case 'cards.create':
-    case 'cards.update': {
+    case 'cards.create': {
       const input = cardWriteSchema.parse(request.input);
-      if (request.tool === 'cards.create' && input.id)
-        throw new Error('Create input cannot include id');
-      if (request.tool === 'cards.update' && !input.id) throw new Error('Update input requires id');
+      if (input.id) {
+        throw new AgentValidationError('Agent tool input validation failed', {
+          id: ['Create input cannot include id'],
+        });
+      }
       if (request.dryRun) return { planned: input };
       return {
         card: await saveCard({
           ...input,
-          ...(request.tool === 'cards.create' ? { userId: agent.userId } : {}),
+          userId: agent.userId,
         }),
+      };
+    }
+    case 'cards.update': {
+      const input = cardUpdateSchema.parse(request.input);
+      if (request.dryRun) return { planned: input };
+      const { id, ...changes } = input;
+      return {
+        card: await updateCard(id, changes),
       };
     }
     case 'paddles.search': {

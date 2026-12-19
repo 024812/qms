@@ -302,10 +302,12 @@ function buildWhereClause(filters: CardQueryFilters): SQL | undefined {
     conditions.push(eq(cards.gradingCompany, filters.gradingCompany));
   }
 
-  if (filters.search) {
-    conditions.push(
-      searchAnyColumn([cards.playerName, cards.brand, cards.team], filters.search) ?? sql`false`
-    );
+  const searchCondition = searchAnyColumn(
+    [cards.playerName, cards.brand, cards.team],
+    filters.search
+  );
+  if (searchCondition) {
+    conditions.push(searchCondition);
   }
 
   return conditions.length > 0 ? and(...conditions) : undefined;
@@ -359,22 +361,22 @@ function invalidateCardCaches(params: {
   statuses?: Array<CardItem['status']>;
   sports?: Array<CardItem['sport']>;
 }) {
-  revalidateTag(cardsCacheTags.root, 'max');
-  revalidateTag(cardsCacheTags.list, 'max');
-  revalidateTag(cardsCacheTags.slice('overview', 'stats'), 'max');
-  revalidateTag(cardsCacheTags.slice('overview', 'monthly'), 'max');
-  revalidateTag(cardsCacheTags.slice('overview', 'activity'), 'max');
+  revalidateTag(cardsCacheTags.root, { expire: 0 });
+  revalidateTag(cardsCacheTags.list, { expire: 0 });
+  revalidateTag(cardsCacheTags.slice('overview', 'stats'), { expire: 0 });
+  revalidateTag(cardsCacheTags.slice('overview', 'monthly'), { expire: 0 });
+  revalidateTag(cardsCacheTags.slice('overview', 'activity'), { expire: 0 });
 
   if (params.id) {
-    revalidateTag(cardsCacheTags.item(params.id), 'max');
+    revalidateTag(cardsCacheTags.item(params.id), { expire: 0 });
   }
 
   for (const status of new Set(params.statuses ?? [])) {
-    revalidateTag(cardsCacheTags.slice('status', status), 'max');
+    revalidateTag(cardsCacheTags.slice('status', status), { expire: 0 });
   }
 
   for (const sport of new Set(params.sports ?? [])) {
-    revalidateTag(cardsCacheTags.slice('sport', sport), 'max');
+    revalidateTag(cardsCacheTags.slice('sport', sport), { expire: 0 });
   }
 }
 

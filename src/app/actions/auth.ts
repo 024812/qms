@@ -2,7 +2,7 @@
 
 import { betterAuthInstance } from '@/auth';
 import { migrateLegacyUserToBetterAuth } from '@/lib/data/users';
-import type { LoginActionState, RegisterResult } from './auth.types';
+import type { LoginActionState } from './auth.types';
 import { headers } from 'next/headers';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
@@ -16,17 +16,6 @@ const loginSchema = z.object({
 
 function normalizeCallbackUrl(value: FormDataEntryValue | null): string {
   return normalizeInternalRedirect(value, '/');
-}
-
-export async function registerUser(
-  _prevState: RegisterResult | null | undefined,
-  _formData: FormData
-): Promise<RegisterResult> {
-  return {
-    success: false,
-    message: 'Public registration is disabled',
-    error: 'Ask an administrator to create the account.',
-  };
 }
 
 export async function loginUser(

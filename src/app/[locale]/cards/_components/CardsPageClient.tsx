@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useCards } from '@/hooks/useCards';
+import { cardsQueryKeys } from '@/modules/cards/blueprint';
 import { CardCard } from '@/modules/cards/ui/CardCard';
 import { CreateCardForm } from '../components/CreateCardForm';
 import { CardListView } from '../components/CardListView';
@@ -96,7 +97,7 @@ export function CardsPageClient({ initialData }: CardsPageClientProps) {
   const handleSuccess = async () => {
     setDialogOpen(false);
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['cards'] }),
+      queryClient.invalidateQueries({ queryKey: cardsQueryKeys.root }),
       cardsQuery.refetch(),
     ]);
   };

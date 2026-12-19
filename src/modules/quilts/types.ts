@@ -12,7 +12,6 @@ export type {
   UsageType,
   Quilt,
   UsageRecord,
-  MaintenanceRecord,
 
   // Input types
   CreateQuiltInput,
@@ -22,14 +21,12 @@ export type {
   EndCurrentUsageInput,
   QuiltFiltersInput,
   QuiltSearchInput,
-  CreateMaintenanceRecordInput,
   AnalyticsDateRangeInput,
   DashboardStatsInput,
 
   // Database types
   QuiltRow,
   UsageRecordRow,
-  MaintenanceRecordRow,
 
   // Module types
   QuiltAttributes,
@@ -44,8 +41,6 @@ export {
   quiltToRow,
   rowToUsageRecord,
   usageRecordToRow,
-  rowToMaintenanceRecord,
-  maintenanceRecordToRow,
   isSeason,
   isQuiltStatus,
   isUsageType,
